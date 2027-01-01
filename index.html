@@ -980,7 +980,7 @@
           </div>
           <div class="hud-cell">
             <span class="hud-label">已进门业主</span>
-            <strong id="hud-saved" class="hud-value val-green">0 / 15</strong>
+            <strong id="hud-saved" class="hud-value val-green">0 / 8</strong>
           </div>
           <div class="hud-cell" id="hud-missed-box">
             <span class="hud-label">未救到</span>
@@ -1211,7 +1211,7 @@
         <div class="stats-grid">
           <div class="stat-box">
             <span class="stat-label">已进门业主</span>
-            <strong id="clear-saved" class="stat-val val-green">15 / 15</strong>
+            <strong id="clear-saved" class="stat-val val-green">8 / 8</strong>
           </div>
           <div class="stat-box">
             <span class="stat-label">本关未救到</span>
@@ -4697,7 +4697,7 @@
 
     // ==================== 3. HIGH-TENSION GAME ENGINE (UPGRADED DIFFICULTY + DISGUISED MIMICS) ====================
     const STORAGE_KEY = 'weiren_gate_soldiers_v1';
-    const TOTAL_LEVELS = 5, RESIDENTS_PER_LEVEL = 15, MAX_MISSED_FAIL = 8, SCANNER_DURATION = 6.5;
+    const TOTAL_LEVELS = 5, BASE_RESIDENTS_GOAL = 8, RESIDENTS_GOAL_STEP = 3, MAX_MISSED_FAIL = 8, SCANNER_DURATION = 6.5;
     // ==================== GLOBALLY DEDUPLICATED DIALOGUE POOLS (>320 UNIQUE LINES) ====================
     // Every human, mimic, and monster draws from a session-wide non-repeating shuffle-bag (DialogueDeck)
     // so lines NEVER repeat across an entire 5-level playthrough!
@@ -4856,11 +4856,11 @@
     // Kid-friendly 5-level escalating curve (for 8-10 year olds): gentle pace stepping slightly faster each level!
     // Spiders start from Level 3 (fail limits: Lv3=5, Lv4=4, Lv5=3), always starting far away!
     const LEVEL_CONFIGS = [
-      { level: 1, residentSpeed: 0.23, monsterSpeed: 0.25, skySpeed: 0.30, chaserGap: 1.75, wavePause: 0.92, soldierChance: 0.80, mimicCount: 2, spidersEnabled: false, maxSpidersFail: 0, desc: '干得漂亮！第 1 关平安度过。下一关脚步会稍微快一点，注意辨认伪装伪人。' },
-      { level: 2, residentSpeed: 0.25, monsterSpeed: 0.28, skySpeed: 0.33, chaserGap: 1.60, wavePause: 0.84, soldierChance: 0.75, mimicCount: 3, spidersEnabled: false, maxSpidersFail: 0, desc: '第 2 关守住了！注意：第 3 关开始远方会出现走地蜘蛛和荡丝蜘蛛，记得点击消灭，钻进 5 只就失败！' },
-      { level: 3, residentSpeed: 0.27, monsterSpeed: 0.30, skySpeed: 0.36, chaserGap: 1.48, wavePause: 0.78, soldierChance: 0.72, mimicCount: 3, spidersEnabled: true, maxSpidersFail: 5, spiderInterval: [4.6, 6.4], spiderMax: 2, desc: '太棒了！你成功击退了第一波蜘蛛。第 4 关节奏稍微加快，钻进 4 只蜘蛛就会失败！' },
-      { level: 4, residentSpeed: 0.29, monsterSpeed: 0.33, skySpeed: 0.39, chaserGap: 1.38, wavePause: 0.72, soldierChance: 0.68, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 4, spiderInterval: [4.0, 5.6], spiderMax: 2, desc: '最后一关啦！第 5 关午夜决战，节奏再快一点点，钻进 3 只蜘蛛就失败，坚持到天亮！' },
-      { level: 5, residentSpeed: 0.31, monsterSpeed: 0.36, skySpeed: 0.42, chaserGap: 1.28, wavePause: 0.66, soldierChance: 0.65, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 3, spiderInterval: [3.5, 5.0], spiderMax: 2, desc: '天亮了！太厉害了，你成功守住了整整 5 关夜班，保护了整个小区！' },
+      { level: 1, targetResidents: 8,  residentSpeed: 0.23, monsterSpeed: 0.25, skySpeed: 0.30, chaserGap: 1.75, wavePause: 0.92, soldierChance: 0.80, mimicCount: 2, spidersEnabled: false, maxSpidersFail: 0, desc: '干得漂亮！第 1 关平安度过。下一关需救满 11 名业主，脚步会稍微快一点。' },
+      { level: 2, targetResidents: 11, residentSpeed: 0.25, monsterSpeed: 0.28, skySpeed: 0.33, chaserGap: 1.60, wavePause: 0.84, soldierChance: 0.75, mimicCount: 3, spidersEnabled: false, maxSpidersFail: 0, desc: '第 2 关守住了！第 3 关需救满 14 名业主，且远方会出现蜘蛛，落地拍死，钻进 5 只失败！' },
+      { level: 3, targetResidents: 14, residentSpeed: 0.27, monsterSpeed: 0.30, skySpeed: 0.36, chaserGap: 1.48, wavePause: 0.78, soldierChance: 0.72, mimicCount: 3, spidersEnabled: true, maxSpidersFail: 5, spiderInterval: [4.6, 6.4], spiderMax: 2, desc: '太棒了！第 4 关需救满 17 名业主，节奏稍微加快，钻进 4 只蜘蛛就会失败！' },
+      { level: 4, targetResidents: 17, residentSpeed: 0.29, monsterSpeed: 0.33, skySpeed: 0.39, chaserGap: 1.38, wavePause: 0.72, soldierChance: 0.68, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 4, spiderInterval: [4.0, 5.6], spiderMax: 2, desc: '最后一关啦！第 5 关午夜决战需救满 20 名业主，钻进 3 只蜘蛛就失败，坚持到天亮！' },
+      { level: 5, targetResidents: 20, residentSpeed: 0.31, monsterSpeed: 0.36, skySpeed: 0.42, chaserGap: 1.28, wavePause: 0.66, soldierChance: 0.65, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 3, spiderInterval: [3.5, 5.0], spiderMax: 2, desc: '天亮了！太厉害了，你成功守住了整整 5 关夜班，保护了整个小区！' },
     ];
 
     function loadSoldiers() { try { const v = parseInt(localStorage.getItem(STORAGE_KEY), 10); return Number.isFinite(v) && v >= 0 ? v : 0; } catch (_) { return 0; } }
@@ -5521,27 +5521,55 @@
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
         this.waves = this._generateWaves(num); this.waveIndex = 0; this.wavePauseTimer = 0.7; this.phase = 'PLAYING';
         this._hideAllOverlays(); this._syncHUD();
+        const goalNow = this._targetResidents();
         const prefix = isRetry ? `继续挑战第 ${num} 关` : `第 ${num} 关开始`;
         this._showBanner(
           cfgStart.spidersEnabled
-            ? `${prefix} · 小心远方出现的蜘蛛！点击消灭，钻进 ${cfgStart.maxSpidersFail} 只失败！`
-            : `${prefix} · 放行真业主，关门拦住伪人！`,
+            ? `${prefix} · 救满 ${goalNow} 名业主过关！小心蜘蛛，钻进 ${cfgStart.maxSpidersFail} 只失败！`
+            : `${prefix} · 救满 ${goalNow} 名真业主即可过关，关门拦住伪人！`,
           'danger', 2.4
         );
       }
 
+      _targetResidents(lv) {
+        const idx = Math.max(1, Math.min(TOTAL_LEVELS, lv || this.level || 1));
+        const cfg = LEVEL_CONFIGS[idx - 1];
+        return (cfg && cfg.targetResidents) ? cfg.targetResidents : (BASE_RESIDENTS_GOAL + (idx - 1) * RESIDENTS_GOAL_STEP);
+      }
+
       _generateWaves(levelNum) {
         const cfg = LEVEL_CONFIGS[levelNum - 1] || LEVEL_CONFIGS[0];
-        const buckets = shuffle([2, 3, 2, 2, 3, 2, 1]); // Strictly 15 real residents!
-        // Build a balanced 15-resident cast deck guaranteeing wounded, bandaged, elder, child, and wheelchair survivors appear every shift!
-        const castDeck = shuffle([8, 9, 10, 11, 12, 8, 9, 11, 0, 1, 2, 3, 4, 5, 6, 7]).slice(0, RESIDENTS_PER_LEVEL);
+        const target = this._targetResidents(levelNum);
+        // Partition target (Lv1=8, Lv2=11, Lv3=14, Lv4=17, Lv5=20) cleanly into natural 2-3 person waves
+        const buckets = [];
+        let rem = target;
+        while (rem > 0) {
+          if (rem <= 3) { buckets.push(rem); rem = 0; }
+          else if (rem === 4) { buckets.push(2, 2); rem = 0; }
+          else {
+            const pickSz = buckets.length % 2 === 0 ? 3 : 2;
+            buckets.push(pickSz);
+            rem -= pickSz;
+          }
+        }
+        shuffle(buckets);
+        // Build a balanced cast deck of exact length `target` guaranteeing wounded, bandaged, elder, child, wheelchair & everyday residents!
+        const specialPool = [8, 9, 10, 11, 12];
+        const normalPool = [0, 1, 2, 3, 4, 5, 6, 7];
+        const castDeck = [];
+        while (castDeck.length < target) {
+          castDeck.push(...shuffle(specialPool.slice()), ...shuffle(normalPool.slice()));
+        }
+        castDeck.length = target;
+        shuffle(castDeck);
         let castCursor = 0;
         const monsterPool = ['two_head', 'chainsaw', 'tall_mutate', 'headless', 'legless'];
+        const chaseCount = Math.max(2, Math.ceil(buckets.length * 0.7));
         const waves = [];
         buckets.forEach((count, i) => {
           const variants = castDeck.slice(castCursor, castCursor + count);
           castCursor += count;
-          if (i < 5) waves.push({ kind: 'chase', residentCount: count, residentVariants: variants, monsterKind: monsterPool[i % monsterPool.length], mimicCount: 0 });
+          if (i < chaseCount) waves.push({ kind: 'chase', residentCount: count, residentVariants: variants, monsterKind: monsterPool[i % monsterPool.length], mimicCount: 0 });
           else waves.push({ kind: 'residents_only', residentCount: count, residentVariants: variants, mimicCount: 0 });
         });
         waves.push({ kind: 'monsters_only', pattern: 'sky_chainsaw' });
@@ -5724,7 +5752,7 @@
       }
       _syncHUD() {
         this.ui.hudLevel.textContent = `第 ${this.level}/${TOTAL_LEVELS} 关`;
-        this.ui.hudSaved.textContent = `${this.savedResidents} / ${RESIDENTS_PER_LEVEL}`;
+        this.ui.hudSaved.textContent = `${this.savedResidents} / ${this._targetResidents()}`;
         this.ui.hudMissed.textContent = `${this.missedCount} / ${MAX_MISSED_FAIL}`;
         this.ui.hudSoldiers.textContent = `${this.soldiers} 次`;
         this.ui.hudMissedBox.classList.toggle('warn', this.missedCount >= 5);
@@ -5851,7 +5879,7 @@
         this.ui.clearEyebrow.textContent = isAllClear ? '★ 天亮了 · 5 关午夜值班完美通关 ★' : `第 ${this.level} 班次惊险存活`;
         this.ui.clearTitle.textContent = isAllClear ? '恭喜你完成挑战！' : `第 ${this.level} 关 通过`;
         this.ui.btnNextLevel.textContent = isAllClear ? '返回首页再玩一轮' : `进入第 ${this.level + 1} 关`;
-        this.ui.clearSaved.textContent = `${this.savedResidents} / 15`;
+        this.ui.clearSaved.textContent = `${this.savedResidents} / ${this._targetResidents()}`;
         this.ui.clearMissed.textContent = `${this.missedCount} / 8`;
         this.ui.clearSoldiers.textContent = `${this.soldiers} 次`;
         this.ui.clearDesc.textContent = isAllClear
@@ -6103,10 +6131,11 @@
             if (nxt.skyDropping) this._showBanner('警告：电锯伪人从天而降！', 'danger', 1.15);
           }
         } else if (this.entities.length === 0) {
-          if (this.savedResidents >= RESIDENTS_PER_LEVEL) { this._enterLevelClear(); return; }
+          const goalRes = this._targetResidents();
+          if (this.savedResidents >= goalRes) { this._enterLevelClear(); return; }
           if (this.waveIndex >= this.waves.length) {
-            // If player missed some residents earlier (missed < 8), keep sending reinforcement waves until 15 residents are rescued!
-            const need = Math.min(3, Math.max(1, RESIDENTS_PER_LEVEL - this.savedResidents));
+            // If player missed some residents earlier (missed < 8), keep sending reinforcement waves until goalRes residents are rescued!
+            const need = Math.min(3, Math.max(1, goalRes - this.savedResidents));
             const monsterPool = ['two_head', 'chainsaw', 'tall_mutate', 'headless', 'legless'];
             const variants = [];
             for (let k = 0; k < need; k++) variants.push(randInt(0, RESIDENT_STYLES.length - 1));
@@ -6232,7 +6261,7 @@
                     this._syncHUD();
                   } else {
                     this.savedResidents += 1; audio.playResidentSaved(); this._syncHUD();
-                    if (this.savedResidents >= RESIDENTS_PER_LEVEL) { this._enterLevelClear(); return; }
+                    if (this.savedResidents >= this._targetResidents()) { this._enterLevelClear(); return; }
                   }
                 } else {
                   // Trapped human immediately bangs on the closed iron bars begging for help!
@@ -6261,7 +6290,7 @@
                   this._syncHUD();
                 } else {
                   this.savedResidents += 1; audio.playResidentSaved(); this._syncHUD();
-                  if (this.savedResidents >= RESIDENTS_PER_LEVEL) { this._enterLevelClear(); return; }
+                  if (this.savedResidents >= this._targetResidents()) { this._enterLevelClear(); return; }
                 }
               } else {
                 ent.waitTimer -= dt;
