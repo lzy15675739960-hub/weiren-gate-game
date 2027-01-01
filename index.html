@@ -469,6 +469,19 @@
       margin-bottom: 14px;
     }
 
+    .victory-card {
+      border-color: #e0b043;
+      background: radial-gradient(ellipse at 50% 18%, rgba(230, 174, 58, 0.24) 0%, rgba(16, 12, 10, 0.97) 68%);
+      box-shadow: inset 0 0 0 2px #140f08, 0 0 42px rgba(235, 182, 64, 0.34), 0 18px 50px rgba(0, 0, 0, 0.95);
+    }
+    .victory-card .eyebrow { color: #f0c96e; }
+    .victory-card .clear-title {
+      font-size: clamp(28px, 6vw, 36px);
+      color: #ffe285;
+      text-shadow: 0 2px 0 #593b08, 0 0 22px rgba(255, 210, 84, 0.65);
+    }
+    .victory-card .clear-desc { color: #f7ebd2; font-size: 14px; font-weight: 600; line-height: 1.55; }
+
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .stat-box { background: #09070b; border: 1px solid #302228; padding: 10px 6px; display: flex; flex-direction: column; gap: 4px; }
     .stat-label { font-size: 12px; color: #8c8287; }
@@ -2173,6 +2186,17 @@
         setTimeout(() => { if (this._ready()) this._playHauntedPianoNote(415.30, 0.28); }, 360);
       }
 
+      playGrandVictory() {
+        if (!this._ready()) return;
+        const notes = [[523.25, 0], [659.25, 160], [783.99, 320], [1046.5, 500]];
+        notes.forEach(([f, ms], idx) => {
+          setTimeout(() => {
+            if (!this._ready()) return;
+            this._playHauntedPianoNote(f, idx === 3 ? 0.34 : 0.26);
+          }, ms);
+        });
+      }
+
       _subThump(f1, f2, dur, vol, t0) {
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
@@ -3837,7 +3861,15 @@
 
       _bindEvents() {
         this.ui.btnStart.addEventListener('click', () => { audio.unlock(); audio.startBGM(); audio.playGateOpen(0); this.startLevel(1); });
-        this.ui.btnNextLevel.addEventListener('click', () => { audio.unlock(); audio.playGateOpen(this.gateDamage); this.startLevel(this.level >= TOTAL_LEVELS ? 1 : this.level + 1); });
+        this.ui.btnNextLevel.addEventListener('click', () => {
+          audio.unlock();
+          if (this.level >= TOTAL_LEVELS) {
+            this.returnToTitle();
+          } else {
+            audio.playGateOpen(this.gateDamage);
+            this.startLevel(this.level + 1);
+          }
+        });
         this.ui.btnRestart.addEventListener('click', () => { this.returnToTitle(); });
         this.ui.btnPause.addEventListener('click', () => { this.togglePause(); });
         this.ui.btnResume.addEventListener('click', () => { this.setPaused(false); });
@@ -4399,17 +4431,24 @@
       }
 
       _enterLevelClear() {
-        audio.playLevelClear(); audio.setTension(0);
+        const isAllClear = this.level >= TOTAL_LEVELS;
+        if (isAllClear) audio.playGrandVictory();
+        else audio.playLevelClear();
+        audio.setTension(0);
         this.phase = 'LEVEL_CLEAR'; this.scannerTimer = 0; this._hideAllOverlays();
         this.ui.crtFrame.classList.remove('danger-pulse'); this.ui.crtFrame.classList.remove('nvg-active');
         const cfg = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
-        this.ui.clearEyebrow.textContent = this.level >= TOTAL_LEVELS ? '血夜熬过去了 · 全关卡存活' : `第 ${this.level} 班次惊险存活`;
-        this.ui.clearTitle.textContent = this.level >= TOTAL_LEVELS ? '小区守门通关！' : `第 ${this.level} 关 通过`;
-        this.ui.btnNextLevel.textContent = this.level >= TOTAL_LEVELS ? '再玩一轮' : `进入第 ${this.level + 1} 关`;
+        const card = this.ui.overlayClear.querySelector('.overlay-card');
+        if (card) card.classList.toggle('victory-card', isAllClear);
+        this.ui.clearEyebrow.textContent = isAllClear ? '天亮了 · 5 关午夜值班全部通关' : `第 ${this.level} 班次惊险存活`;
+        this.ui.clearTitle.textContent = isAllClear ? '恭喜你完成挑战！' : `第 ${this.level} 关 通过`;
+        this.ui.btnNextLevel.textContent = isAllClear ? '返回首页再玩一轮' : `进入第 ${this.level + 1} 关`;
         this.ui.clearSaved.textContent = `${this.savedResidents} / 15`;
         this.ui.clearMissed.textContent = `${this.missedCount} / 8`;
         this.ui.clearSoldiers.textContent = `${this.soldiers} 名`;
-        this.ui.clearDesc.textContent = cfg.desc;
+        this.ui.clearDesc.textContent = isAllClear
+          ? '你成功熬过了整整 5 关午夜值班，拦下了所有伪人与蜘蛛，守护了所有业主的安全！'
+          : cfg.desc;
         this.ui.overlayClear.classList.remove('hidden'); this._syncHUD();
       }
 
