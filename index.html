@@ -4858,9 +4858,9 @@
     const LEVEL_CONFIGS = [
       { level: 1, targetResidents: 8,  residentSpeed: 0.23, monsterSpeed: 0.25, skySpeed: 0.30, chaserGap: 1.75, wavePause: 0.92, soldierChance: 0.80, mimicCount: 2, spidersEnabled: false, maxSpidersFail: 0, desc: '干得漂亮！第 1 关平安度过。下一关需救满 11 名业主，脚步会稍微快一点。' },
       { level: 2, targetResidents: 11, residentSpeed: 0.25, monsterSpeed: 0.28, skySpeed: 0.33, chaserGap: 1.60, wavePause: 0.84, soldierChance: 0.75, mimicCount: 3, spidersEnabled: false, maxSpidersFail: 0, desc: '第 2 关守住了！第 3 关需救满 14 名业主，且远方会出现蜘蛛，落地拍死，钻进 5 只失败！' },
-      { level: 3, targetResidents: 14, residentSpeed: 0.27, monsterSpeed: 0.30, skySpeed: 0.36, chaserGap: 1.48, wavePause: 0.78, soldierChance: 0.72, mimicCount: 3, spidersEnabled: true, maxSpidersFail: 5, spiderInterval: [4.6, 6.4], spiderMax: 2, desc: '太棒了！第 4 关需救满 17 名业主，节奏稍微加快，钻进 4 只蜘蛛就会失败！' },
-      { level: 4, targetResidents: 17, residentSpeed: 0.29, monsterSpeed: 0.33, skySpeed: 0.39, chaserGap: 1.38, wavePause: 0.72, soldierChance: 0.68, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 4, spiderInterval: [4.0, 5.6], spiderMax: 2, desc: '最后一关啦！第 5 关午夜决战需救满 20 名业主，钻进 3 只蜘蛛就失败，坚持到天亮！' },
-      { level: 5, targetResidents: 20, residentSpeed: 0.31, monsterSpeed: 0.36, skySpeed: 0.42, chaserGap: 1.28, wavePause: 0.66, soldierChance: 0.65, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 3, spiderInterval: [3.5, 5.0], spiderMax: 2, desc: '天亮了！太厉害了，你成功守住了整整 5 关夜班，保护了整个小区！' },
+      { level: 3, targetResidents: 14, residentSpeed: 0.27, monsterSpeed: 0.30, skySpeed: 0.36, chaserGap: 1.48, wavePause: 0.78, soldierChance: 0.72, mimicCount: 3, spidersEnabled: true, maxSpidersFail: 5, spiderInterval: [7.2, 10.2], spiderMax: 1, desc: '太棒了！第 4 关需救满 17 名业主，节奏稍微加快，钻进 4 只蜘蛛就会失败！' },
+      { level: 4, targetResidents: 17, residentSpeed: 0.29, monsterSpeed: 0.33, skySpeed: 0.39, chaserGap: 1.38, wavePause: 0.72, soldierChance: 0.68, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 4, spiderInterval: [6.4, 9.2], spiderMax: 1, desc: '最后一关啦！第 5 关午夜决战需救满 20 名业主，钻进 3 只蜘蛛就失败，坚持到天亮！' },
+      { level: 5, targetResidents: 20, residentSpeed: 0.31, monsterSpeed: 0.36, skySpeed: 0.42, chaserGap: 1.28, wavePause: 0.66, soldierChance: 0.65, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 3, spiderInterval: [5.6, 8.2], spiderMax: 2, desc: '天亮了！太厉害了，你成功守住了整整 5 关夜班，保护了整个小区！' },
     ];
 
     function loadSoldiers() { try { const v = parseInt(localStorage.getItem(STORAGE_KEY), 10); return Number.isFinite(v) && v >= 0 ? v : 0; } catch (_) { return 0; } }
@@ -5488,7 +5488,7 @@
         this.scannerCharges = 1; this.scannerTimer = 0;
         this.ui.crtFrame.classList.remove('nvg-active');
         const cfgStart = LEVEL_CONFIGS[num - 1] || LEVEL_CONFIGS[0];
-        this.spiderSpawnTimer = cfgStart.spidersEnabled ? 2.2 : 999;
+        this.spiderSpawnTimer = cfgStart.spidersEnabled ? 4.2 : 999;
         if (isRetry && this.levelStartGateSnap) {
           this._restoreGateState(this.levelStartGateSnap);
         } else {
@@ -6160,10 +6160,10 @@
           const monsterImminent = this.spawnQueue.some((it) => it.entity && it.entity.isMonster && it.delay <= 1.85);
           if (this.spiderSpawnTimer <= 0 && this.spiders.length < (cfgNow.spiderMax || 2)) {
             if (monsterActiveNow || monsterImminent) {
-              this.spiderSpawnTimer = 0.85;
+              this.spiderSpawnTimer = 1.45;
             } else {
               this._spawnSpider();
-              const [mn, mx] = cfgNow.spiderInterval || [4.6, 6.4];
+              const [mn, mx] = cfgNow.spiderInterval || [7.2, 10.2];
               this.spiderSpawnTimer = mn + Math.random() * (mx - mn);
             }
           }
