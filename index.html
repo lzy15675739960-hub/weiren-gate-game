@@ -745,7 +745,7 @@
         <div class="hud-strip">
           <div class="hud-cell">
             <span class="hud-label">当前关卡</span>
-            <strong id="hud-level" class="hud-value">第 1/3 关</strong>
+            <strong id="hud-level" class="hud-value">第 1/5 关</strong>
           </div>
           <div class="hud-cell">
             <span class="hud-label">已进门业主</span>
@@ -765,7 +765,7 @@
           </div>
           <div class="hud-cell hud-cell-spider hidden" id="hud-spider-box">
             <span class="hud-label">钻入蜘蛛</span>
-            <strong id="hud-spiders" class="hud-value">0 / 3</strong>
+            <strong id="hud-spiders" class="hud-value">0 / 5</strong>
           </div>
         </div>
 
@@ -2357,6 +2357,20 @@
         px(ctx, 12, 10 + bob, 1, 1, '#ffffff'); px(ctx, 18, 10 + bob, 1, 1, '#ffffff');
         px(ctx, 12, 13 + bob, 2, 9, '#9e0b13'); px(ctx, 18, 13 + bob, 2, 10, '#9e0b13');
         px(ctx, 14, 15 + bob, 4, 2, '#170204');
+      } else if (flaw === 'hidden_cleaver') {
+        // Disguised neighbor carrying a gleaming bloody KITCHEN CLEAVER (菜刀) at their side!
+        const sw = frame % 2 === 0 ? 0 : 1;
+        // Subtle stiff eerie smirk
+        px(ctx, 13, 14 + bob, 6, 2, '#2e0508');
+        // Wooden cleaver handle gripped in right hand
+        px(ctx, 23, 27 + bob + sw, 4, 3, '#0b0809');
+        px(ctx, 24, 28 + bob + sw, 3, 2, '#7a4728');
+        // Wide unmistakable rectangular steel cleaver blade + bright silver edge + blood smear + hanging hole!
+        px(ctx, 26, 22 + bob + sw, 9, 13, '#0a0b0e');
+        px(ctx, 27, 23 + bob + sw, 7, 11, '#a9b8c7');
+        px(ctx, 32, 23 + bob + sw, 2, 11, '#f2f7fc'); // bright steel cutting edge!
+        px(ctx, 30, 25 + bob + sw, 4, 6, '#9c0c14');  // blood smeared on cleaver edge!
+        px(ctx, 28, 24 + bob + sw, 1, 1, '#12151c');  // classic kitchen cleaver hole!
       } else {
         // 'three_eyes': Uncanny pale face with a staring 3rd vertical eye on forehead + dark grin!
         px(ctx, 11, 7 + bob, 10, 10, '#cfc9bf');
@@ -2390,6 +2404,10 @@
       px(ctx, 16, 22 + bob, 12, 11, '#8c0d14'); px(ctx, 18, 24 + bob, 8, 1, '#b8bfa8'); px(ctx, 18, 26 + bob, 8, 1, '#b8bfa8'); px(ctx, 18, 28 + bob, 8, 1, '#b8bfa8'); px(ctx, 19, 31 + bob, 4, 8, '#b81119');
       const lArmY = 21 + bob + (frame % 2 === 0 ? -3 : 2), rArmY = 21 + bob + (frame % 2 === 0 ? 2 : -3);
       px(ctx, 4, lArmY, 8, 14, '#09080a'); px(ctx, 5, lArmY + 1, 6, 11, '#687866'); px(ctx, 4, lArmY + 9, 6, 6, '#9e0f16');
+      // Heavy rusted FIRE AXE (消防斧) gripped in left bloody hand!
+      px(ctx, 1, lArmY + 4, 4, 22, '#0a0809'); px(ctx, 2, lArmY + 5, 2, 20, '#6e4024');
+      px(ctx, -4, lArmY + 17, 10, 8, '#0a0b0e'); px(ctx, -3, lArmY + 18, 8, 6, '#8c1d20');
+      px(ctx, -4, lArmY + 18, 2, 6, '#e8eff5'); px(ctx, -3, lArmY + 21, 3, 3, '#b50e17');
       px(ctx, 32, rArmY, 8, 14, '#09080a'); px(ctx, 33, rArmY + 1, 6, 11, '#687866'); px(ctx, 34, rArmY + 9, 6, 6, '#9e0f16');
       px(ctx, 7, 5 + bob, 14, 15, '#09080a'); px(ctx, 8, 6 + bob, 12, 13, '#7e8f7a'); px(ctx, 10, 9 + bob, 3, 3, '#0b0405'); px(ctx, 15, 9 + bob, 3, 3, '#0b0405');
       px(ctx, 11, 10 + bob, 1, 1, '#ff1a1a'); px(ctx, 16, 10 + bob, 1, 1, '#ff1a1a'); px(ctx, 10, 12 + bob, 2, 4, '#a60d14');
@@ -2451,13 +2469,20 @@
       const spurtH = frame % 2 === 0 ? 5 : 8;
       px(ctx, 15 + sway, 14 - spurtH + bob, 2, spurtH, '#d9121c');
       px(ctx, 21 + sway, 15 - Math.floor(spurtH * 0.7) + bob, 2, Math.floor(spurtH * 0.7), '#b30d15');
-      // Blindly outstretched groping bloody arms reaching forward toward the gate!
+      // Left arm blindly groping forward; right arm raising a gleaming BLOODY KITCHEN CLEAVER (菜刀)!
       const lArmY = 14 + bob + (frame % 2 === 0 ? -3 : 2);
       const rArmY = 15 + bob + (frame % 2 === 0 ? 2 : -3);
       px(ctx, 2 + sway, lArmY, 8, 12, '#09080a'); px(ctx, 3 + sway, lArmY + 1, 6, 9, '#57615a');
-      px(ctx, 1 + sway, lArmY - 3, 6, 6, '#ad0e16'); // groping crimson clawed left hand
+      px(ctx, 1 + sway, lArmY - 3, 6, 6, '#ad0e16');
       px(ctx, 28 + sway, rArmY, 8, 12, '#09080a'); px(ctx, 29 + sway, rArmY + 1, 6, 9, '#57615a');
-      px(ctx, 31 + sway, rArmY - 3, 6, 6, '#ad0e16'); // groping crimson clawed right hand
+      px(ctx, 31 + sway, rArmY - 2, 6, 5, '#ad0e16');
+      // Bloody gleaming kitchen cleaver raised in right hand!
+      px(ctx, 32 + sway, rArmY - 6, 3, 6, '#6e3f22'); // wooden handle
+      px(ctx, 29 + sway, rArmY - 19, 10, 14, '#0a0b0e');
+      px(ctx, 30 + sway, rArmY - 18, 8, 12, '#aebcc9');
+      px(ctx, 36 + sway, rArmY - 18, 2, 12, '#f2f7fc'); // gleaming steel blade edge
+      px(ctx, 34 + sway, rArmY - 16, 4, 8, '#a60d15');  // fresh blood on cleaver edge
+      px(ctx, 31 + sway, rArmY - 17, 1, 1, '#14171f');  // cleaver hole
     }
 
     // NEW HORROR MONSTER: LEGLESS CRAWLING HALF-BODY DOPPELGANGER (44x32) — Zero legs, dragging bloody entrails by its arms!
@@ -3078,11 +3103,18 @@
         drawBloodSplatter(ctx, cx - 26, cy - 36, 18, 5);
         drawBloodSplatter(ctx, cx + 28, cy - 32, 20, 9);
         drawBloodSplatter(ctx, cx, cy - 46, 16, 13);
-        // Both massive bloody clawed hands gripping & banging right up against the iron bars!
+        // Both massive bloody hands gripping bars + giant gleaming bloody kitchen cleaver raised on right!
         px(ctx, cx - 106, cy - 34, 34, 58, '#090405'); px(ctx, cx - 102, cy - 30, 26, 50, '#6a756c');
         px(ctx, cx - 104, cy - 36, 30, 24, '#ad0d16');
-        px(ctx, cx + 72, cy - 34, 34, 58, '#090405'); px(ctx, cx + 76, cy - 30, 26, 50, '#6a756c');
-        px(ctx, cx + 74, cy - 36, 30, 24, '#ad0d16');
+        px(ctx, cx + 72, cy - 16, 34, 48, '#090405'); px(ctx, cx + 76, cy - 12, 26, 40, '#6a756c');
+        px(ctx, cx + 74, cy - 18, 30, 20, '#ad0d16');
+        // Raised massive kitchen cleaver close-up behind right iron bars
+        px(ctx, cx + 80, cy - 38, 12, 24, '#5e341c');
+        px(ctx, cx + 62, cy - 96, 48, 62, '#0a0b0e');
+        px(ctx, cx + 66, cy - 92, 40, 54, '#aebbc8');
+        px(ctx, cx + 66, cy - 92, 8, 54, '#eef5fc');
+        px(ctx, cx + 66, cy - 84, 18, 36, '#a80c14');
+        px(ctx, cx + 96, cy - 84, 5, 5, '#12151c');
       } else if (kind === 'legless') {
         // TERRIFYING CLOSE-UP: Legless crawler hauling its bloody jaw up from the bottom of the iron bars!
         const cx = 160 + ox, cy = 110 + oy;
@@ -3355,10 +3387,14 @@
       const curve = Math.pow(z, 1.38);
       const groundY = Math.round(98 + curve * 93);
       const y = Math.round(groundY + (sp.dropY || 0));
-      const x = Math.round(160 + (sp.laneX || 0) * (0.34 + curve * 0.96));
-      const scale = 0.48 + curve * 1.16;
-      const hitRadius = Math.max(24, Math.round(15 * scale + 12));
-      return { x, y, groundY, scale, hitRadius };
+      const anchorX = Math.round(160 + (sp.laneX || 0) * (0.34 + curve * 0.96));
+      const swingAmt = (sp.state === 'sky_drop' && (sp.dropY || 0) < -2)
+        ? Math.round(Math.sin(sp.animTime * 4.5 + (sp.swingPhase || 0)) * (sp.swingAmp || 16) * Math.min(1, Math.abs(sp.dropY) / 34))
+        : 0;
+      const x = anchorX + swingAmt;
+      const scale = 0.56 + curve * 1.08;
+      const hitRadius = Math.max(28, Math.round(17 * scale + 14));
+      return { x, y, anchorX, groundY, scale, hitRadius };
     }
 
     function drawSpiderSplats(ctx, splats) {
@@ -3382,12 +3418,31 @@
 
     function drawSpider(ctx, sp, time) {
       const pos = getSpiderScreenPos(sp);
-      const { x, y, groundY, scale } = pos;
+      const { x, y, anchorX, groundY, scale } = pos;
 
-      // Sky-drop glistening spider-silk thread + landing shadow
+      // Sky-swinging obvious luminous white-silver spider silk thread from ceiling down to swinging spider!
       if (sp.state === 'sky_drop' && (sp.dropY || 0) < -3) {
-        px(ctx, x, 12, 1, Math.max(2, y - 12), 'rgba(218, 224, 232, 0.72)');
-        const shw = Math.max(4, Math.round((1 - Math.min(1, Math.abs(sp.dropY) / 140)) * 14 * scale));
+        ctx.save();
+        // Tiny ceiling web anchor
+        px(ctx, anchorX - 4, 13, 9, 2, 'rgba(235, 244, 255, 0.78)');
+        px(ctx, anchorX - 2, 15, 5, 2, 'rgba(210, 228, 250, 0.65)');
+        // Soft glowing outer silk halo
+        ctx.strokeStyle = 'rgba(215, 232, 255, 0.42)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(anchorX, 14); ctx.lineTo(x, y - 3); ctx.stroke();
+        // Bright unmistakable crisp white-silver silk core line
+        ctx.strokeStyle = 'rgba(250, 253, 255, 0.96)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(anchorX, 14); ctx.lineTo(x, y - 3); ctx.stroke();
+        // Subtle shimmering silk glints along the swaying thread
+        for (let b = 1; b <= 3; b++) {
+          const u = ((b / 3.5) + (time * 0.35)) % 0.92;
+          const bx = Math.round(anchorX + (x - anchorX) * u);
+          const by = Math.round(14 + (y - 17) * u);
+          px(ctx, bx - 1, by, 2, 2, '#ffffff');
+        }
+        ctx.restore();
+        const shw = Math.max(4, Math.round((1 - Math.min(1, Math.abs(sp.dropY) / 130)) * 14 * scale));
         px(ctx, x - Math.round(shw / 2), groundY - 1, shw, 3, 'rgba(0, 0, 0, 0.68)');
       } else {
         // Ground contact shadow
@@ -3473,10 +3528,11 @@
       }
     }
 
-    function drawSpiderAlertHud(ctx, spidersCount, spidersIn, time) {
+    function drawSpiderAlertHud(ctx, spidersCount, spidersIn, maxFail, time) {
       if (spidersCount <= 0 && spidersIn <= 0) return;
+      const lim = maxFail || 5;
       const blink = Math.floor(time * 6) % 2 === 0;
-      const text = spidersCount > 0 ? `点击消灭蜘蛛! (${spidersIn}/3)` : `钻入蜘蛛 ${spidersIn}/3`;
+      const text = spidersCount > 0 ? `点击消灭蜘蛛! (${spidersIn}/${lim})` : `钻入蜘蛛 ${spidersIn}/${lim}`;
       ctx.font = 'bold 7px monospace';
       const tw = Math.ceil(ctx.measureText(text).width);
       const bw = tw + 10, bx = W - 26 - bw, by = 16;
@@ -3617,7 +3673,7 @@
 
     // ==================== 3. HIGH-TENSION GAME ENGINE (UPGRADED DIFFICULTY + DISGUISED MIMICS) ====================
     const STORAGE_KEY = 'weiren_gate_soldiers_v1';
-    const TOTAL_LEVELS = 3, RESIDENTS_PER_LEVEL = 15, MAX_MISSED_FAIL = 8, MAX_SPIDERS_FAIL = 3, SCANNER_DURATION = 5.5;
+    const TOTAL_LEVELS = 5, RESIDENTS_PER_LEVEL = 15, MAX_MISSED_FAIL = 8, SCANNER_DURATION = 6.5;
     const SHOUTS = ['快开门!', '救命!', '别关门!'];
     const KNOCK_PLEAS = ['咚咚!快开门!', '求你了!开门!', '别把我关外面!', '救救我!开门!'];
     const KNOCK_CHASED_PLEAS = ['它在后面!快开!', '救命!!快开门!!', '我要被追上了!'];
@@ -3626,12 +3682,15 @@
     const MIMIC_SHOUTS = ['我是业主', '放我进去', '快开门...', '3栋的!'];
     const MIMIC_BASH_SHOUTS = ['开门!!我是业主!!', '为什么不开门!!', '放我进去!!'];
     const MONSTER_BASH_SHOUTS = ['哐!!哐!!', '撞开它!!', '出来!!'];
-    const MIMIC_FLAWS = ['red_smile', 'neck_crack', 'extra_arm', 'hollow_eyes', 'three_eyes'];
-    // Upgraded harder difficulty curve across 3 levels + disguised mimics + Level 2+ crawling spiders!
+    const MIMIC_FLAWS = ['hidden_cleaver', 'hidden_cleaver', 'red_smile', 'neck_crack', 'extra_arm', 'hollow_eyes', 'three_eyes'];
+    // Kid-friendly 5-level escalating curve (for 8-10 year olds): gentle pace stepping slightly faster each level!
+    // Spiders start from Level 3 (fail limits: Lv3=5, Lv4=4, Lv5=3), always starting far away!
     const LEVEL_CONFIGS = [
-      { level: 1, residentSpeed: 0.30, monsterSpeed: 0.34, skySpeed: 0.41, chaserGap: 1.55, wavePause: 0.80, soldierChance: 0.70, mimicCount: 3, spidersEnabled: false, desc: '刚才混进人群的“业主”有些不对劲……下一关不仅伪装更狠，还会出现走地蜘蛛，必须点击屏幕消灭，钻进 3 只直接失败！' },
-      { level: 2, residentSpeed: 0.34, monsterSpeed: 0.39, skySpeed: 0.47, chaserGap: 1.40, wavePause: 0.68, soldierChance: 0.58, mimicCount: 4, spidersEnabled: true, spiderInterval: [3.8, 5.6], spiderMax: 2, desc: '最后一班死守！大量伪装伪人、空降电锯与走地蜘蛛将轮番夹击，且铁门已经千疮百孔。' },
-      { level: 3, residentSpeed: 0.38, monsterSpeed: 0.44, skySpeed: 0.53, chaserGap: 1.28, wavePause: 0.58, soldierChance: 0.55, mimicCount: 5, spidersEnabled: true, spiderInterval: [3.2, 4.8], spiderMax: 2, desc: '天亮了！你拦下了所有伪人与走地蜘蛛，从血夜里守住了整个小区铁门。' },
+      { level: 1, residentSpeed: 0.23, monsterSpeed: 0.25, skySpeed: 0.30, chaserGap: 1.75, wavePause: 0.92, soldierChance: 0.80, mimicCount: 2, spidersEnabled: false, maxSpidersFail: 0, desc: '干得漂亮！第 1 关平安度过。下一关脚步会稍微快一点，注意辨认伪装伪人。' },
+      { level: 2, residentSpeed: 0.25, monsterSpeed: 0.28, skySpeed: 0.33, chaserGap: 1.60, wavePause: 0.84, soldierChance: 0.75, mimicCount: 3, spidersEnabled: false, maxSpidersFail: 0, desc: '第 2 关守住了！注意：第 3 关开始远方会出现走地蜘蛛和荡丝蜘蛛，记得点击消灭，钻进 5 只就失败！' },
+      { level: 3, residentSpeed: 0.27, monsterSpeed: 0.30, skySpeed: 0.36, chaserGap: 1.48, wavePause: 0.78, soldierChance: 0.72, mimicCount: 3, spidersEnabled: true, maxSpidersFail: 5, spiderInterval: [4.6, 6.4], spiderMax: 2, desc: '太棒了！你成功击退了第一波蜘蛛。第 4 关节奏稍微加快，钻进 4 只蜘蛛就会失败！' },
+      { level: 4, residentSpeed: 0.29, monsterSpeed: 0.33, skySpeed: 0.39, chaserGap: 1.38, wavePause: 0.72, soldierChance: 0.68, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 4, spiderInterval: [4.0, 5.6], spiderMax: 2, desc: '最后一关啦！第 5 关午夜决战，节奏再快一点点，钻进 3 只蜘蛛就失败，坚持到天亮！' },
+      { level: 5, residentSpeed: 0.31, monsterSpeed: 0.36, skySpeed: 0.42, chaserGap: 1.28, wavePause: 0.66, soldierChance: 0.65, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 3, spiderInterval: [3.5, 5.0], spiderMax: 2, desc: '天亮了！太厉害了，你成功守住了整整 5 关夜班，保护了整个小区！' },
     ];
 
     function loadSoldiers() { try { const v = parseInt(localStorage.getItem(STORAGE_KEY), 10); return Number.isFinite(v) && v >= 0 ? v : 0; } catch (_) { return 0; } }
@@ -3885,21 +3944,30 @@
         }
       }
 
+      _maxSpidersFail() {
+        const cfg = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
+        return cfg.maxSpidersFail || 5;
+      }
+
       _spawnSpider(forcedMode) {
         const roll = Math.random();
-        const mode = forcedMode || (roll < 0.36 ? 'sky_drop' : (roll < 0.68 ? 'slow' : 'fast'));
-        const lvBoost = this.level >= 3 ? 1.12 : 1.0;
+        const mode = forcedMode || (roll < 0.42 ? 'sky_drop' : (roll < 0.74 ? 'slow' : 'fast'));
+        // Gentle per-level speed progression across Level 3 -> 4 -> 5, ALWAYS spawning far away!
+        const lvBoost = this.level >= 5 ? 1.18 : (this.level >= 4 ? 1.09 : 1.0);
         let sp;
         if (mode === 'sky_drop') {
+          // Swings down an obvious shimmering silk thread FAR back in the alley, then slowly crawls forward!
           sp = {
             mode: 'sky_drop', state: 'sky_drop',
-            z: 0.40 + Math.random() * 0.22,
-            laneX: randInt(-76, 76),
-            dropY: -135,
-            speed: (0.21 + Math.random() * 0.08) * lvBoost,
+            z: 0.11 + Math.random() * 0.08,
+            laneX: randInt(-68, 68),
+            dropY: -108,
+            swingAmp: 15 + Math.random() * 9,
+            swingPhase: Math.random() * Math.PI * 2,
+            speed: (0.11 + Math.random() * 0.04) * lvBoost,
             landPause: 0,
-            weaveAmp: 12 + Math.random() * 14,
-            weaveFreq: 3.4 + Math.random() * 2.0,
+            weaveAmp: 10 + Math.random() * 12,
+            weaveFreq: 2.6 + Math.random() * 1.4,
             weavePhase: Math.random() * Math.PI * 2,
             animTime: Math.random() * 3,
           };
@@ -3907,27 +3975,28 @@
         } else if (mode === 'slow') {
           sp = {
             mode: 'slow', state: 'crawling',
-            z: 0.06,
-            laneX: randInt(-84, 84),
+            z: 0.04,
+            laneX: randInt(-78, 78),
             dropY: 0,
-            speed: (0.14 + Math.random() * 0.05) * lvBoost,
+            speed: (0.095 + Math.random() * 0.035) * lvBoost,
             landPause: 0,
-            weaveAmp: 18 + Math.random() * 16,
-            weaveFreq: 2.2 + Math.random() * 1.4,
+            weaveAmp: 14 + Math.random() * 14,
+            weaveFreq: 2.0 + Math.random() * 1.2,
             weavePhase: Math.random() * Math.PI * 2,
             animTime: Math.random() * 3,
           };
           audio.playSpiderCrawl(false);
         } else {
+          // Brisk crawler starting all the way in the distance (plenty of time for kids to click!)
           sp = {
             mode: 'fast', state: 'crawling',
-            z: 0.10,
-            laneX: randInt(-74, 74),
+            z: 0.06,
+            laneX: randInt(-70, 70),
             dropY: 0,
-            speed: (0.33 + Math.random() * 0.09) * lvBoost,
+            speed: (0.175 + Math.random() * 0.045) * lvBoost,
             landPause: 0,
-            weaveAmp: 10 + Math.random() * 12,
-            weaveFreq: 5.5 + Math.random() * 2.5,
+            weaveAmp: 10 + Math.random() * 10,
+            weaveFreq: 4.2 + Math.random() * 1.8,
             weavePhase: Math.random() * Math.PI * 2,
             animTime: Math.random() * 3,
           };
@@ -3946,16 +4015,25 @@
         const cx = ((e.clientX - rect.left) / rect.width) * W;
         const cy = ((e.clientY - rect.top) / rect.height) * H;
 
-        // Check closest spider within generous tap radius (favoring spiders closest to breaching!)
-        let hitIdx = -1, bestScore = Infinity;
+        // Check closest LANDED spider within generous tap radius (mid-air silk-swinging spiders must land first!)
+        let hitIdx = -1, bestScore = Infinity, tappedAirSpider = false;
         for (let i = 0; i < this.spiders.length; i++) {
           const sp = this.spiders[i];
           const pos = getSpiderScreenPos(sp);
           const dist = Math.hypot(cx - pos.x, cy - pos.y);
           if (dist <= pos.hitRadius) {
+            if (sp.state !== 'crawling') {
+              tappedAirSpider = true;
+              continue;
+            }
             const score = dist - sp.z * 8;
             if (score < bestScore) { bestScore = score; hitIdx = i; }
           }
+        }
+        if (hitIdx < 0 && tappedAirSpider) {
+          this.tapMarks.push({ x: Math.round(cx), y: Math.round(cy), hit: false, life: 0.18, dur: 0.18 });
+          this._showBanner('等蜘蛛落地就能拍死它！', 'amber', 0.9);
+          return;
         }
 
         if (hitIdx >= 0) {
@@ -3990,7 +4068,8 @@
         this.spidersIn = 0; this.spidersKilled = 0;
         this.scannerCharges = 1; this.scannerTimer = 0;
         this.ui.crtFrame.classList.remove('nvg-active');
-        this.spiderSpawnTimer = num >= 2 ? 1.7 : 999;
+        const cfgStart = LEVEL_CONFIGS[num - 1] || LEVEL_CONFIGS[0];
+        this.spiderSpawnTimer = cfgStart.spidersEnabled ? 2.2 : 999;
         if (num === 1) {
           this.gateDamage = 0; this.gateWobble = 0; this.gateStutterTimer = 0;
           this.gateBloodStains = []; this.barBloodCount = 0; this.gateFluids = [];
@@ -4002,9 +4081,9 @@
         this.waves = this._generateWaves(num); this.waveIndex = 0; this.wavePauseTimer = 0.7; this.phase = 'PLAYING';
         this._hideAllOverlays(); this._syncHUD();
         this._showBanner(
-          num >= 2
-            ? `第 ${num} 关开始 · 小心走地蜘蛛！点击屏幕消灭，钻进 3 只即失败！`
-            : `第 ${num} 关开始 · 小心混入人群的伪装伪人！`,
+          cfgStart.spidersEnabled
+            ? `第 ${num} 关开始 · 小心远方出现的蜘蛛！点击消灭，钻进 ${cfgStart.maxSpidersFail} 只失败！`
+            : `第 ${num} 关开始 · 放行真业主，关门拦住伪人！`,
           'danger', 2.4
         );
       }
@@ -4027,9 +4106,9 @@
         waves.push({ kind: 'monsters_only', pattern: 'tall_gate' });
         waves.push({ kind: 'monsters_only', pattern: 'headless_rush' });
         waves.push({ kind: 'monsters_only', pattern: 'legless_crawl' });
-        waves.push({ kind: 'monsters_only', pattern: levelNum >= 2 ? 'double_rush' : 'single_two_head' });
-        if (levelNum >= 2) waves.push({ kind: 'monsters_only', pattern: 'sky_chainsaw' });
-        if (levelNum >= 3) waves.push({ kind: 'monsters_only', pattern: 'tall_gate' });
+        waves.push({ kind: 'monsters_only', pattern: levelNum >= 4 ? 'double_rush' : 'single_two_head' });
+        if (levelNum >= 3) waves.push({ kind: 'monsters_only', pattern: 'sky_chainsaw' });
+        if (levelNum >= 5) waves.push({ kind: 'monsters_only', pattern: 'tall_gate' });
         waves.push({ kind: 'monsters_only', pattern: 'mimic_sneak' });
 
         // Randomly inject disguised human-like mimics into human-bearing waves (total = cfg.mimicCount)
@@ -4120,7 +4199,7 @@
           else if (wave.pattern === 'legless_crawl') q.push({ delay: 0.2, entity: mkMon('legless', { laneX: randInt(-18, 18), speed: cfg.monsterSpeed * 0.92 }) });
           else if (wave.pattern === 'mimic_sneak') {
             q.push({ delay: 0.2, entity: mkMimic(randInt(-14, 14)) });
-            if (this.level >= 2) q.push({ delay: 1.35, entity: mkMimic(randInt(-14, 14)) });
+            if (this.level >= 4) q.push({ delay: 1.55, entity: mkMimic(randInt(-14, 14)) });
           }
           else if (wave.pattern === 'double_rush') {
             q.push({ delay: 0.2, entity: mkMon(pick(['two_head', 'headless']), { laneX: -22, speed: cfg.monsterSpeed * 1.06 }) });
@@ -4173,15 +4252,17 @@
         this.ui.hudMissedBox.classList.toggle('warn', this.missedCount >= 5);
         this.ui.hudMissed.className = this.missedCount >= 5 ? 'hud-value val-red' : 'hud-value';
         this.ui.hudSoldierBox.classList.toggle('shield-ready', this.soldiers > 0);
-        const showSpiderHud = this.level >= 2 && this.phase !== 'TITLE';
+        const cfgHud = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
+        const showSpiderHud = Boolean(cfgHud.spidersEnabled) && this.phase !== 'TITLE';
+        const maxSpFail = cfgHud.maxSpidersFail || 5;
         if (this.ui.hudStrip) this.ui.hudStrip.classList.toggle('has-spiders', showSpiderHud);
         if (this.ui.hudSpiderBox) {
           this.ui.hudSpiderBox.classList.toggle('hidden', !showSpiderHud);
-          this.ui.hudSpiderBox.classList.toggle('warn', this.spidersIn >= 2);
+          this.ui.hudSpiderBox.classList.toggle('warn', this.spidersIn >= Math.max(1, maxSpFail - 1));
         }
         if (this.ui.hudSpiders) {
-          this.ui.hudSpiders.textContent = `${this.spidersIn} / ${MAX_SPIDERS_FAIL}`;
-          this.ui.hudSpiders.className = this.spidersIn >= 2 ? 'hud-value val-red' : (this.spidersIn >= 1 ? 'hud-value val-amber' : 'hud-value');
+          this.ui.hudSpiders.textContent = `${this.spidersIn} / ${maxSpFail}`;
+          this.ui.hudSpiders.className = this.spidersIn >= Math.max(1, maxSpFail - 1) ? 'hud-value val-red' : (this.spidersIn >= 1 ? 'hud-value val-amber' : 'hud-value');
         }
         if (this.ui.btnScanner) {
           const visible = this.phase === 'PLAYING';
@@ -4397,7 +4478,7 @@
             const wasSpider = j.kind === 'spider';
             this.jumpscare = null; this.phase = 'PLAYING'; this._syncHUD(); this.wavePauseTimer = Math.max(this.wavePauseTimer, 0.45);
             if (wasMimic) this._showBanner('识破了伪装成业主的伪人！', 'good', 1.4);
-            else if (wasSpider) this._showBanner(`蜘蛛已钻入铁门！（${this.spidersIn}/3，满 3 只直接失败）`, 'danger', 2.0);
+            else if (wasSpider) this._showBanner(`蜘蛛已钻入铁门！（${this.spidersIn}/${this._maxSpidersFail()}，满 ${this._maxSpidersFail()} 只失败）`, 'danger', 2.0);
           }
           return;
         }
@@ -4426,53 +4507,53 @@
         }
 
         const cfgNow = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
-        // ===== LEVEL 2+ CRAWLING SPIDER SPAWNER & UPDATE (Staggered away from doppelgangers/monsters; breaching spiders directly jumpscare your face!) =====
+        // ===== LEVEL 3+ CRAWLING & SILK-SWINGING SPIDERS (Always start far away; Lv3 fail=5, Lv4 fail=4, Lv5 fail=3!) =====
         if (cfgNow.spidersEnabled) {
           this.spiderSpawnTimer -= dt;
           const monsterActiveNow = this.entities.some((e) => e.isMonster);
           const monsterImminent = this.spawnQueue.some((it) => it.entity && it.entity.isMonster && it.delay <= 1.85);
           if (this.spiderSpawnTimer <= 0 && this.spiders.length < (cfgNow.spiderMax || 2)) {
             if (monsterActiveNow || monsterImminent) {
-              // Stagger spider timing cleanly away from monster/mimic bursts so gameplay stays fair!
               this.spiderSpawnTimer = 0.85;
             } else {
               this._spawnSpider();
-              const [mn, mx] = cfgNow.spiderInterval || [3.8, 5.6];
+              const [mn, mx] = cfgNow.spiderInterval || [4.6, 6.4];
               this.spiderSpawnTimer = mn + Math.random() * (mx - mn);
             }
           }
           const gateClosedNow = this._isGateBlocking();
+          const maxSpFail = cfgNow.maxSpidersFail || 5;
           for (let si = this.spiders.length - 1; si >= 0; si--) {
             const sp = this.spiders[si];
             sp.animTime += dt;
             if (sp.state === 'sky_drop') {
-              sp.dropY += 305 * dt;
+              // Gentle swinging descent down a very clear silk thread in the far distance!
+              sp.dropY += 96 * dt;
               if (sp.dropY >= 0) {
                 sp.dropY = 0;
                 sp.state = 'crawling';
-                sp.landPause = 0.16;
+                sp.landPause = 0.22;
                 const pos = getSpiderScreenPos(sp);
                 for (let d = 0; d < 6; d++) {
                   this.bloodParticles.push({
                     x: pos.x + randInt(-6, 6), y: pos.groundY,
-                    vx: randInt(-28, 28), vy: randInt(-24, -6),
-                    size: 2, life: 0.24, color: '#585258',
+                    vx: randInt(-24, 24), vy: randInt(-20, -5),
+                    size: 2, life: 0.26, color: '#6b656e',
                   });
                 }
               }
             } else {
               if (sp.landPause > 0) { sp.landPause -= dt; continue; }
-              // Slight squeeze slowdown right between closed iron bars (gives 1 frantic final click chance, NEVER stops them!)
-              const squeezing = gateClosedNow && sp.z >= 0.87 && sp.z < 0.98;
-              const effSpeed = squeezing ? sp.speed * 0.56 : sp.speed;
+              const squeezing = gateClosedNow && sp.z >= 0.86 && sp.z < 0.98;
+              const effSpeed = squeezing ? sp.speed * 0.54 : sp.speed;
               sp.z += effSpeed * dt;
               const weave = Math.cos(sp.animTime * sp.weaveFreq + sp.weavePhase) * sp.weaveAmp * dt;
-              sp.laneX = Math.max(-92, Math.min(92, sp.laneX + weave));
+              sp.laneX = Math.max(-90, Math.min(90, sp.laneX + weave));
               if (sp.z >= 1.0) {
                 this.spiders.splice(si, 1);
                 this.spidersIn += 1;
                 this.vhsGlitch = Math.max(this.vhsGlitch, 0.82);
-                if (this.spidersIn >= MAX_SPIDERS_FAIL) {
+                if (this.spidersIn >= maxSpFail) {
                   audio.playDeathSplatter();
                   haptic([110, 35, 190]);
                   this._triggerShake(0.75, 8.8);
@@ -4480,12 +4561,11 @@
                   this.phase = 'DEATH';
                   this.death = {
                     timer: 0, dur: 1.55, kind: 'spider',
-                    reason: '已有 3 只走地蜘蛛钻进了铁门内',
+                    reason: `已有 ${maxSpFail} 只走地蜘蛛钻进了铁门内`,
                   };
                   this._syncHUD();
                   return;
                 } else {
-                  // Spider slipped INSIDE the gate -> immediate terrifying close-up spider JUMPSCARE right on your face!
                   audio.playJumpscare('spider');
                   haptic([65, 25, 95]);
                   this._triggerShake(0.48, 7.2);
@@ -4532,7 +4612,7 @@
                 } else {
                   // Trapped human immediately bangs on the closed iron bars begging for help!
                   ent.z = 0.95; ent.state = 'blocked_wait';
-                  ent.waitTimer = 1.38;
+                  ent.waitTimer = 1.65;
                   ent.knockTimer = 0.34;
                   ent.knockCount = 1;
                   ent.knockPulse = 1.0;
@@ -4779,7 +4859,8 @@
         drawTapMarks(ctx, this.tapMarks);
         if (this.phase === 'PLAYING' && this.scannerTimer <= 0) drawEntityShouts(ctx, this.entities);
         drawSecurityCamHud(ctx, this.time, this.vhsGlitch);
-        if (this.level >= 2 && this.phase === 'PLAYING') drawSpiderAlertHud(ctx, this.spiders.length, this.spidersIn, this.time);
+        const cfgRen = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
+        if (cfgRen.spidersEnabled && this.phase === 'PLAYING') drawSpiderAlertHud(ctx, this.spiders.length, this.spidersIn, cfgRen.maxSpidersFail, this.time);
 
         if (this.dangerRed > 0.25 && this.phase === 'PLAYING') {
           const pulse = (0.16 + Math.sin(this.time * 15) * 0.09) * this.dangerRed;
