@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>铁门夜班 · 小区伪人守门（高能恐怖版）</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#040507" />
+  <title>铁门夜班 · 小区伪人守门（深度恐怖版）</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230b0c10'/><rect x='2' y='2' width='2' height='12' fill='%23596573'/><rect x='7' y='2' width='2' height='12' fill='%23596573'/><rect x='12' y='2' width='2' height='12' fill='%23596573'/><rect x='5' y='6' width='2' height='2' fill='%23ff1e1e'/><rect x='9' y='6' width='2' height='2' fill='%23ff1e1e'/></svg>" />
   <style>
     * {
@@ -20,7 +23,7 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #040507;
+      background: #030406;
       color: #d8dee6;
       font-family: "Courier New", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", monospace;
       user-select: none;
@@ -39,7 +42,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background: radial-gradient(circle at 50% 25%, #160c10 0%, #050608 75%);
+      background: radial-gradient(circle at 50% 25%, #160a0e 0%, #040507 75%);
     }
 
     .play-shell {
@@ -56,8 +59,8 @@
       justify-content: space-between;
       gap: 8px;
       padding: 6px 10px;
-      background: #0e1014;
-      border: 2px solid #302226;
+      background: #0c0d11;
+      border: 2px solid #2e1f23;
       flex-shrink: 0;
     }
 
@@ -69,15 +72,15 @@
       font-weight: 700;
       letter-spacing: 1px;
       white-space: nowrap;
-      color: #ece6e8;
+      color: #eae3e6;
     }
 
     .rec-dot {
       width: 8px;
       height: 8px;
-      background: #ff1e1e;
-      box-shadow: 0 0 8px #ff1e1e;
-      animation: blink 0.9s steps(2, start) infinite;
+      background: #ff1a1a;
+      box-shadow: 0 0 8px #ff1a1a;
+      animation: blink 0.85s steps(2, start) infinite;
       flex-shrink: 0;
     }
 
@@ -86,36 +89,21 @@
       51%, 100% { opacity: 0.2; }
     }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .key-hint {
-      font-size: 12px;
-      color: #847a7e;
-    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .key-hint { font-size: 12px; color: #84787d; }
 
     .mini-btn {
-      background: #1b171b;
+      background: #1a1519;
       color: #e6dce0;
-      border: 2px solid #3a2a30;
+      border: 2px solid #3a292f;
       padding: 4px 9px;
       font-size: 12px;
       font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
     }
-
-    .mini-btn:hover {
-      background: #2b1d22;
-      border-color: #613942;
-    }
-
-    .mini-btn-subtle {
-      color: #93888c;
-    }
+    .mini-btn:hover { background: #2b1c22; border-color: #663842; }
+    .mini-btn-subtle { color: #93868b; }
 
     #stage-wrap {
       flex: 1 1 auto;
@@ -132,15 +120,15 @@
       max-width: calc((100dvh - 208px) * 1.6);
       max-height: 100%;
       aspect-ratio: 16 / 10;
-      background: #020203;
-      border: 3px solid #34262a;
-      box-shadow: 0 0 0 2px #070506, 0 12px 40px rgba(0, 0, 0, 0.88);
+      background: #010102;
+      border: 3px solid #342428;
+      box-shadow: 0 0 0 2px #060405, 0 12px 44px rgba(0, 0, 0, 0.92);
       overflow: hidden;
     }
 
     .crt-frame.danger-pulse {
-      border-color: #a61919;
-      box-shadow: 0 0 0 2px #260404, 0 0 28px rgba(215, 24, 24, 0.5);
+      border-color: #b81418;
+      box-shadow: 0 0 0 2px #260304, 0 0 34px rgba(220, 18, 22, 0.62);
     }
 
     #game-canvas {
@@ -161,10 +149,10 @@
         to bottom,
         rgba(0, 0, 0, 0) 0px,
         rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.18) 3px,
-        rgba(0, 0, 0, 0.18) 4px
+        rgba(0, 0, 0, 0.2) 3px,
+        rgba(0, 0, 0, 0.2) 4px
       );
-      opacity: 0.72;
+      opacity: 0.78;
     }
 
     .vignette {
@@ -173,31 +161,31 @@
       inset: 0;
       background: radial-gradient(
         ellipse at center,
-        rgba(0, 0, 0, 0) 46%,
-        rgba(0, 0, 0, 0.68) 100%
+        rgba(0, 0, 0, 0) 40%,
+        rgba(0, 0, 0, 0.76) 100%
       );
     }
 
     .event-banner {
       pointer-events: none;
       position: absolute;
-      top: 10px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      max-width: 92%;
+      max-width: 90%;
       padding: 5px 12px;
-      background: rgba(14, 10, 12, 0.94);
+      background: rgba(14, 9, 11, 0.94);
       border: 2px solid #e2a43b;
       color: #fff2d6;
       font-size: 13px;
       font-weight: 700;
       text-align: center;
       z-index: 15;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.88);
     }
 
     .event-banner.tone-good { border-color: #48cf77; color: #c8ffd9; }
-    .event-banner.tone-danger { border-color: #ff2424; color: #ffd4d4; background: rgba(58, 6, 8, 0.95); }
+    .event-banner.tone-danger { border-color: #ff2020; color: #ffd4d4; background: rgba(62, 5, 8, 0.96); }
     .event-banner.tone-cyan { border-color: #57c7d4; color: #d6fbff; }
 
     .overlay {
@@ -216,41 +204,31 @@
 
     .overlay-start,
     .overlay-clear {
-      background: rgba(5, 3, 4, 0.88);
+      background: rgba(4, 2, 3, 0.9);
       backdrop-filter: blur(3px);
     }
 
     .overlay-card {
       width: min(500px, 100%);
-      background: rgba(14, 12, 15, 0.98);
-      border: 3px solid #4a2d33;
-      box-shadow: inset 0 0 0 2px #090608, 0 14px 40px rgba(0, 0, 0, 0.92);
+      background: rgba(13, 10, 13, 0.98);
+      border: 3px solid #4d2930;
+      box-shadow: inset 0 0 0 2px #080507, 0 16px 46px rgba(0, 0, 0, 0.94);
       padding: 20px 22px;
       text-align: center;
     }
 
-    .eyebrow {
-      font-size: 12px;
-      letter-spacing: 2px;
-      color: #e86f4c;
-      margin-bottom: 6px;
-    }
+    .eyebrow { font-size: 12px; letter-spacing: 2px; color: #e86246; margin-bottom: 6px; }
 
     .pixel-title {
-      font-size: clamp(32px, 6vw, 48px);
+      font-size: clamp(34px, 6.5vw, 50px);
       font-weight: 900;
       letter-spacing: 6px;
-      color: #f4ecec;
-      text-shadow: 3px 3px 0 #700a0e, 0 0 22px rgba(235, 25, 30, 0.65);
+      color: #f4eaec;
+      text-shadow: 3px 3px 0 #75070c, 0 0 26px rgba(235, 20, 26, 0.72);
       margin-bottom: 8px;
     }
 
-    .subtitle {
-      font-size: 13px;
-      color: #bfb5ba;
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
+    .subtitle { font-size: 13px; color: #bfb4b9; line-height: 1.5; margin-bottom: 14px; }
 
     .rule-list {
       list-style: none;
@@ -259,47 +237,40 @@
       flex-direction: column;
       gap: 8px;
       padding: 10px 12px;
-      background: #0a080a;
-      border: 1px solid #302025;
+      background: #090608;
+      border: 1px solid #331e24;
       margin-bottom: 12px;
       font-size: 12.5px;
       line-height: 1.45;
       color: #d6ccd0;
     }
 
-    .tag {
-      display: inline-block;
-      padding: 1px 5px;
-      margin-right: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
+    .tag { display: inline-block; padding: 1px 5px; margin-right: 6px; font-size: 12px; font-weight: 700; }
     .tag-green { background: #164026; color: #48cf77; border: 1px solid #48cf77; }
-    .tag-red { background: #4d0e11; color: #ff6666; border: 1px solid #e52828; }
+    .tag-red { background: #4d0d10; color: #ff6161; border: 1px solid #e52424; }
     .tag-amber { background: #3d2c0e; color: #e2a43b; border: 1px solid #e2a43b; }
 
     .start-meta { font-size: 13px; color: #a7b4be; margin-bottom: 6px; }
     .start-meta strong { color: #57c7d4; }
     .meta-sep { margin: 0 6px; color: #4b454b; }
-    .mobile-tip { font-size: 12px; color: #9c7d82; margin-bottom: 14px; }
+    .mobile-tip { font-size: 12px; color: #a87f86; margin-bottom: 14px; }
 
     .primary-btn {
       display: inline-block;
-      min-width: 200px;
+      min-width: 204px;
       padding: 13px 28px;
-      background: #9c1418;
+      background: #9e1217;
       color: #fff6f6;
-      border: 2px solid #f03c3c;
-      box-shadow: 0 4px 0 #4a0608, 0 0 18px rgba(235, 30, 30, 0.35);
+      border: 2px solid #f53b3b;
+      box-shadow: 0 4px 0 #4a0507, 0 0 22px rgba(240, 26, 30, 0.42);
       font-family: inherit;
       font-size: 17px;
       font-weight: 700;
       letter-spacing: 3px;
       cursor: pointer;
     }
-    .primary-btn:hover { background: #b8191e; }
-    .primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #4a0608; }
+    .primary-btn:hover { background: #bc171d; }
+    .primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #4a0507; }
 
     .clear-title {
       font-size: clamp(24px, 5vw, 34px);
@@ -311,13 +282,13 @@
     }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .stat-box { background: #09080c; border: 1px solid #2e2429; padding: 10px 6px; display: flex; flex-direction: column; gap: 4px; }
+    .stat-box { background: #09070b; border: 1px solid #302228; padding: 10px 6px; display: flex; flex-direction: column; gap: 4px; }
     .stat-label { font-size: 12px; color: #8c8287; }
     .stat-val { font-size: 16px; }
     .clear-desc { font-size: 13px; color: #bfb5ba; margin-bottom: 16px; }
 
     .overlay-gameover {
-      background: radial-gradient(circle at 50% 42%, rgba(92, 4, 8, 0.95) 0%, rgba(4, 1, 2, 0.99) 70%);
+      background: radial-gradient(circle at 50% 42%, rgba(98, 4, 8, 0.96) 0%, rgba(3, 1, 2, 0.99) 70%);
     }
 
     .gameover-inner { text-align: center; padding: 20px; }
@@ -327,15 +298,15 @@
       font-weight: 900;
       letter-spacing: 10px;
       padding-left: 10px;
-      color: #ff1218;
-      text-shadow: 4px 4px 0 #420000, -2px -2px 0 #700004, 0 0 32px rgba(255, 18, 24, 0.85);
+      color: #ff1016;
+      text-shadow: 4px 4px 0 #420000, -2px -2px 0 #700004, 0 0 36px rgba(255, 16, 22, 0.9);
       margin-bottom: 14px;
-      animation: dreadShake 1.8s infinite;
+      animation: dreadShake 1.6s infinite;
     }
 
     @keyframes dreadShake {
-      0%, 88%, 100% { transform: translate(0, 0); }
-      90% { transform: translate(-3px, 1px); }
+      0%, 86%, 100% { transform: translate(0, 0); }
+      89% { transform: translate(-3px, 1px); }
       92% { transform: translate(3px, -2px); }
       95% { transform: translate(-2px, -1px); }
       97% { transform: translate(2px, 2px); }
@@ -346,23 +317,23 @@
 
     .restart-btn {
       padding: 14px 38px;
-      background: #1c0709;
+      background: #1c0608;
       color: #ffe2e4;
-      border: 2px solid #ff292e;
-      box-shadow: 0 4px 0 #590406, 0 0 22px rgba(255, 25, 30, 0.35);
+      border: 2px solid #ff262c;
+      box-shadow: 0 4px 0 #590406, 0 0 24px rgba(255, 22, 28, 0.4);
       font-family: inherit;
       font-size: 19px;
       font-weight: 700;
       letter-spacing: 4px;
       cursor: pointer;
     }
-    .restart-btn:hover { background: #3f0a0e; color: #ffffff; }
+    .restart-btn:hover { background: #42090d; color: #ffffff; }
     .restart-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #590406; }
 
     #control-panel {
       flex-shrink: 0;
-      background: #0e1014;
-      border: 2px solid #302226;
+      background: #0c0d11;
+      border: 2px solid #2e1f23;
       padding: 8px 10px 10px;
       display: flex;
       flex-direction: column;
@@ -371,8 +342,8 @@
 
     .hud-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
     .hud-cell {
-      background: #08090c;
-      border: 1px solid #282226;
+      background: #07080b;
+      border: 1px solid #282024;
       padding: 6px 8px;
       display: flex;
       flex-direction: column;
@@ -381,8 +352,8 @@
       gap: 2px;
     }
 
-    .hud-cell.warn { border-color: #e52020; background: rgba(96, 10, 12, 0.52); }
-    .hud-cell.shield-ready { border-color: #57c7d4; background: rgba(18, 56, 66, 0.38); }
+    .hud-cell.warn { border-color: #e51e1e; background: rgba(102, 8, 12, 0.56); }
+    .hud-cell.shield-ready { border-color: #57c7d4; background: rgba(18, 56, 66, 0.4); }
 
     .hud-label { font-size: 12px; color: #8c8287; white-space: nowrap; }
     .hud-value { font-size: 15px; font-weight: 700; white-space: nowrap; color: #ece6e8; }
@@ -404,22 +375,22 @@
       justify-content: center;
       gap: 10px;
       height: 58px;
-      border: 3px solid #392e33;
-      background: #17151a;
+      border: 3px solid #392c31;
+      background: #161318;
       color: #d4cbd0;
       font-family: inherit;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: 0 4px 0 #080608;
+      box-shadow: 0 4px 0 #070507;
     }
 
-    .gate-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #080608; }
-    .btn-led { width: 10px; height: 10px; border: 1px solid #000; background: #2e282b; }
+    .gate-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #070507; }
+    .btn-led { width: 10px; height: 10px; border: 1px solid #000; background: #2e2629; }
     .btn-label { font-size: 26px; font-weight: 900; letter-spacing: 3px; }
     .btn-sub { font-size: 12px; color: #8c8287; }
 
     .gate-btn-open.active {
-      background: #123620;
+      background: #113620;
       border-color: #48cf77;
       color: #e8fff0;
       box-shadow: 0 4px 0 #081e11, inset 0 0 16px rgba(72, 207, 119, 0.25);
@@ -428,12 +399,12 @@
     .gate-btn-open.active .btn-sub { color: #a4e4ba; }
 
     .gate-btn-close.active {
-      background: #420f12;
-      border-color: #ff2429;
+      background: #450d10;
+      border-color: #ff2126;
       color: #ffecec;
-      box-shadow: 0 4px 0 #1f0506, inset 0 0 18px rgba(255, 36, 41, 0.3);
+      box-shadow: 0 4px 0 #1f0406, inset 0 0 20px rgba(255, 33, 38, 0.34);
     }
-    .gate-btn-close.active .btn-led { background: #ff2429; box-shadow: 0 0 8px #ff2429; }
+    .gate-btn-close.active .btn-led { background: #ff2126; box-shadow: 0 0 8px #ff2126; }
     .gate-btn-close.active .btn-sub { color: #f6a6aa; }
 
     @media (max-width: 720px) and (orientation: portrait) {
@@ -476,7 +447,7 @@
     <header class="top-bar">
       <div class="brand">
         <span class="rec-dot" aria-hidden="true"></span>
-        <span>小区西门 · 夜班守门</span>
+        <span>小区西门 · 午夜封控</span>
       </div>
       <div class="top-actions">
         <span class="key-hint">快捷键：A 开 / D 闭 / 空格切换</span>
@@ -536,11 +507,11 @@
 
     <section id="overlay-start" class="overlay overlay-start">
       <div class="overlay-card">
-        <p class="eyebrow">第一人称像素恐怖守门 · 建议开启声音</p>
+        <p class="eyebrow">午夜雨巷 · 拟真恐怖声场 · 建议戴耳机</p>
         <h1 class="pixel-title">铁门夜班</h1>
-        <p class="subtitle">你站在血迹斑斑的小区铁栅栏大门正前方。黑夜里奔来的，可能是逃命的业主，也可能是伪人。</p>
+        <p class="subtitle">冷雨浇湿了小区封控铁门。雾气深处亮起暗眼——放进逃命的业主，锁死门外的一切异物。</p>
         <ul class="rule-list">
-          <li><span class="tag tag-green">放行</span>奔跑求救的业主（8 种长相）与特种兵，每关迎接 15 位业主</li>
+          <li><span class="tag tag-green">放行</span>雨夜狂奔的业主（8 种长相）与特种兵，每关迎接 15 位业主</li>
           <li><span class="tag tag-red">关门</span>血腥丧尸伪人（双头 / 空降电锯 / 门前暴涨停 2 秒）</li>
           <li><span class="tag tag-amber">底线</span>漏救满 8 人（含误关特种兵）或无特种兵被伪人破门即失败</li>
         </ul>
@@ -549,7 +520,7 @@
           <span class="meta-sep">｜</span>
           <span>共 3 关夜班</span>
         </div>
-        <p class="mobile-tip">含暗黑恐怖配乐、动态加速心跳与血腥突脸特效（如手机侧边开了静音请调大音量）</p>
+        <p class="mobile-tip">含拟真生锈铁门声、夜雨雷鸣、暗黑大提琴配乐与贴脸骨裂音效</p>
         <button id="btn-start" class="primary-btn" type="button">开始值班</button>
       </div>
     </section>
@@ -572,7 +543,7 @@
             <strong id="clear-soldiers" class="stat-val val-cyan">0 名</strong>
           </div>
         </div>
-        <p id="clear-desc" class="clear-desc">血腥味更浓了，下一波伪人速度更快。</p>
+        <p id="clear-desc" class="clear-desc">雨下得更大了，雾里的脚步声越来越密。</p>
         <button id="btn-next-level" class="primary-btn" type="button">进入第 2 关</button>
       </div>
     </section>
@@ -580,7 +551,7 @@
     <section id="overlay-gameover" class="overlay overlay-gameover hidden">
       <div class="gameover-inner">
         <h2 class="gameover-title">游戏失败</h2>
-        <p id="gameover-reason" class="gameover-reason">伪人闯入了小区</p>
+        <p id="gameover-reason" class="gameover-reason">伪人破门撕碎了防线</p>
         <p id="gameover-soldier-note" class="gameover-note">当前特种兵数量：0（重新开始后数量不变）</p>
         <button id="btn-restart" class="restart-btn" type="button">重新开始</button>
       </div>
@@ -591,7 +562,9 @@
   (function () {
     'use strict';
 
-    // ==================== 1. HORROR BGM + DYNAMIC HEARTBEAT + SFX ENGINE ====================
+    // ==================== 1. REALISTIC CINEMATIC HORROR AUDIO ENGINE ====================
+    // Physical-modeling metallic gate clang/creak + wet courtyard convolver reverb +
+    // dark bowed cello & dampened haunted piano + realistic night rain/wind + visceral gore SFX
     function encodeWavDataUri(samples, sampleRate) {
       const len = samples.length;
       const buf = new ArrayBuffer(44 + len * 2);
@@ -614,34 +587,46 @@
       return 'data:audio/wav;base64,' + btoa(bin);
     }
 
-    function synthWavClip(durSec, fn) {
-      const sr = 11025;
+    function synthWavClip(durSec, fn, sampleRate) {
+      const sr = sampleRate || 16000;
       const n = Math.floor(sr * durSec);
       const out = new Float32Array(n);
       for (let i = 0; i < n; i++) out[i] = fn(i / sr, i / n);
       return encodeWavDataUri(out, sr);
     }
 
-    class HorrorSoundEngine {
+    class RealisticHorrorAudio {
       constructor() {
         this.ctx = null;
         this.muted = false;
         this.masterGain = null;
+        this.dryBus = null;
+        this.reverbNode = null;
+        this.reverbGain = null;
         this.noiseBuffer = null;
-        this.droneOsc1 = null;
-        this.droneOsc2 = null;
-        this.droneGain = null;
+        this.pinkBuffer = null;
+
+        // Continuous realistic night layers
+        this.rainGain = null;
+        this.windFilter = null;
+        this.windGain = null;
+        this.celloGain = null;
+        this.celloFilter = null;
+        this.ambienceStarted = false;
+
         this.bgmWanted = false;
-        this.bgmHtmlAudio = null;
+        this.keepAliveAudio = null; // Keeps iOS playback session active past silent switch
         this.wavClips = null;
         this.audioPool = [];
         this.poolIdx = 0;
 
-        // Dynamic tension music scheduler
-        this.tension = 0; // 0..1
-        this.heartbeatTimer = 0;
-        this.musicNoteTimer = 0.6;
-        this.noteIdx = 0;
+        // Dynamic horror score & ambient scares
+        this.tension = 0;
+        this.heartbeatTimer = 0.2;
+        this.pianoTimer = 1.4;
+        this.pianoStep = 0;
+        this.eerieCueTimer = 7.5;
+        this.breathTimer = 1.8;
 
         const wake = () => this.unlock();
         ['touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((ev) => {
@@ -649,81 +634,132 @@
         });
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
-            if (this.bgmHtmlAudio) this.bgmHtmlAudio.pause();
+            if (this.keepAliveAudio) this.keepAliveAudio.pause();
             if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
           } else if (!this.muted && this.bgmWanted) {
-            if (this.bgmHtmlAudio) this.bgmHtmlAudio.play().catch(() => {});
+            if (this.keepAliveAudio) this.keepAliveAudio.play().catch(() => {});
             if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
           }
         });
       }
 
-      _ensureWavs() {
+      _ensureKeepAliveWav() {
+        if (this.keepAliveAudio) return;
+        // Soft natural night rain + distant cello hum WAV (for iOS silent-switch bypass + fallback!)
+        let lp = 0;
+        const uri = synthWavClip(3.2, (t, p) => {
+          const w = Math.random() * 2 - 1;
+          lp = lp * 0.86 + w * 0.14;
+          const rain = lp * 0.12;
+          const cello = (Math.sin(t * 2 * Math.PI * 55) * 0.08 + Math.sin(t * 2 * Math.PI * 82.4) * 0.04) * (0.85 + 0.15 * Math.sin(t * 1.4));
+          const fade = p < 0.04 ? p / 0.04 : p > 0.96 ? (1 - p) / 0.04 : 1;
+          return (rain + cello) * fade;
+        }, 11025);
+        this.keepAliveAudio = new Audio(uri);
+        this.keepAliveAudio.loop = true;
+        this.keepAliveAudio.volume = 0.28;
+      }
+
+      _ensureFallbackClips() {
         if (this.wavClips) return;
         const noise = () => Math.random() * 2 - 1;
         this.wavClips = {
-          // Eerie 4.8s haunted dark horror BGM loop (dread drone + detuned haunted music box + subtle heartbeat)
-          bgmLoop: synthWavClip(4.8, (t, p) => {
-            // Dark dissonant low drone (55Hz + 58.3Hz eerie beating)
-            const drone = Math.sin(t * 2 * Math.PI * 55) * 0.16 + Math.sin(t * 2 * Math.PI * 58.2) * 0.12;
-            // Haunted detuned music box notes (minor / tritone horror motif)
-            const notes = [
-              [0.2, 554.4], [0.95, 587.3], [1.7, 440.0], [2.45, 415.3], [3.3, 554.4], [3.95, 392.0]
-            ];
-            let box = 0;
-            for (let i = 0; i < notes.length; i++) {
-              const dt = t - notes[i][0];
-              if (dt >= 0 && dt < 0.9) {
-                const f = notes[i][1];
-                const env = Math.exp(-dt * 4.2);
-                box += (Math.sin(dt * 2 * Math.PI * f) + Math.sin(dt * 2 * Math.PI * (f * 2.01)) * 0.25) * 0.13 * env;
-              }
-            }
-            // Slow dark pulse
-            const hbPhase = t % 1.2;
-            let hb = 0;
-            if (hbPhase < 0.12) hb = Math.sin((hbPhase / 0.12) * Math.PI) * Math.sin(hbPhase * 2 * Math.PI * 52) * 0.22;
-            else if (hbPhase > 0.19 && hbPhase < 0.3) hb = Math.sin(((hbPhase - 0.19) / 0.11) * Math.PI) * Math.sin(hbPhase * 2 * Math.PI * 46) * 0.15;
-            const fade = p < 0.03 ? p / 0.03 : p > 0.97 ? (1 - p) / 0.03 : 1;
-            return (drone + box + hb + noise() * 0.018) * fade;
+          gateOpen: synthWavClip(0.52, (t, p) => {
+            // Latch click + rusty creak
+            const latch = t < 0.045 ? (Math.sin(t * 2 * Math.PI * 2200) * 0.4 + noise() * 0.45) * (1 - t / 0.045) : 0;
+            const creakF = 440 + Math.sin(t * 28) * 35 + p * 180;
+            const creak = t > 0.05 ? (Math.sin(t * 2 * Math.PI * creakF) * 0.22 + Math.sin(t * 2 * Math.PI * creakF * 2.31) * 0.12 + noise() * 0.08) * Math.sin(p * Math.PI) : 0;
+            return latch + creak;
           }),
-          gateOpen: synthWavClip(0.24, (t, p) => ((Math.sin(t * 2 * Math.PI * (190 + p * 140)) > 0 ? 0.38 : -0.38) + noise() * 0.26) * Math.pow(1 - p, 1.4)),
-          gateClose: synthWavClip(0.3, (t, p) => (Math.sin(t * 2 * Math.PI * (150 * Math.pow(0.26, p))) * 0.75 + noise() * 0.6) * Math.pow(1 - p, 1.6) + Math.sin(t * 2 * Math.PI * 470) * 0.22 * Math.pow(1 - p, 2)),
-          footstep: synthWavClip(0.07, (t, p) => noise() * 0.38 * Math.pow(1 - p, 2)),
-          saved: synthWavClip(0.18, (t, p) => Math.sin(t * 2 * Math.PI * (p < 0.45 ? 540 : 760)) * 0.38 * (1 - p)),
-          missed: synthWavClip(0.36, (t, p) => (Math.sin(t * 2 * Math.PI * (260 - p * 140)) > 0 ? 0.5 : -0.5) * (1 - p) + noise() * 0.2 * (1 - p)),
-          soldierJoin: synthWavClip(0.26, (t, p) => (Math.sin(t * 2 * Math.PI * (p < 0.4 ? 760 : 1040)) > 0 ? 0.38 : -0.38) * (1 - p * 0.7)),
-          soldierFire: synthWavClip(0.38, (t, p) => (noise() * 0.85 + Math.sin(t * 2 * Math.PI * 130) * 0.45) * ((t % 0.11) < 0.055 ? 1 : 0.12) * (1 - p * 0.5)),
-          chainsawDrop: synthWavClip(0.68, (t, p) => {
-            const imp = p < 0.25 ? Math.sin(t * 2 * Math.PI * (130 - p * 340)) * 0.92 * (1 - p * 4) : 0;
-            const saw = (((t * (78 + Math.sin(t * 26) * 32)) % 1) * 2 - 1) * 0.55 * (1 - p * 0.4);
-            return imp + saw + noise() * 0.26 * (1 - p);
+          gateClose: synthWavClip(0.58, (t, p) => {
+            // Heavy metallic clang modal frequencies
+            const modes = [138, 267, 412, 695, 1180];
+            let m = 0;
+            for (let i = 0; i < modes.length; i++) m += Math.sin(t * 2 * Math.PI * modes[i]) * Math.exp(-t * (6 + i * 3.5)) * (0.34 / (i * 0.4 + 1));
+            const thud = Math.sin(t * 2 * Math.PI * (64 * Math.exp(-t * 14))) * Math.exp(-t * 9) * 0.65;
+            const rattle = (t > 0.12 && t < 0.22) ? noise() * 0.2 * Math.sin(((t - 0.12) / 0.1) * Math.PI) : 0;
+            return (m + thud + noise() * 0.35 * Math.exp(-t * 28) + rattle) * (1 - p * 0.2);
           }),
-          mutate: synthWavClip(0.6, (t, p) => ((((t * (88 + p * 230 + Math.sin(t * 48) * 26)) % 1) * 2 - 1) * 0.58 + noise() * 0.26) * (1 - p * 0.45)),
-          jumpscare: synthWavClip(0.48, (t, p) => ((Math.sin(t * 2 * Math.PI * 155) + Math.sin(t * 2 * Math.PI * 222) + Math.sin(t * 2 * Math.PI * 587) + Math.sin(t * 2 * Math.PI * 880)) * 0.24 + noise() * 0.65) * Math.pow(1 - p, 1.0)),
-          scrape: synthWavClip(0.75, (t, p) => (Math.sin(t * 2 * Math.PI * (1500 * Math.pow(0.3, p))) * 0.34 + noise() * 0.28) * Math.sin(p * Math.PI)),
-          thunder: synthWavClip(0.85, (t, p) => (noise() * 0.6 + Math.sin(t * 2 * Math.PI * (55 - p * 25)) * 0.5) * Math.pow(1 - p, 1.5)),
-          death: synthWavClip(0.65, (t, p) => ((((t * (380 * Math.pow(0.14, p))) % 1) * 2 - 1) * 0.65 + noise() * 0.72) * Math.pow(1 - p, 1.1)),
-          clear: synthWavClip(0.42, (t, p) => Math.sin(t * 2 * Math.PI * (p < 0.33 ? 330 : p < 0.66 ? 440 : 554)) * 0.42 * (1 - p * 0.5)),
+          jumpscare: synthWavClip(0.6, (t, p) => {
+            const screech = Math.sin(t * 2 * Math.PI * (920 + Math.sin(t * 50) * 60)) * 0.35 + Math.sin(t * 2 * Math.PI * 1340) * 0.25;
+            const sub = Math.sin(t * 2 * Math.PI * (78 * Math.exp(-t * 3))) * 0.65;
+            return (screech + sub + noise() * 0.5) * Math.pow(1 - p, 0.9);
+          }),
         };
-        for (let i = 0; i < 5; i++) {
-          const a = new Audio();
-          a.preload = 'auto';
-          this.audioPool.push(a);
+        for (let i = 0; i < 3; i++) this.audioPool.push(new Audio());
+      }
+
+      _playFallback(key, vol) {
+        if (this.muted) return;
+        try {
+          this._ensureFallbackClips();
+          const uri = this.wavClips[key];
+          if (!uri) return;
+          const a = this.audioPool[this.poolIdx++ % this.audioPool.length];
+          a.pause(); a.src = uri; a.currentTime = 0; a.volume = vol || 0.9;
+          a.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      _createNoiseBuffers() {
+        const sr = this.ctx.sampleRate;
+        // White noise buffer (2.5s)
+        const len = Math.floor(sr * 2.5);
+        this.noiseBuffer = this.ctx.createBuffer(1, len, sr);
+        const wd = this.noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) wd[i] = Math.random() * 2 - 1;
+
+        // Warm pink noise buffer (3.0s) for realistic rain, wind, breath & thunder
+        const plen = Math.floor(sr * 3.0);
+        this.pinkBuffer = this.ctx.createBuffer(1, plen, sr);
+        const pd = this.pinkBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < plen; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.09;
+          b6 = w * 0.115926;
         }
-        this.bgmHtmlAudio = new Audio(this.wavClips.bgmLoop);
-        this.bgmHtmlAudio.loop = true;
-        this.bgmHtmlAudio.volume = 0.55;
+      }
+
+      _createCourtyardReverb() {
+        // Stereo dark wet-courtyard Impulse Response (1.85s dark concrete reflections!)
+        const sr = this.ctx.sampleRate;
+        const length = Math.floor(sr * 1.85);
+        const ir = this.ctx.createBuffer(2, length, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = ir.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            const decay = Math.pow(1 - t, 2.7);
+            const raw = (Math.random() * 2 - 1) * decay;
+            // Darken tail smoothly like wet outdoor brick courtyard at night
+            lp = lp * (0.55 + t * 0.38) + raw * (0.45 - t * 0.38);
+            // Early concrete slap echoes
+            let early = 0;
+            if (i === Math.floor(sr * 0.032) || i === Math.floor(sr * 0.071) || i === Math.floor(sr * 0.118)) {
+              early = (ch === 0 ? 0.35 : -0.3) * decay;
+            }
+            data[i] = lp * 0.72 + early;
+          }
+        }
+        const conv = this.ctx.createConvolver();
+        conv.buffer = ir;
+        return conv;
       }
 
       unlock() {
+        try { if (navigator && navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
         try {
-          if (navigator && navigator.audioSession) navigator.audioSession.type = 'playback';
-        } catch (_) {}
-        try {
-          this._ensureWavs();
-          if (this.bgmWanted && !this.muted && this.bgmHtmlAudio && this.bgmHtmlAudio.paused) {
-            this.bgmHtmlAudio.play().catch(() => {});
+          this._ensureKeepAliveWav();
+          if (this.bgmWanted && !this.muted && this.keepAliveAudio.paused) {
+            this.keepAliveAudio.play().catch(() => {});
           }
         } catch (_) {}
         try {
@@ -732,16 +768,37 @@
           if (!this.ctx) {
             this.ctx = new AudioCtx();
             this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = this.muted ? 0 : 0.98;
+            this.masterGain.gain.value = this.muted ? 0 : 0.96;
+
+            // Gentle master limiter/compressor so big scares punch hard without digital clipping!
+            const comp = this.ctx.createDynamicsCompressor();
+            comp.threshold.value = -10;
+            comp.knee.value = 18;
+            comp.ratio.value = 6;
+            comp.attack.value = 0.004;
+            comp.release.value = 0.18;
+
+            this.dryBus = this.ctx.createGain();
+            this.dryBus.gain.value = 1.0;
+
+            this.reverbNode = this._createCourtyardReverb();
+            this.reverbGain = this.ctx.createGain();
+            this.reverbGain.gain.value = 0.42;
+
+            this.dryBus.connect(comp);
+            this.reverbNode.connect(this.reverbGain);
+            this.reverbGain.connect(comp);
+            comp.connect(this.masterGain);
             this.masterGain.connect(this.ctx.destination);
-            this.noiseBuffer = this._createNoiseBuffer(2.0);
+
+            this._createNoiseBuffers();
           }
           if (this.ctx.state === 'suspended') {
             this.ctx.resume().then(() => {
-              if (this.bgmWanted && !this.muted) this._startWebDrone();
+              if (this.bgmWanted && !this.muted) this._startRealisticAmbience();
             }).catch(() => {});
           } else if (this.bgmWanted && !this.muted) {
-            this._startWebDrone();
+            this._startRealisticAmbience();
           }
         } catch (_) {}
       }
@@ -749,285 +806,612 @@
       setMuted(m) {
         this.muted = Boolean(m);
         if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.98, this.ctx.currentTime, 0.02);
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.96, this.ctx.currentTime, 0.03);
         }
-        if (this.bgmHtmlAudio) {
-          if (this.muted) this.bgmHtmlAudio.pause();
-          else if (this.bgmWanted) this.bgmHtmlAudio.play().catch(() => {});
+        if (this.keepAliveAudio) {
+          if (this.muted) this.keepAliveAudio.pause();
+          else if (this.bgmWanted) this.keepAliveAudio.play().catch(() => {});
         }
       }
 
       isMuted() { return this.muted; }
-
-      setTension(t) {
-        this.tension = Math.max(0, Math.min(1, t));
-        if (this.droneGain && this.ctx && !this.muted) {
-          this.droneGain.gain.setTargetAtTime(0.11 + this.tension * 0.14, this.ctx.currentTime, 0.12);
-        }
-        if (this.bgmHtmlAudio && !this.muted) {
-          this.bgmHtmlAudio.volume = Math.min(0.85, 0.45 + this.tension * 0.35);
-        }
-      }
-
-      // Called every game frame to drive dynamic horror music box + escalating heartbeat!
-      tickMusic(dt, playing) {
-        if (!playing || this.muted || !this._useWebAudio()) return;
-
-        // 1. Dynamic Heartbeat (62 BPM calm -> 150 BPM panic when monster near/mutating!)
-        const beatInterval = 0.96 - this.tension * 0.56; // 0.96s down to 0.40s!
-        this.heartbeatTimer -= dt;
-        if (this.heartbeatTimer <= 0) {
-          this.heartbeatTimer = beatInterval;
-          const vol = 0.16 + this.tension * 0.42;
-          const now = this.ctx.currentTime;
-          // Lub-dub double thump
-          this._tone('sine', 66 + this.tension * 14, 34, 0.12, vol, now);
-          this._tone('sine', 56 + this.tension * 12, 30, 0.11, vol * 0.72, now + 0.14);
-        }
-
-        // 2. Haunted detuned music box horror motif + dissonant tension string
-        this.musicNoteTimer -= dt;
-        if (this.musicNoteTimer <= 0) {
-          const motif = [554.37, 587.33, 440.0, 415.3, 523.25, 392.0, 369.99, 554.37];
-          const freq = motif[this.noteIdx % motif.length];
-          this.noteIdx += 1;
-          const now = this.ctx.currentTime;
-          // Slightly detuned eerie twin sine bells
-          const vol = 0.11 + this.tension * 0.05;
-          this._tone('sine', freq, freq * 0.992, 0.85, vol, now);
-          this._tone('triangle', freq * 2.008, freq * 1.995, 0.45, vol * 0.35, now);
-          // High tension screeching violin-like dissonance when monster is right on top of you
-          if (this.tension > 0.62 && this.noteIdx % 2 === 0) {
-            this._tone('sawtooth', 784, 830, 0.55, 0.07 * this.tension, now);
-          }
-          this.musicNoteTimer = this.tension > 0.65 ? 0.52 + Math.random() * 0.25 : 0.92 + Math.random() * 0.45;
-        }
-      }
-
-      _createNoiseBuffer(sec) {
-        const len = Math.floor(this.ctx.sampleRate * sec);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-        return buf;
-      }
-
-      _playWavFallback(key, vol) {
-        if (this.muted) return;
-        try {
-          this._ensureWavs();
-          const uri = this.wavClips && this.wavClips[key];
-          if (!uri) return;
-          const a = this.audioPool[this.poolIdx % this.audioPool.length];
-          this.poolIdx += 1;
-          a.pause(); a.src = uri; a.currentTime = 0;
-          a.volume = Math.min(1, Math.max(0.08, vol || 0.9));
-          a.play().catch(() => {});
-        } catch (_) {}
-      }
-
-      _useWebAudio() {
-        return !this.muted && Boolean(this.ctx && this.masterGain && this.ctx.state === 'running');
-      }
+      _ready() { return !this.muted && Boolean(this.ctx && this.ctx.state === 'running'); }
 
       startBGM() {
         this.bgmWanted = true;
         if (this.muted) return;
         this.unlock();
-        if (this.bgmHtmlAudio) {
-          this.bgmHtmlAudio.volume = 0.52;
-          this.bgmHtmlAudio.play().catch(() => {});
-        }
-        this._startWebDrone();
+        if (this.keepAliveAudio) this.keepAliveAudio.play().catch(() => {});
+        this._startRealisticAmbience();
       }
 
-      _startWebDrone() {
-        if (!this._useWebAudio() || this.droneOsc1) return;
+      _startRealisticAmbience() {
+        if (!this._ready() || this.ambienceStarted) return;
+        this.ambienceStarted = true;
         const now = this.ctx.currentTime;
-        const o1 = this.ctx.createOscillator();
-        const o2 = this.ctx.createOscillator();
-        const filter = this.ctx.createBiquadFilter();
-        const gain = this.ctx.createGain();
-        o1.type = 'sawtooth'; o1.frequency.value = 55;
-        o2.type = 'triangle'; o2.frequency.value = 58.3; // dissonant beating drone
-        filter.type = 'lowpass'; filter.frequency.value = 170;
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.12, now + 0.6);
-        o1.connect(filter); o2.connect(filter); filter.connect(gain); gain.connect(this.masterGain);
-        o1.start(now); o2.start(now);
-        this.droneOsc1 = o1; this.droneOsc2 = o2; this.droneGain = gain;
+
+        // 1. Realistic steady cold night rain (filtered pink noise)
+        const rainSrc = this.ctx.createBufferSource();
+        rainSrc.buffer = this.pinkBuffer; rainSrc.loop = true;
+        const rainHP = this.ctx.createBiquadFilter(); rainHP.type = 'highpass'; rainHP.frequency.value = 1200;
+        const rainLP = this.ctx.createBiquadFilter(); rainLP.type = 'lowpass'; rainLP.frequency.value = 5400;
+        this.rainGain = this.ctx.createGain();
+        this.rainGain.gain.setValueAtTime(0.001, now);
+        this.rainGain.gain.linearRampToValueAtTime(0.14, now + 0.8);
+        rainSrc.connect(rainHP); rainHP.connect(rainLP); rainLP.connect(this.rainGain);
+        this.rainGain.connect(this.dryBus); this.rainGain.connect(this.reverbNode);
+        rainSrc.start(now);
+
+        // 2. Howling hollow wind through alley & iron bars (LFO-modulated bandpass pink noise)
+        const windSrc = this.ctx.createBufferSource();
+        windSrc.buffer = this.pinkBuffer; windSrc.loop = true;
+        this.windFilter = this.ctx.createBiquadFilter();
+        this.windFilter.type = 'bandpass'; this.windFilter.frequency.value = 260; this.windFilter.Q.value = 4.2;
+        const windLfo = this.ctx.createOscillator();
+        const windLfoGain = this.ctx.createGain();
+        windLfo.frequency.value = 0.13; windLfoGain.gain.value = 110;
+        windLfo.connect(windLfoGain); windLfoGain.connect(this.windFilter.frequency);
+        this.windGain = this.ctx.createGain();
+        this.windGain.gain.setValueAtTime(0.001, now);
+        this.windGain.gain.linearRampToValueAtTime(0.24, now + 1.2);
+        windSrc.connect(this.windFilter); this.windFilter.connect(this.windGain);
+        this.windGain.connect(this.reverbNode); this.windGain.connect(this.dryBus);
+        windSrc.start(now); windLfo.start(now);
+
+        // 3. Cinematic Dark Bowed Cello Ensemble Drone (3 detuned bowed strings + warm body resonance + subtle vibrato!)
+        const celloBus = this.ctx.createGain();
+        celloBus.gain.setValueAtTime(0.001, now);
+        celloBus.gain.linearRampToValueAtTime(0.16, now + 1.4);
+        this.celloGain = celloBus;
+
+        this.celloFilter = this.ctx.createBiquadFilter();
+        this.celloFilter.type = 'lowpass'; this.celloFilter.frequency.value = 230; this.celloFilter.Q.value = 2.4;
+        // Cello wooden body warmth formant peak at ~140Hz
+        const bodyPeak = this.ctx.createBiquadFilter();
+        bodyPeak.type = 'peaking'; bodyPeak.frequency.value = 140; bodyPeak.Q.value = 2.2; bodyPeak.gain.value = 5;
+
+        const vib = this.ctx.createOscillator();
+        const vibGain = this.ctx.createGain();
+        vib.frequency.value = 4.6; vibGain.gain.value = 0.65;
+        vib.connect(vibGain);
+
+        // Dark C#2 (69.3Hz) + D2 dissonant minor-2nd tension (73.4Hz) + sub C#1 (34.65Hz)
+        [
+          { f: 69.3, type: 'sawtooth', g: 0.36 },
+          { f: 69.6, type: 'sawtooth', g: 0.3 },
+          { f: 73.42, type: 'sawtooth', g: 0.16 }, // subtle semitone dread rub!
+          { f: 34.65, type: 'triangle', g: 0.45 },
+        ].forEach((cfg) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = cfg.type; osc.frequency.value = cfg.f; g.gain.value = cfg.g;
+          vibGain.connect(osc.frequency);
+          osc.connect(g); g.connect(this.celloFilter);
+          osc.start(now);
+        });
+        vib.start(now);
+
+        this.celloFilter.connect(bodyPeak);
+        bodyPeak.connect(celloBus);
+        celloBus.connect(this.dryBus);
+        celloBus.connect(this.reverbNode);
       }
 
+      setTension(t) {
+        this.tension = Math.max(0, Math.min(1, t));
+        if (this._ready() && this.celloFilter && this.celloGain) {
+          const now = this.ctx.currentTime;
+          // Bowed cello opens filter & swells louder with dread as monster approaches!
+          this.celloFilter.frequency.setTargetAtTime(210 + this.tension * 540, now, 0.18);
+          this.celloGain.gain.setTargetAtTime(0.15 + this.tension * 0.22, now, 0.15);
+          if (this.windGain) this.windGain.gain.setTargetAtTime(0.2 + this.tension * 0.22, now, 0.2);
+        }
+      }
+
+      // Realistic dampened upright horror piano note with hammer attack + warm resonant harmonics + reverb tail
+      _playHauntedPianoNote(freq, vol) {
+        const now = this.ctx.currentTime;
+        const noteGain = this.ctx.createGain();
+        noteGain.gain.setValueAtTime(0.001, now);
+        noteGain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        noteGain.gain.exponentialRampToValueAtTime(vol * 0.35, now + 0.42);
+        noteGain.gain.exponentialRampToValueAtTime(0.0008, now + 2.3);
+
+        // Warm felt-dampened filter
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(freq * 4.5, now);
+        lp.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 1.6);
+
+        // Piano string partials (slightly out-of-tune abandoned building piano!)
+        [1, 2.002, 3.005, 4.01].forEach((mult, idx) => {
+          const osc = this.ctx.createOscillator();
+          const pg = this.ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.value = freq * mult;
+          pg.gain.value = [0.65, 0.24, 0.11, 0.05][idx];
+          osc.connect(pg); pg.connect(lp);
+          osc.start(now); osc.stop(now + 2.35);
+        });
+        // Subtle wooden felt hammer thump
+        this._filteredNoise(0.025, 850, 'bandpass', 2.0, vol * 0.35, now, false);
+
+        lp.connect(noteGain);
+        noteGain.connect(this.dryBus);
+        noteGain.connect(this.reverbNode);
+      }
+
+      // Occasional eerie background scares (distant phantom whisper / flickering fluorescent buzz / distant metallic creak)
+      _playRandomAmbientScare() {
+        const now = this.ctx.currentTime;
+        const r = Math.random();
+        if (r < 0.4) {
+          // Eerie breathy ghostly whisper drifting across the alley (formant-filtered pink noise!)
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.pinkBuffer;
+          const bp1 = this.ctx.createBiquadFilter();
+          bp1.type = 'bandpass'; bp1.Q.value = 11;
+          bp1.frequency.setValueAtTime(780, now);
+          bp1.frequency.linearRampToValueAtTime(1250, now + 0.45);
+          bp1.frequency.linearRampToValueAtTime(620, now + 1.15);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.26, now + 0.28);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+          src.connect(bp1); bp1.connect(g); g.connect(this.reverbNode);
+          src.start(now); src.stop(now + 1.3);
+        } else if (r < 0.75) {
+          // Distant eerie bowed metal groan (waterphone horror texture)
+          const osc = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine'; osc2.type = 'triangle';
+          osc.frequency.setValueAtTime(512, now); osc.frequency.exponentialRampToValueAtTime(465, now + 1.6);
+          osc2.frequency.setValueAtTime(537, now); osc2.frequency.exponentialRampToValueAtTime(492, now + 1.6);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.09, now + 0.4);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
+          osc.connect(g); osc2.connect(g); g.connect(this.reverbNode);
+          osc.start(now); osc2.start(now); osc.stop(now + 1.75); osc2.stop(now + 1.75);
+        } else {
+          // Overhead dying streetlamp electrical arc buzz
+          this.playLampBuzz();
+        }
+      }
+
+      playLampBuzz() {
+        if (!this._ready()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.value = 100;
+        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1600; bp.Q.value = 3;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.16, now + 0.02);
+        g.gain.setValueAtTime(0.03, now + 0.06);
+        g.gain.linearRampToValueAtTime(0.18, now + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(bp); bp.connect(g); g.connect(this.dryBus);
+        osc.start(now); osc.stop(now + 0.26);
+      }
+
+      tickMusic(dt, playing) {
+        if (!playing || !this._ready()) return;
+
+        // 1. Realistic deep chest-cavity heartbeat (60 BPM calm -> 148 BPM panic!)
+        const beatInterval = 0.98 - this.tension * 0.57;
+        this.heartbeatTimer -= dt;
+        if (this.heartbeatTimer <= 0) {
+          this.heartbeatTimer = beatInterval;
+          const now = this.ctx.currentTime;
+          const vol = 0.18 + this.tension * 0.54;
+          // Lub (deeper low-passed thump) + Dub
+          this._subThump(62 + this.tension * 10, 32, 0.13, vol, now);
+          this._subThump(52 + this.tension * 8, 28, 0.11, vol * 0.72, now + 0.15);
+        }
+
+        // 2. Realistic tense shaky breath when danger is right at the iron bars!
+        if (this.tension > 0.62) {
+          this.breathTimer -= dt;
+          if (this.breathTimer <= 0) {
+            this.breathTimer = 1.15 - this.tension * 0.35;
+            const now = this.ctx.currentTime;
+            const src = this.ctx.createBufferSource(); src.buffer = this.pinkBuffer;
+            const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 980; bp.Q.value = 3.2;
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.14 * this.tension, now + 0.14);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            src.connect(bp); bp.connect(g); g.connect(this.dryBus);
+            src.start(now); src.stop(now + 0.45);
+          }
+        }
+
+        // 3. Sparse haunted abandoned-piano horror melody (C# minor / tritone intervals)
+        this.pianoTimer -= dt;
+        if (this.pianoTimer <= 0) {
+          // Low ominous bass note alternating with sparse fragile high piano motif
+          const seq = [
+            { f: 138.59, v: 0.24 }, // C#3 deep bass
+            { f: 554.37, v: 0.15 }, // C#5
+            { f: 587.33, v: 0.16 }, // D5 (dissonant minor 2nd!)
+            { f: 440.00, v: 0.14 }, // A4
+            { f: 146.83, v: 0.24 }, // D3 tense bass
+            { f: 415.30, v: 0.15 }, // G#4
+            { f: 392.00, v: 0.17 }, // G4 (tritone!)
+            { f: 554.37, v: 0.14 },
+          ];
+          const note = seq[this.pianoStep % seq.length];
+          this.pianoStep += 1;
+          this._playHauntedPianoNote(note.f, note.v * (0.9 + this.tension * 0.35));
+          // High tension eerie violin screech harmonic
+          if (this.tension > 0.7 && this.pianoStep % 2 === 1) {
+            const now = this.ctx.currentTime;
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1480; bp.Q.value = 4;
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(1108, now); o.frequency.linearRampToValueAtTime(1174, now + 0.9);
+            g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.075, now + 0.25); g.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+            o.connect(bp); bp.connect(g); g.connect(this.reverbNode);
+            o.start(now); o.stop(now + 1.05);
+          }
+          this.pianoTimer = this.tension > 0.65 ? 0.85 + Math.random() * 0.45 : 1.45 + Math.random() * 0.9;
+        }
+
+        // 4. Random creepy ambient courtyard sounds
+        this.eerieCueTimer -= dt;
+        if (this.eerieCueTimer <= 0) {
+          this.eerieCueTimer = 8.5 + Math.random() * 8.5;
+          this._playRandomAmbientScare();
+        }
+      }
+
+      // ===== REALISTIC IRON GATE OPEN: Metal latch click + rusty hinge groan + iron track rumble =====
       playGateOpen() {
         if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('gateOpen', 0.9); return; }
+        if (!this._ready()) { this._playFallback('gateOpen', 0.92); return; }
         const now = this.ctx.currentTime;
-        this._tone('square', 220, 320, 0.1, 0.28, now);
-        this._noiseBurst(0.2, 950, 'bandpass', 0.28, now + 0.02);
-        this._tone('triangle', 145, 190, 0.16, 0.22, now + 0.04);
+
+        // 1. Crisp metallic bolt latch release ("咔嗒!")
+        this._metalMode(2150, 0.06, 0.24, now, false);
+        this._metalMode(3420, 0.045, 0.16, now + 0.008, false);
+        this._filteredNoise(0.045, 2800, 'bandpass', 3.5, 0.28, now, false);
+
+        // 2. Realistic rusty iron hinge creak ("吱——呀——") using multi-formant resonant sweep + stick-slip grit
+        const creakDur = 0.44;
+        const c1 = this.ctx.createOscillator();
+        const c2 = this.ctx.createOscillator();
+        const grit = this.ctx.createBufferSource(); grit.buffer = this.noiseBuffer;
+        const cFilter = this.ctx.createBiquadFilter();
+        cFilter.type = 'bandpass'; cFilter.Q.value = 14;
+        cFilter.frequency.setValueAtTime(520, now + 0.04);
+        cFilter.frequency.linearRampToValueAtTime(840, now + 0.24);
+        cFilter.frequency.linearRampToValueAtTime(610, now + 0.46);
+
+        c1.type = 'sawtooth';
+        c1.frequency.setValueAtTime(310, now + 0.04);
+        c1.frequency.linearRampToValueAtTime(460, now + 0.24);
+        c1.frequency.linearRampToValueAtTime(340, now + 0.46);
+
+        c2.type = 'sawtooth';
+        c2.frequency.setValueAtTime(715, now + 0.04);
+        c2.frequency.linearRampToValueAtTime(980, now + 0.26);
+        c2.frequency.linearRampToValueAtTime(790, now + 0.46);
+
+        // Stick-slip irregular rattle modulation
+        const mod = this.ctx.createOscillator();
+        const modG = this.ctx.createGain();
+        mod.frequency.value = 34; modG.gain.value = 26;
+        mod.connect(modG); modG.connect(c1.frequency);
+
+        const cGain = this.ctx.createGain();
+        cGain.gain.setValueAtTime(0.001, now + 0.04);
+        cGain.gain.linearRampToValueAtTime(0.2, now + 0.12);
+        cGain.gain.linearRampToValueAtTime(0.14, now + 0.34);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+        const gritG = this.ctx.createGain(); gritG.gain.value = 0.22;
+        c1.connect(cFilter); c2.connect(cFilter); grit.connect(gritG); gritG.connect(cFilter);
+        cFilter.connect(cGain);
+        cGain.connect(this.dryBus); cGain.connect(this.reverbNode);
+
+        c1.start(now + 0.04); c2.start(now + 0.04); grit.start(now + 0.04); mod.start(now + 0.04);
+        c1.stop(now + 0.5); c2.stop(now + 0.5); grit.stop(now + 0.5); mod.stop(now + 0.5);
+
+        // 3. Heavy iron track slide rumble
+        this._filteredNoise(0.32, 240, 'lowpass', 1.2, 0.32, now + 0.03, true);
       }
 
+      // ===== REALISTIC IRON GATE CLOSE: Fast iron slide -> THUNDEROUS RUSTED STEEL CLANG + latch rattle! =====
       playGateClose(heavy) {
         if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('gateClose', heavy ? 1.0 : 0.88); return; }
+        if (!this._ready()) { this._playFallback('gateClose', heavy ? 1.0 : 0.92); return; }
         const now = this.ctx.currentTime;
-        const vol = heavy ? 0.65 : 0.45;
-        this._tone('sawtooth', 140, 38, 0.19, vol, now);
-        this._tone('square', 98, 34, 0.22, vol * 0.85, now + 0.02);
-        this._noiseBurst(0.2, 480, 'lowpass', vol, now);
-        this._tone('triangle', 540, 470, 0.25, 0.18, now + 0.03);
+        const boost = heavy ? 1.32 : 1.0;
+
+        // 1. Brief metallic slide swoosh right before slam
+        this._filteredNoise(0.08, 650, 'bandpass', 1.8, 0.25 * boost, now, false);
+
+        // 2. Heavy physical iron-gate collision impact at t + 0.045s ("哐——咣！！")
+        const hit = now + 0.045;
+        // Deep steel frame body thud
+        this._subThump(92, 28, 0.26, 0.72 * boost, hit);
+        this._filteredNoise(0.16, 480, 'lowpass', 1.0, 0.55 * boost, hit, true);
+
+        // 6 inharmonic iron bar modal resonances (authentic ringing hollow iron bars!)
+        const barModes = [
+          [148, 0.42, 0.32],
+          [279, 0.38, 0.26],
+          [432, 0.32, 0.22],
+          [694, 0.28, 0.18],
+          [1168, 0.22, 0.14],
+          [1840, 0.16, 0.10],
+        ];
+        barModes.forEach(([freq, dur, amp]) => {
+          this._metalMode(freq, dur * (heavy ? 1.25 : 1.0), amp * boost, hit, true);
+        });
+
+        // 3. Secondary metallic chain/latch bounce rattle ("咔啦!")
+        this._metalMode(1420, 0.08, 0.14 * boost, hit + 0.11, true);
+        this._metalMode(2380, 0.06, 0.11 * boost, hit + 0.135, false);
+        this._filteredNoise(0.07, 1900, 'bandpass', 4.0, 0.16 * boost, hit + 0.11, false);
       }
 
+      // Wet concrete footsteps (human splashy frantic sprint vs heavy dragging monster)
       playFootstep(isMonster) {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('footstep', isMonster ? 0.6 : 0.35); return; }
-        this._noiseBurst(0.055, isMonster ? 115 + Math.random() * 35 : 230 + Math.random() * 55, 'lowpass', isMonster ? 0.28 : 0.16, this.ctx.currentTime);
+        if (!this._ready()) return;
+        const now = this.ctx.currentTime;
+        if (isMonster) {
+          this._subThump(85 + Math.random() * 20, 38, 0.09, 0.28, now);
+          this._filteredNoise(0.08, 380 + Math.random() * 140, 'bandpass', 1.5, 0.26, now, true);
+        } else {
+          // Wet pavement sneaker slap
+          this._filteredNoise(0.045, 950 + Math.random() * 350, 'bandpass', 2.2, 0.16, now, true);
+          this._filteredNoise(0.03, 2800 + Math.random() * 600, 'highpass', 1.0, 0.09, now + 0.01, false);
+        }
       }
 
       playResidentSaved() {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('saved', 0.82); return; }
+        if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        this._tone('triangle', 540, 700, 0.09, 0.25, now);
-        this._tone('triangle', 700, 880, 0.1, 0.22, now + 0.07);
+        // Subtle relieved walkie-talkie beep (non-cartoony, fits security guard theme!)
+        this._metalMode(880, 0.07, 0.12, now, false);
+        this._metalMode(1174, 0.09, 0.11, now + 0.065, false);
       }
 
       playMissed(caughtBlood) {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('missed', 0.95); return; }
+        if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        this._tone('sawtooth', 290, 145, 0.22, 0.38, now);
-        this._tone('sawtooth', 190, 95, 0.26, 0.34, now + 0.1);
         if (caughtBlood) {
-          // Resident dragged away scream + squelch
-          this._tone('sawtooth', 620, 210, 0.32, 0.3, now);
-          this._noiseBurst(0.18, 900, 'lowpass', 0.42, now + 0.06);
+          // Horrifying wet flesh tear + muffled distant scream in courtyard reverb!
+          const sc = this.ctx.createOscillator();
+          const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1150; bp.Q.value = 3.5;
+          const g = this.ctx.createGain();
+          sc.type = 'sawtooth';
+          sc.frequency.setValueAtTime(760, now);
+          sc.frequency.exponentialRampToValueAtTime(240, now + 0.42);
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.32, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+          sc.connect(bp); bp.connect(g); g.connect(this.reverbNode); g.connect(this.dryBus);
+          sc.start(now); sc.stop(now + 0.48);
+          // Wet crunch squelch
+          this._filteredNoise(0.22, 650, 'bandpass', 2.5, 0.48, now + 0.05, true);
+          this._subThump(110, 36, 0.18, 0.42, now + 0.05);
+        } else {
+          // Desperate knock on closed iron bars + low dread horn
+          this._metalMode(360, 0.12, 0.24, now, true);
+          this._metalMode(340, 0.12, 0.2, now + 0.11, true);
+          this._subThump(130, 75, 0.26, 0.28, now);
         }
       }
 
       playSoldierJoin() {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('soldierJoin', 0.9); return; }
+        if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        this._tone('square', 740, 740, 0.07, 0.28, now);
-        this._tone('square', 980, 980, 0.09, 0.3, now + 0.09);
-        this._noiseBurst(0.06, 1800, 'highpass', 0.26, now + 0.17);
+        // Realistic tactical radio squelch + rifle bolt rack ("咔嚓!")
+        this._filteredNoise(0.05, 2200, 'bandpass', 3.0, 0.2, now, false);
+        this._metalMode(1680, 0.06, 0.16, now + 0.04, false);
+        this._metalMode(2450, 0.08, 0.2, now + 0.13, false);
+        this._filteredNoise(0.06, 3200, 'highpass', 1.2, 0.22, now + 0.14, false);
       }
 
       playSoldierFire() {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('soldierFire', 1.0); return; }
+        if (!this._ready()) return;
         const now = this.ctx.currentTime;
+        // Realistic 3-round tactical rifle crack + courtyard echo + shell casings tinkling on concrete!
         for (let i = 0; i < 3; i++) {
-          const t = now + i * 0.085;
-          this._noiseBurst(0.08, 1400, 'bandpass', 0.62, t);
-          this._tone('sawtooth', 210, 52, 0.09, 0.48, t);
+          const t = now + i * 0.095;
+          this._filteredNoise(0.09, 1450, 'bandpass', 0.9, 0.72, t, true);
+          this._subThump(190, 42, 0.11, 0.65, t);
+          // Brass casing clink on wet concrete
+          this._metalMode(4100 + i * 320, 0.06, 0.09, t + 0.24 + i * 0.04, true);
         }
-        this._tone('sawtooth', 460, 85, 0.36, 0.34, now + 0.2);
+        // Monster guttural shriek blown apart
+        this._filteredNoise(0.28, 700, 'bandpass', 2.0, 0.44, now + 0.18, true);
       }
 
       playChainsawDrop() {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('chainsawDrop', 1.0); return; }
+        if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        this._tone('sine', 140, 28, 0.34, 0.72, now);
-        this._noiseBurst(0.26, 340, 'lowpass', 0.6, now);
-        this._tone('sawtooth', 68, 136, 0.28, 0.42, now + 0.1);
-        this._tone('sawtooth', 136, 86, 0.38, 0.38, now + 0.38);
+        // Heavy concrete crater slam
+        this._subThump(145, 24, 0.36, 0.85, now);
+        this._filteredNoise(0.28, 320, 'lowpass', 1.2, 0.65, now, true);
+
+        // Realistic two-stroke petrol chainsaw sputter + terrifying metal roar!
+        const osc = this.ctx.createOscillator();
+        const mod = this.ctx.createOscillator();
+        const modG = this.ctx.createGain();
+        const dist = this.ctx.createWaveShaper();
+        const curve = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          const x = (i * 2) / 256 - 1;
+          curve[i] = Math.tanh(x * 5.5);
+        }
+        dist.curve = curve;
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(52, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(142, now + 0.32);
+        osc.frequency.linearRampToValueAtTime(98, now + 0.72);
+
+        mod.type = 'square'; mod.frequency.value = 28; modG.gain.value = 18;
+        mod.connect(modG); modG.connect(osc.frequency);
+
+        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 950; bp.Q.value = 1.4;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now + 0.08);
+        g.gain.linearRampToValueAtTime(0.45, now + 0.16);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+
+        osc.connect(dist); dist.connect(bp); bp.connect(g);
+        g.connect(this.dryBus); g.connect(this.reverbNode);
+        osc.start(now + 0.08); mod.start(now + 0.08);
+        osc.stop(now + 0.8); mod.stop(now + 0.8);
       }
 
       playMutateStretch() {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('mutate', 1.0); return; }
+        if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        this._noiseBurst(0.16, 1800, 'bandpass', 0.44, now);
-        this._tone('sawtooth', 92, 360, 0.44, 0.44, now);
-        this._tone('square', 76, 44, 0.65, 0.42, now + 0.14);
+        // Rapid realistic wet bone snaps & joint cracks ("咔吧! 咔啦! 嘎吱!")
+        [0, 0.06, 0.13, 0.19, 0.27, 0.34].forEach((off, i) => {
+          this._filteredNoise(0.032, 2200 + i * 260, 'bandpass', 4.5, 0.48, now + off, true);
+          this._subThump(160 - i * 10, 60, 0.05, 0.32, now + off);
+        });
+        // Deep guttural inhuman vocal stretch groan
+        const osc = this.ctx.createOscillator();
+        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 4.2;
+        bp.frequency.setValueAtTime(220, now); bp.frequency.exponentialRampToValueAtTime(640, now + 0.55);
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(68, now); osc.frequency.exponentialRampToValueAtTime(42, now + 0.75);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.44, now + 0.12); g.gain.exponentialRampToValueAtTime(0.001, now + 0.82);
+        osc.connect(bp); bp.connect(g); g.connect(this.dryBus); g.connect(this.reverbNode);
+        osc.start(now); osc.stop(now + 0.85);
       }
 
       playJumpscare() {
         if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('jumpscare', 1.0); return; }
+        if (!this._ready()) { this._playFallback('jumpscare', 1.0); return; }
         const now = this.ctx.currentTime;
-        [155, 222, 311, 587, 880, 1175].forEach((f) => this._tone('sawtooth', f, f * 0.9, 0.42, 0.24, now));
-        this._noiseBurst(0.38, 2400, 'bandpass', 0.66, now);
-        this._tone('sine', 100, 26, 0.42, 0.65, now);
+        // 1. Massive cinema sub-bass impact + iron gate violent shudder
+        this._subThump(110, 22, 0.52, 0.9, now);
+        [152, 318, 690, 1290].forEach((f) => this._metalMode(f, 0.45, 0.22, now, true));
+        // 2. Terrifying horror-movie bowed metal screech (Waterphone / Psycho shriek)
+        [740, 1046, 1108, 1568].forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(f * (idx % 2 === 0 ? 0.86 : 1.08), now + 0.48);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.18, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+          osc.connect(g); g.connect(this.dryBus); g.connect(this.reverbNode);
+          osc.start(now); osc.stop(now + 0.54);
+        });
+        this._filteredNoise(0.36, 1900, 'bandpass', 1.4, 0.65, now, true);
       }
 
       playSlideScrape() {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('scrape', 0.9); return; }
+        if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1750, now);
-        filter.frequency.exponentialRampToValueAtTime(380, now + 1.0);
-        filter.Q.value = 7.0;
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.36, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
-        src.connect(filter); filter.connect(gain); gain.connect(this.masterGain);
-        src.start(now); src.stop(now + 1.08);
+        // Realistic sharp claws scraping down rusted iron bars + wet meaty drag
+        const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuffer;
+        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 12;
+        bp.frequency.setValueAtTime(2150, now);
+        bp.frequency.exponentialRampToValueAtTime(520, now + 1.05);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.34, now + 0.1); g.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+        src.connect(bp); bp.connect(g); g.connect(this.dryBus); g.connect(this.reverbNode);
+        src.start(now); src.stop(now + 1.12);
+        // Wet low drag
+        this._filteredNoise(0.95, 360, 'lowpass', 1.5, 0.24, now + 0.05, true);
       }
 
       playThunder() {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('thunder', 0.78); return; }
+        if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        this._noiseBurst(0.75, 220, 'lowpass', 0.48, now);
-        this._tone('sine', 78, 28, 0.68, 0.42, now);
+        // Crisp distant sky crack followed by rolling deep bass thunder!
+        this._filteredNoise(0.24, 900, 'bandpass', 1.2, 0.36, now, true);
+        const src = this.ctx.createBufferSource(); src.buffer = this.pinkBuffer;
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(260, now + 0.12);
+        lp.frequency.exponentialRampToValueAtTime(65, now + 1.9);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now + 0.1);
+        g.gain.linearRampToValueAtTime(0.75, now + 0.28);
+        g.gain.linearRampToValueAtTime(0.45, now + 0.72);
+        g.gain.linearRampToValueAtTime(0.62, now + 0.96); // secondary rumble roll
+        g.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
+        src.connect(lp); lp.connect(g); g.connect(this.reverbNode); g.connect(this.dryBus);
+        src.start(now + 0.1); src.stop(now + 2.15);
       }
 
       playDeathSplatter() {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('death', 1.0); return; }
+        if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        this._noiseBurst(0.34, 1300, 'lowpass', 0.74, now);
-        this._tone('sawtooth', 420, 56, 0.44, 0.56, now);
-        this._tone('square', 290, 42, 0.48, 0.48, now + 0.02);
-        this._tone('sine', 88, 24, 0.64, 0.7, now + 0.1);
+        // Visceral bone crunch + wet arterial splatter + high-pitched shock tinnitus cut straight to silence!
+        this._subThump(125, 22, 0.65, 0.95, now);
+        this._filteredNoise(0.35, 1100, 'lowpass', 1.2, 0.8, now, true);
+        this._filteredNoise(0.22, 2400, 'bandpass', 2.5, 0.55, now + 0.04, true);
+        // Horror shock tinnitus high-pitch ringing fading abruptly into blackout
+        const tin = this.ctx.createOscillator();
+        const tg = this.ctx.createGain();
+        tin.type = 'sine'; tin.frequency.value = 3450;
+        tg.gain.setValueAtTime(0.001, now + 0.18);
+        tg.gain.linearRampToValueAtTime(0.14, now + 0.3);
+        tg.gain.setValueAtTime(0.12, now + 0.95);
+        tg.gain.linearRampToValueAtTime(0.0001, now + 1.08); // sudden blackout silence!
+        tin.connect(tg); tg.connect(this.dryBus);
+        tin.start(now + 0.18); tin.stop(now + 1.1);
       }
 
       playLevelClear() {
-        if (this.muted) return;
-        if (!this._useWebAudio()) { this._playWavFallback('clear', 0.85); return; }
-        const now = this.ctx.currentTime;
-        this._tone('triangle', 330, 330, 0.12, 0.28, now);
-        this._tone('triangle', 440, 440, 0.12, 0.28, now + 0.13);
-        this._tone('triangle', 554, 554, 0.26, 0.32, now + 0.26);
+        if (!this._ready()) return;
+        this._playHauntedPianoNote(277.18, 0.24);
+        setTimeout(() => { if (this._ready()) this._playHauntedPianoNote(329.63, 0.24); }, 180);
+        setTimeout(() => { if (this._ready()) this._playHauntedPianoNote(415.30, 0.28); }, 360);
       }
 
-      _tone(type, f1, f2, dur, vol, t0) {
+      _subThump(f1, f2, dur, vol, t0) {
         const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
         osc.frequency.setValueAtTime(f1, t0);
-        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
-        gain.gain.setValueAtTime(Math.max(0.001, vol), t0);
-        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-        osc.connect(gain); gain.connect(this.masterGain);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(18, f2), t0 + dur);
+        g.gain.setValueAtTime(Math.max(0.001, vol), t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(g); g.connect(this.dryBus);
         osc.start(t0); osc.stop(t0 + dur + 0.02);
       }
 
-      _noiseBurst(dur, freq, ftype, vol, t0) {
+      _metalMode(freq, dur, vol, t0, useReverb) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(Math.max(0.001, vol), t0);
+        g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+        osc.connect(g); g.connect(this.dryBus);
+        if (useReverb) g.connect(this.reverbNode);
+        osc.start(t0); osc.stop(t0 + dur + 0.02);
+      }
+
+      _filteredNoise(dur, freq, type, q, vol, t0, useReverb) {
         const src = this.ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = ftype;
-        filter.frequency.setValueAtTime(freq, t0);
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(Math.max(0.001, vol), t0);
-        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-        src.connect(filter); filter.connect(gain); gain.connect(this.masterGain);
-        src.start(t0); src.stop(t0 + dur + 0.02);
+        src.buffer = type === 'lowpass' ? this.pinkBuffer : this.noiseBuffer;
+        const f = this.ctx.createBiquadFilter();
+        f.type = type; f.frequency.setValueAtTime(freq, t0); f.Q.value = q || 1;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(Math.max(0.001, vol), t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        src.connect(f); f.connect(g); g.connect(this.dryBus);
+        if (useReverb) g.connect(this.reverbNode);
+        src.start(t0); src.stop(t0 + dur + 0.03);
       }
     }
-    const audio = new HorrorSoundEngine();
+    const audio = new RealisticHorrorAudio();
 
-    // ==================== 2. PIXEL ART HORROR & BLOOD RENDERER ====================
+    // ==================== 2. ATMOSPHERIC PIXEL HORROR RENDERER ====================
     const W = 320, H = 200;
     function hash2(x, y) {
       let n = (x * 374761393 + y * 668265263) ^ 0x5bf03635;
@@ -1053,7 +1437,7 @@
     function paintResidentLocal(ctx, variant, frame, panic) {
       const s = RESIDENT_STYLES[variant % RESIDENT_STYLES.length];
       const bob = frame % 2 === 0 ? 0 : -1, stride = frame === 0 ? -3 : frame === 2 ? 3 : 0, armSwing = -stride;
-      px(ctx, 10, 45, 12, 2, 'rgba(0,0,0,0.4)');
+      px(ctx, 10, 45, 12, 2, 'rgba(0,0,0,0.45)');
       if (s.prop === 'backpack') { px(ctx, 8, 20 + bob, 16, 11, '#b88d1f'); px(ctx, 9, 21 + bob, 14, 9, '#d9aa2b'); }
       const ly = 33 + bob + (stride < 0 ? -2 : 0), ry = 33 + bob + (stride > 0 ? -2 : 0);
       px(ctx, 11 + Math.min(0, stride), ly, 4, 10, '#0b0d11'); px(ctx, 12 + Math.min(0, stride), ly, 3, 9, s.pants); px(ctx, 11 + Math.min(0, stride), ly + 8, 4, 3, s.shoes);
@@ -1158,7 +1542,7 @@
       const ease = 1 - Math.pow(1 - p, 3);
       const totalH = Math.round(84 + ease * 96);
       const topY = Math.round(footY - totalH);
-      const jitter = p > 0.2 ? Math.round(Math.sin(time * 44) * (1.5 + ease * 1.6)) : 0;
+      const jitter = p > 0.2 ? Math.round(Math.sin(time * 44) * (1.6 + ease * 1.8)) : 0;
       const cx = Math.round(centerX) + jitter;
       const legH = Math.round(totalH * 0.44), hipY = footY - legH;
       px(ctx, cx - 18, hipY, 9, legH, '#070609'); px(ctx, cx - 16, hipY, 5, legH, '#36333d');
@@ -1184,7 +1568,6 @@
       const mouthH = Math.round(7 + ease * 18), mouthY = headY + Math.round(headH * 0.54);
       px(ctx, headX + 8, mouthY, headW - 16, mouthH, '#0d0103');
       for (let tx = headX + 10; tx < headX + headW - 10; tx += 4) { px(ctx, tx, mouthY, 2, 4, '#e3dfc8'); px(ctx, tx + 1, mouthY + mouthH - 4, 2, 4, '#d1cbb2'); }
-      // Dripping gore from jaw
       px(ctx, cx - 3, mouthY + mouthH, 3, 10, '#9e0d15');
     }
 
@@ -1235,84 +1618,170 @@
       }
     }
 
-    function drawBackground(ctx, time, lampPower, dangerRed, lightning, gateBloodStains) {
-      // Sky flashes cold eerie blue-white during lightning strike!
+    function drawBackground(ctx, time, lampPower, dangerRed, lightning, gateBloodStains, ghostWindow, alleyEyesAlpha) {
+      // Sky + cold lightning crack
       if (lightning > 0.15) {
-        px(ctx, 0, 0, W, 88, lightning > 0.55 ? '#9ab4cc' : '#364a63');
-        // Jagged pixel lightning bolt in distant night sky
+        px(ctx, 0, 0, W, 88, lightning > 0.55 ? '#9ab4cc' : '#304259');
         let lx = 88;
         for (let ly = 0; ly < 66; ly += 6) {
           lx += (ly % 12 === 0 ? 6 : -4);
           px(ctx, lx, ly, 3, 7, '#f2fbff');
         }
       } else {
-        px(ctx, 0, 0, W, 32, '#05070c'); px(ctx, 0, 32, W, 28, '#090e18'); px(ctx, 0, 60, W, 28, '#101724');
+        px(ctx, 0, 0, W, 32, '#04060a'); px(ctx, 0, 32, W, 28, '#080c15'); px(ctx, 0, 60, W, 28, '#0e1522');
       }
-      // Blood-tinted pale moon
-      px(ctx, 250, 20, 14, 14, '#d1beb0'); px(ctx, 252, 18, 10, 18, '#d1beb0'); px(ctx, 248, 22, 18, 10, '#d1beb0');
-      px(ctx, 254, 22, 4, 4, '#9e887c');
 
-      const cloudShift = Math.floor(time * 4) % 360;
-      px(ctx, (220 + cloudShift) % 360 - 40, 26, 48, 5, 'rgba(20, 24, 36, 0.78)');
+      // Eerie blood-haloed pale moon
+      px(ctx, 245, 16, 24, 22, 'rgba(130, 30, 35, 0.2)');
+      px(ctx, 250, 20, 14, 14, '#d1b9aa'); px(ctx, 252, 18, 10, 18, '#d1b9aa'); px(ctx, 248, 22, 18, 10, '#d1b9aa');
+      px(ctx, 254, 22, 4, 4, '#997d72');
 
+      const cloudShift = Math.floor(time * 5) % 360;
+      px(ctx, (220 + cloudShift) % 360 - 40, 26, 52, 5, 'rgba(16, 18, 28, 0.82)');
+
+      // Old residential apartment blocks + CREEPY PHANTOM WINDOW SHADOW!
       const buildings = [
-        { x: 18, y: 26, w: 48, h: 62, c: '#0a0d13' }, { x: 64, y: 38, w: 42, h: 50, c: '#0d121a' },
-        { x: 104, y: 50, w: 32, h: 38, c: '#111822' }, { x: 184, y: 48, w: 36, h: 40, c: '#111822' },
-        { x: 218, y: 34, w: 44, h: 54, c: '#0d121a' }, { x: 260, y: 24, w: 44, h: 64, c: '#0a0d13' },
+        { x: 18, y: 26, w: 48, h: 62, c: '#080b10' }, { x: 64, y: 38, w: 42, h: 50, c: '#0b0f17' },
+        { x: 104, y: 50, w: 32, h: 38, c: '#0f151f' }, { x: 184, y: 48, w: 36, h: 40, c: '#0f151f' },
+        { x: 218, y: 34, w: 44, h: 54, c: '#0b0f17' }, { x: 260, y: 24, w: 44, h: 64, c: '#080b10' },
       ];
       buildings.forEach((b, bi) => {
         px(ctx, b.x, b.y, b.w, b.h, b.c);
         for (let wy = b.y + 6; wy < 82; wy += 9) {
           for (let wx = b.x + 5; wx < b.x + b.w - 6; wx += 9) {
             const r = hash2(wx + bi * 13, wy);
-            if (r > 0.86) px(ctx, wx, wy, 4, 5, r > 0.95 ? '#a32222' : (Math.sin(time * 18 + wx) > 0.7 ? '#3d3018' : '#b88835'));
-            else if (r > 0.45) px(ctx, wx, wy, 4, 5, '#161f2b');
+            // Haunted watching figure in apartment window!
+            if (ghostWindow && bi === 4 && wx === b.x + 14 && wy === b.y + 15) {
+              px(ctx, wx - 1, wy - 1, 7, 7, '#a81c22');
+              px(ctx, wx + 1, wy + 1, 3, 5, '#0b0305'); // dark head/shoulders watching from window!
+              px(ctx, wx + 1, wy + 2, 1, 1, '#fff'); px(ctx, wx + 3, wy + 2, 1, 1, '#fff');
+            } else if (r > 0.87) {
+              px(ctx, wx, wy, 4, 5, r > 0.95 ? '#961a20' : (Math.sin(time * 22 + wx) > 0.72 ? '#362a14' : '#ae7e2e'));
+            } else if (r > 0.45) {
+              px(ctx, wx, wy, 4, 5, '#131a24');
+            }
           }
         }
       });
 
-      px(ctx, 132, 68, 56, 20, '#080b12'); px(ctx, 138, 76, 44, 12, '#111824');
-      px(ctx, 0, 86, W, 114, '#13161c');
+      // Pitch-black community alley maw
+      px(ctx, 130, 66, 60, 22, '#05070c'); px(ctx, 138, 74, 44, 14, '#0c111b');
+
+      // PEERING GLOWING EYES in the dark alley right before a monster wave emerges!
+      if (alleyEyesAlpha > 0.05) {
+        const ea = alleyEyesAlpha.toFixed(2);
+        px(ctx, 154, 78, 2, 2, `rgba(255, 38, 38, ${ea})`);
+        px(ctx, 163, 78, 2, 2, `rgba(255, 38, 38, ${ea})`);
+        px(ctx, 154, 78, 1, 1, `rgba(255, 220, 210, ${ea})`);
+        px(ctx, 163, 78, 1, 1, `rgba(255, 220, 210, ${ea})`);
+      }
+
+      // Perspective wet walkway & dark brick walls
+      px(ctx, 0, 86, W, 114, '#111318');
       for (let y = 86; y < H; y += 2) {
         const t = (y - 86) / (H - 86);
         const halfRoad = Math.round(28 + t * 116);
         const x1 = 160 - halfRoad, x2 = 160 + halfRoad;
-        const wallColor = y % 8 === 0 ? '#101218' : '#1a1c22';
+        const wallColor = y % 8 === 0 ? '#0d0f14' : '#171920';
         px(ctx, 0, y, x1, 2, wallColor); px(ctx, x2, y, W - x2, 2, wallColor);
         if (y % 8 !== 0) {
           const offset = (Math.floor(y / 8) % 2) * 7;
-          for (let bx = offset; bx < x1; bx += 14) px(ctx, bx, y, 1, 2, '#0d0f14');
-          for (let bx = x2 + offset; bx < W; bx += 14) px(ctx, bx, y, 1, 2, '#0d0f14');
+          for (let bx = offset; bx < x1; bx += 14) px(ctx, bx, y, 1, 2, '#0a0b10');
+          for (let bx = x2 + offset; bx < W; bx += 14) px(ctx, bx, y, 1, 2, '#0a0b10');
         }
-        px(ctx, x1, y, 2, 2, '#2d313a'); px(ctx, x2 - 2, y, 2, 2, '#2d313a');
-        px(ctx, x1 + 2, y, x2 - x1 - 4, 2, t < 0.25 ? '#151820' : t < 0.6 ? '#1c2029' : '#232832');
-        if (t > 0.1 && Math.floor(t * 14) % 2 === 0) px(ctx, 159, y, 2, 2, '#343a44');
+        px(ctx, x1, y, 2, 2, '#2a2d36'); px(ctx, x2 - 2, y, 2, 2, '#2a2d36');
+        px(ctx, x1 + 2, y, x2 - x1 - 4, 2, t < 0.25 ? '#12151c' : t < 0.6 ? '#191d26' : '#20252f');
+        if (t > 0.1 && Math.floor(t * 14) % 2 === 0) px(ctx, 159, y, 2, 2, '#303640');
       }
 
-      // Permanent ambient dried blood stains on walkway + accumulated battle blood stains!
-      px(ctx, 108, 158, 18, 5, '#470a0e'); px(ctx, 114, 161, 10, 3, '#690c12');
-      px(ctx, 198, 170, 24, 5, '#42080c');
+      // Wet rain puddles reflecting dim red/amber light + dried blood puddles
+      px(ctx, 102, 152, 28, 6, '#131620'); px(ctx, 108, 154, 16, 3, '#4f090e');
+      px(ctx, 194, 166, 34, 6, '#131620'); px(ctx, 200, 168, 18, 3, '#48080c');
       gateBloodStains.forEach((st) => {
         px(ctx, st.x, st.y, st.w, st.h, '#6b080e');
-        px(ctx, st.x + 2, st.y + 1, Math.max(2, st.w - 4), Math.max(2, st.h - 2), '#990c14');
+        px(ctx, st.x + 2, st.y + 1, Math.max(2, st.w - 4), Math.max(2, st.h - 2), '#a30d15');
       });
 
-      px(ctx, 34, 183, 252, 3, '#6e5822');
-      for (let sx = 40; sx < 280; sx += 18) px(ctx, sx, 183, 8, 3, '#222830');
+      // Drifting low graveyard/alley fog bands
+      const fogShift = (time * 10) % 160;
+      px(ctx, 24 + Math.round(Math.sin(time * 0.7) * 18), 94, 130, 14, 'rgba(130, 148, 165, 0.08)');
+      px(ctx, 140 - Math.round(Math.cos(time * 0.55) * 20), 104, 145, 16, 'rgba(145, 160, 175, 0.07)');
+      px(ctx, 50 + Math.round(Math.sin(time * 0.4 + 1) * 24), 124, 180, 12, 'rgba(120, 135, 150, 0.06)');
+      if (fogShift >= 0) px(ctx, 24, 84, 272, 10, 'rgba(110, 128, 145, 0.09)');
 
+      // Threshold hazard stripe
+      px(ctx, 34, 183, 252, 3, '#6e5822');
+      for (let sx = 40; sx < 280; sx += 18) px(ctx, sx, 183, 8, 3, '#1e222a');
+
+      // Overhead flickering lamp cone (shifts eerie blood-crimson on danger!)
       if (lampPower > 0.08) {
         ctx.fillStyle = dangerRed > 0.1
-          ? `rgba(225, 36, 32, ${(0.16 * lampPower + dangerRed * 0.2).toFixed(3)})`
-          : `rgba(232, 182, 92, ${(0.14 * lampPower).toFixed(3)})`;
+          ? `rgba(225, 30, 28, ${(0.16 * lampPower + dangerRed * 0.22).toFixed(3)})`
+          : `rgba(226, 174, 86, ${(0.13 * lampPower).toFixed(3)})`;
         ctx.beginPath(); ctx.moveTo(148, 16); ctx.lineTo(172, 16); ctx.lineTo(254, 192); ctx.lineTo(66, 192); ctx.closePath(); ctx.fill();
       }
-      px(ctx, 0, 0, W, 14, '#121318'); px(ctx, 0, 12, W, 2, '#2a2b33');
-      px(ctx, 146, 10, 28, 5, '#252830'); px(ctx, 150, 14, 20, 3, dangerRed > 0.35 ? '#ff5447' : (lampPower > 0.25 ? '#f5cf7a' : '#3a3428'));
-      px(ctx, 0, 14, 22, H - 14, '#1d1f26'); px(ctx, 18, 14, 4, H - 14, '#323640');
-      // Dried bloody hand smear on left gate pillar
-      px(ctx, 8, 114, 8, 12, '#590a0e'); px(ctx, 10, 126, 2, 14, '#6e0b11'); px(ctx, 14, 126, 2, 10, '#6e0b11');
-      px(ctx, 3, 56, 14, 22, '#1f3f6b'); px(ctx, 6, 61, 8, 2, '#dbe6f2'); px(ctx, 6, 66, 8, 2, '#dbe6f2'); px(ctx, 6, 71, 6, 2, '#dbe6f2');
-      px(ctx, W - 22, 14, 22, H - 14, '#1d1f26'); px(ctx, W - 22, 14, 4, H - 14, '#323640');
+
+      // Top arch beam + concrete gate pillars
+      px(ctx, 0, 0, W, 14, '#101116'); px(ctx, 0, 12, W, 2, '#282931');
+      px(ctx, 146, 10, 28, 5, '#22242c'); px(ctx, 150, 14, 20, 3, dangerRed > 0.35 ? '#ff463c' : (lampPower > 0.25 ? '#f5cf7a' : '#2e2920'));
+
+      // Left pillar: weathered quarantine notice + blood handprint + torn yellow caution tape fluttering!
+      px(ctx, 0, 14, 22, H - 14, '#1a1c22'); px(ctx, 18, 14, 4, H - 14, '#2f323b');
+      px(ctx, 3, 48, 14, 20, '#1f3f6b'); px(ctx, 5, 52, 10, 2, '#dbe6f2'); px(ctx, 5, 57, 10, 2, '#dbe6f2'); px(ctx, 5, 62, 7, 2, '#dbe6f2');
+      // Torn yellowed quarantine notice ("封控告示") stained with blood
+      px(ctx, 3, 76, 13, 18, '#b8ab8e'); px(ctx, 5, 79, 9, 2, '#7d1115'); px(ctx, 5, 83, 8, 1, '#2e2a24'); px(ctx, 5, 86, 9, 1, '#2e2a24'); px(ctx, 10, 88, 5, 5, '#8c0d13');
+      // Bloody hand smear
+      px(ctx, 7, 114, 9, 12, '#63080e'); px(ctx, 8, 126, 2, 15, '#7a0a11'); px(ctx, 12, 126, 2, 12, '#7a0a11'); px(ctx, 15, 125, 2, 9, '#63080e');
+
+      // Right pillar + fluttering torn caution tape strip
+      px(ctx, W - 22, 14, 22, H - 14, '#1a1c22'); px(ctx, W - 22, 14, 4, H - 14, '#2f323b');
+      const tapeSway = Math.round(Math.sin(time * 5.2) * 2);
+      px(ctx, W - 24, 96, 22, 4, '#c79b22'); px(ctx, W - 20, 96, 4, 4, '#141312'); px(ctx, W - 12, 96, 4, 4, '#141312');
+      px(ctx, W - 31, 98 + tapeSway, 8, 3, '#c79b22'); px(ctx, W - 29, 98 + tapeSway, 3, 3, '#141312');
+    }
+
+    function drawNightRain(ctx, time, lightning) {
+      const col = lightning > 0.2 ? 'rgba(225, 240, 255, 0.55)' : 'rgba(155, 178, 200, 0.28)';
+      ctx.fillStyle = col;
+      for (let i = 0; i < 42; i++) {
+        const rx = Math.round((hash2(i, 3) * W + time * (45 + (i % 4) * 10)) % W);
+        const ry = Math.round((hash2(i, 9) * H + time * (210 + (i % 5) * 32)) % H);
+        ctx.fillRect(rx, ry, 1, 6 + (i % 3));
+        // Tiny ground raindrop splash on pavement
+        if (ry > 130 && i % 5 === 0) {
+          ctx.fillRect(rx - 1, ry + 6, 3, 1);
+        }
+      }
+    }
+
+    function drawSecurityCamHud(ctx, time, vhsGlitch) {
+      // Subtle eerie CCTV timestamp & REC overlay in top corners of the 320x200 frame
+      const sec = Math.floor(time) % 60;
+      const min = (14 + Math.floor(time / 60)) % 60;
+      const ts = `03:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(25, 16, 82, 11);
+      ctx.fillStyle = Math.floor(time * 2) % 2 === 0 ? '#ff2424' : '#731215';
+      ctx.fillRect(28, 19, 4, 4);
+      ctx.fillStyle = 'rgba(225, 232, 238, 0.78)';
+      ctx.font = 'bold 7px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`CAM-01 ${ts}`, 35, 24);
+
+      // VHS tracking glitch / horror signal snow bursts when danger surges!
+      if (vhsGlitch > 0.05) {
+        const bars = Math.ceil(vhsGlitch * 5);
+        for (let b = 0; b < bars; b++) {
+          const gy = Math.floor(Math.random() * H);
+          const gh = 2 + Math.floor(Math.random() * 5);
+          ctx.fillStyle = b % 2 === 0 ? `rgba(255, 255, 255, ${(0.18 * vhsGlitch).toFixed(2)})` : `rgba(220, 20, 30, ${(0.22 * vhsGlitch).toFixed(2)})`;
+          ctx.fillRect(22, gy, W - 44, gh);
+        }
+        // Static snow dots
+        for (let d = 0; d < Math.floor(vhsGlitch * 45); d++) {
+          px(ctx, 22 + Math.random() * (W - 44), 14 + Math.random() * (H - 14), 2, 1, 'rgba(235,235,240,0.35)');
+        }
+      }
     }
 
     function drawIronGate(ctx, openRatio, shakeX, shakeY, hitFlash, barBloodCount) {
@@ -1322,24 +1791,23 @@
         ctx.save();
         ctx.beginPath(); ctx.rect(22 + sx, 14 + sy, W - 44, H - 14); ctx.clip();
         const topY = 20 + sy, botY = H + sy;
-        const barMetal = hitFlash > 0 ? '#6e3836' : '#252930', barHi = hitFlash > 0 ? '#a8524d' : '#434a54';
-        [topY + 8, topY + 76, botY - 22].forEach((hy) => { px(ctx, startX, hy - 1, wingW, 7, '#0c0d11'); px(ctx, startX, hy, wingW, 5, barMetal); px(ctx, startX, hy, wingW, 1, barHi); });
+        const barMetal = hitFlash > 0 ? '#733432' : '#23272e', barHi = hitFlash > 0 ? '#ad4c47' : '#404752';
+        [topY + 8, topY + 76, botY - 22].forEach((hy) => { px(ctx, startX, hy - 1, wingW, 7, '#0a0b0f'); px(ctx, startX, hy, wingW, 5, barMetal); px(ctx, startX, hy, wingW, 1, barHi); });
         let idx = 0;
         for (let bx = startX + 6; bx < startX + wingW; bx += 18) {
           idx++;
           px(ctx, bx + 1, topY, 2, 3, barHi); px(ctx, bx, topY + 3, 4, 5, barMetal);
-          px(ctx, bx - 1, topY + 8, 6, botY - topY, '#0c0d11'); px(ctx, bx, topY + 8, 4, botY - topY, barMetal); px(ctx, bx, topY + 8, 1, botY - topY, barHi);
-          if (idx % 2 === 0) px(ctx, bx + 1, topY + 46, 2, 6, '#523124');
-          // Accumulated dark blood dripping down iron bars as you repel monsters!
+          px(ctx, bx - 1, topY + 8, 6, botY - topY, '#0a0b0f'); px(ctx, bx, topY + 8, 4, botY - topY, barMetal); px(ctx, bx, topY + 8, 1, botY - topY, barHi);
+          if (idx % 2 === 0) px(ctx, bx + 1, topY + 46, 2, 6, '#523022');
           if (barBloodCount > 0 && (idx + (isRight ? 1 : 0)) % 2 === 0) {
-            const drip = Math.min(72, 16 + barBloodCount * 14);
+            const drip = Math.min(76, 16 + barBloodCount * 14);
             px(ctx, bx, topY + 62, 4, drip, '#7d0910');
-            px(ctx, bx + 1, topY + 62 + drip, 2, 8, '#a60d16');
+            px(ctx, bx + 1, topY + 62 + drip, 2, 8, '#ad0d16');
           }
         }
         const edgeX = isRight ? startX : startX + wingW - 6;
-        px(ctx, edgeX - 1, topY + 6, 8, botY - topY, '#0c0d11'); px(ctx, edgeX, topY + 6, 6, botY - topY, '#2e333c');
-        px(ctx, isRight ? startX : startX + wingW - 14, topY + 72, 14, 16, '#14161b'); px(ctx, isRight ? startX + 1 : startX + wingW - 13, topY + 73, 12, 14, '#363c46');
+        px(ctx, edgeX - 1, topY + 6, 8, botY - topY, '#0a0b0f'); px(ctx, edgeX, topY + 6, 6, botY - topY, '#2c313a');
+        px(ctx, isRight ? startX : startX + wingW - 14, topY + 72, 14, 16, '#121419'); px(ctx, isRight ? startX + 1 : startX + wingW - 13, topY + 73, 12, 14, '#343a44');
         ctx.restore();
       };
       drawWing(22 - travel + sx, false);
@@ -1351,11 +1819,10 @@
       const ox = Math.round((Math.random() - 0.5) * 2 * jitterStrength);
       const oy = slideY + Math.round((Math.random() - 0.5) * 2 * jitterStrength);
       ctx.save();
-      ctx.fillStyle = `rgba(22, 2, 4, ${Math.max(0, 0.82 * (1 - slideProgress * 0.88)).toFixed(2)})`;
+      ctx.fillStyle = `rgba(22, 2, 4, ${Math.max(0, 0.84 * (1 - slideProgress * 0.88)).toFixed(2)})`;
       ctx.fillRect(22, 14, W - 44, H - 14);
-      // Heavy bloody claw streaks left behind as monster slides down screen!
       if (slideProgress > 0.03) {
-        const sc = `rgba(168, 12, 20, ${Math.max(0, 0.78 * (1 - slideProgress * 0.6)).toFixed(2)})`;
+        const sc = `rgba(172, 10, 18, ${Math.max(0, 0.82 * (1 - slideProgress * 0.58)).toFixed(2)})`;
         const sh = Math.min(182, Math.round(slideProgress * 205));
         px(ctx, 74, 22, 4, sh, sc); px(ctx, 84, 28, 3, sh - 8, sc); px(ctx, 94, 24, 3, sh - 12, sc);
         px(ctx, 218, 24, 4, sh, sc); px(ctx, 228, 30, 3, sh - 10, sc); px(ctx, 238, 26, 3, sh - 14, sc);
@@ -1415,16 +1882,13 @@
     function drawDeathOverlay(ctx, progress, kind) {
       if (progress < 0.74) {
         drawJumpscareFace(ctx, kind || 'two_head', 0, progress * 12, 6 + Math.min(1, progress / 0.3) * 5);
-        // Intense pulsating blood flood
-        const strobe = Math.floor(progress * 24) % 2 === 0 ? 0.14 : 0;
-        ctx.fillStyle = `rgba(165, 6, 10, ${(Math.min(0.68, progress * 1.25) + strobe).toFixed(2)})`;
+        const strobe = Math.floor(progress * 26) % 2 === 0 ? 0.16 : 0;
+        ctx.fillStyle = `rgba(168, 5, 10, ${(Math.min(0.7, progress * 1.25) + strobe).toFixed(2)})`;
         ctx.fillRect(0, 0, W, H);
-        // Blood pouring down from top edge of screen
-        const pourH = Math.round(progress * 95);
+        const pourH = Math.round(progress * 98);
         for (let bx = 0; bx < W; bx += 12) {
           const h = Math.round(pourH * (0.5 + hash2(bx, 7) * 0.9));
-          px(ctx, bx, 0, 10, h, '#87070d');
-          px(ctx, bx + 2, h, 4, 10, '#bd0d16');
+          px(ctx, bx, 0, 10, h, '#87070d'); px(ctx, bx + 2, h, 4, 10, '#bd0d16');
         }
         const spots = [[44, 34, 28, 11], [272, 42, 32, 22], [148, 52, 34, 33], [72, 138, 32, 44], [244, 146, 36, 55], [166, 116, 30, 66], [30, 96, 24, 77], [286, 102, 26, 88], [116, 168, 28, 99], [200, 74, 26, 108]];
         const vis = Math.floor(Math.min(1, Math.max(0, (progress - 0.1) / 0.4)) * spots.length);
@@ -1439,7 +1903,6 @@
           }
         }
       } else {
-        // Sudden pitch-black blackout (眼前一黑)
         ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H);
       }
     }
@@ -1459,7 +1922,6 @@
       const drawW = Math.max(6, Math.round(baseW * scale)), drawH = Math.max(10, Math.round(baseH * scale));
       const dx = Math.round(cx - drawW / 2), dy = Math.round(footY - drawH);
       if (entity.skyDropping && (entity.dropY || 0) < -6) {
-        // Crimson drop shadow + tearing speed lines
         px(ctx, cx - 18, Math.max(14, dy - 38), 3, 40, 'rgba(255, 80, 70, 0.65)');
         px(ctx, cx + 15, Math.max(14, dy - 30), 3, 32, 'rgba(255, 220, 140, 0.6)');
         const sw = Math.round(14 + (1 - Math.min(1, Math.abs(entity.dropY) / 150)) * 34);
@@ -1478,30 +1940,28 @@
       else paintTallHunchedLocal(ctx, frame);
       ctx.restore();
 
-      // Urgent panic callout for chased residents (adds real urgency!)
       if (entity.type === 'resident' && entity.panic && z > 0.35 && entity.shoutText) {
-        const bx = cx - 15, by = Math.max(16, dy - 13);
-        px(ctx, bx, by, 30, 10, 'rgba(15, 8, 10, 0.88)');
-        px(ctx, bx, by, 30, 1, '#e85252');
+        const bx = cx - 17, by = Math.max(26, dy - 13);
+        px(ctx, bx, by, 34, 10, 'rgba(15, 6, 8, 0.9)');
+        px(ctx, bx, by, 34, 1, '#e84848');
         ctx.fillStyle = '#ffe3e3';
         ctx.font = 'bold 7px monospace';
         ctx.textAlign = 'center';
         ctx.fillText(entity.shoutText, cx, by + 7);
       }
 
-      if (z < 0.32) { ctx.fillStyle = `rgba(10,12,20,${(((0.32 - z) / 0.32) * 0.65).toFixed(2)})`; ctx.fillRect(dx, dy, drawW, drawH); }
+      if (z < 0.34) { ctx.fillStyle = `rgba(8,10,16,${(((0.34 - z) / 0.34) * 0.72).toFixed(2)})`; ctx.fillRect(dx, dy, drawW, drawH); }
       if (entity.state === 'blocked_wait' && Math.floor(time * 14) % 2 === 0) { px(ctx, cx - 2, dy - 11, 4, 6, '#ffcf54'); px(ctx, cx - 2, dy - 4, 4, 2, '#ffcf54'); }
     }
 
     // ==================== 3. HIGH-TENSION GAME ENGINE ====================
     const STORAGE_KEY = 'weiren_gate_soldiers_v1';
     const TOTAL_LEVELS = 3, RESIDENTS_PER_LEVEL = 15, MAX_MISSED_FAIL = 8;
-    const SHOUTS = ['快开门!', '救命!', '后面追来了!'];
-    // Tighter, more thrilling speeds while staying fair & reactive
+    const SHOUTS = ['快开门!', '救命!', '别关门!'];
     const LEVEL_CONFIGS = [
-      { level: 1, residentSpeed: 0.28, monsterSpeed: 0.31, skySpeed: 0.38, chaserGap: 1.28, wavePause: 0.78, soldierChance: 0.72, desc: '血腥味越来越浓，下一班伪人追得更狠、更狂暴。' },
-      { level: 2, residentSpeed: 0.32, monsterSpeed: 0.36, skySpeed: 0.44, chaserGap: 1.12, wavePause: 0.65, soldierChance: 0.6, desc: '最后一班死守！空降电锯与门前暴涨伪人将倾巢而出。' },
-      { level: 3, residentSpeed: 0.36, monsterSpeed: 0.41, skySpeed: 0.49, chaserGap: 1.0, wavePause: 0.56, soldierChance: 0.6, desc: '天亮了！你从血夜里守住了小区铁门，全关卡存活通关。' },
+      { level: 1, residentSpeed: 0.28, monsterSpeed: 0.31, skySpeed: 0.38, chaserGap: 1.28, wavePause: 0.85, soldierChance: 0.72, desc: '雨越下越大，雾里的血腥味更重了，下一班伪人追得更狠。' },
+      { level: 2, residentSpeed: 0.32, monsterSpeed: 0.36, skySpeed: 0.44, chaserGap: 1.12, wavePause: 0.72, soldierChance: 0.6, desc: '最后一班死守！空降电锯与门前暴涨伪人将接连扑向铁门。' },
+      { level: 3, residentSpeed: 0.36, monsterSpeed: 0.41, skySpeed: 0.49, chaserGap: 1.0, wavePause: 0.62, soldierChance: 0.6, desc: '天亮了！雨停了，你从血夜里守住了整个小区铁门。' },
     ];
 
     function loadSoldiers() { try { const v = parseInt(localStorage.getItem(STORAGE_KEY), 10); return Number.isFinite(v) && v >= 0 ? v : 0; } catch (_) { return 0; } }
@@ -1552,10 +2012,11 @@
         this.waves = []; this.waveIndex = 0; this.spawnQueue = []; this.entities = []; this.wavePauseTimer = 0;
         this.time = 0; this.lastTimestamp = 0; this.shakeTime = 0; this.shakeAmp = 0; this.hitFlash = 0;
         this.lampPower = 1.0; this.dangerRed = 0; this.bannerTimer = 0; this.stepSoundTimer = 0;
-        this.lightning = 0; this.nextLightningTimer = 4.5;
-        this.bloodParticles = [];
-        this.gateBloodStains = [];
-        this.barBloodCount = 0;
+        this.lightning = 0; this.nextLightningTimer = 4.2;
+        this.ghostWindowTimer = 0; this.nextGhostTimer = 5.5;
+        this.alleyEyesAlpha = 0;
+        this.vhsGlitch = 0;
+        this.bloodParticles = []; this.gateBloodStains = []; this.barBloodCount = 0;
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this._bindEvents(); this._syncHUD();
         this.ui.startSoldiers.textContent = String(this.soldiers);
@@ -1592,12 +2053,8 @@
           const a = Math.random() * Math.PI * 2;
           const sp = (0.3 + Math.random() * 0.9) * (speed || 70);
           this.bloodParticles.push({
-            x, y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp - 28,
-            size: Math.random() > 0.5 ? 3 : 2,
-            life: 0.45 + Math.random() * 0.55,
-            maxLife: 1.0,
+            x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 28,
+            size: Math.random() > 0.5 ? 3 : 2, life: 0.45 + Math.random() * 0.55,
             color: Math.random() > 0.4 ? '#b80c14' : '#78060c',
           });
         }
@@ -1605,8 +2062,7 @@
           this.gateBloodStains.push({
             x: Math.max(40, Math.min(260, Math.round(x - 10))),
             y: Math.max(136, Math.min(182, Math.round(y))),
-            w: randInt(10, 22),
-            h: randInt(3, 6),
+            w: randInt(10, 22), h: randInt(3, 6),
           });
         }
       }
@@ -1616,8 +2072,9 @@
         this.entities = []; this.spawnQueue = []; this.bloodParticles = [];
         this.gateBloodStains = []; this.barBloodCount = 0;
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
-        this.dangerRed = 0; this.shakeTime = 0; this.gateTargetOpen = true; this.gateOpenRatio = 1.0;
-        this.waves = this._generateWaves(num); this.waveIndex = 0; this.wavePauseTimer = 0.65; this.phase = 'PLAYING';
+        this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
+        this.gateTargetOpen = true; this.gateOpenRatio = 1.0;
+        this.waves = this._generateWaves(num); this.waveIndex = 0; this.wavePauseTimer = 0.7; this.phase = 'PLAYING';
         this._hideAllOverlays(); this._syncHUD();
         this._showBanner(`第 ${num} 关开始 · 死守小区铁门`, 'danger', 1.8);
       }
@@ -1626,9 +2083,8 @@
         const cfg = LEVEL_CONFIGS[levelNum - 1] || LEVEL_CONFIGS[0];
         const buckets = shuffle([2, 3, 2, 2, 3, 2, 1]);
         const waves = [];
-        const chaseCount = levelNum === 1 ? 5 : 5;
         buckets.forEach((count, i) => {
-          if (i < chaseCount) waves.push({ kind: 'chase', residentCount: count, monsterKind: pick(['two_head', 'chainsaw', 'two_head', 'tall_mutate']) });
+          if (i < 5) waves.push({ kind: 'chase', residentCount: count, monsterKind: pick(['two_head', 'chainsaw', 'two_head', 'tall_mutate']) });
           else waves.push({ kind: 'residents_only', residentCount: count });
         });
         waves.push({ kind: 'monsters_only', pattern: 'sky_chainsaw' });
@@ -1638,7 +2094,7 @@
         if (levelNum >= 3) waves.push({ kind: 'monsters_only', pattern: 'tall_gate' });
         shuffle(waves);
         const fi = waves.findIndex((w) => w.kind === 'chase');
-        if (fi > 0) waves.unshift(waves.splice(fi, 1)[0]); // Start with a thrilling chase right away!
+        if (fi > 0) waves.unshift(waves.splice(fi, 1)[0]);
         if (Math.random() < cfg.soldierChance) {
           const el = waves.filter((w) => w.kind === 'residents_only' || w.kind === 'chase');
           if (el.length > 0) pick(el).includeSoldier = true;
@@ -1660,10 +2116,10 @@
           list.forEach((ent) => { q.push({ delay: t, entity: ent }); t += 0.48 + Math.random() * 0.2; });
           if (wave.kind === 'chase') { t += cfg.chaserGap; q.push({ delay: t, entity: mkMon(wave.monsterKind, { laneX: randInt(-14, 14), speed: cfg.monsterSpeed * 1.08 }) }); }
         } else {
-          if (wave.pattern === 'sky_chainsaw') q.push({ delay: 0.2, entity: mkMon('chainsaw', { skyDrop: true, startZ: 0.46, laneX: randInt(-10, 10), speed: cfg.skySpeed }) });
-          else if (wave.pattern === 'tall_gate') q.push({ delay: 0.15, entity: mkMon('tall_mutate', { laneX: 0, speed: cfg.monsterSpeed * 1.04 }) });
-          else if (wave.pattern === 'double_rush') { q.push({ delay: 0.15, entity: mkMon('two_head', { laneX: -22, speed: cfg.monsterSpeed * 1.06 }) }); q.push({ delay: 0.95, entity: mkMon('chainsaw', { skyDrop: true, startZ: 0.48, laneX: 16, speed: cfg.skySpeed }) }); }
-          else q.push({ delay: 0.15, entity: mkMon('two_head', { laneX: randInt(-12, 12), speed: cfg.monsterSpeed * 1.08 }) });
+          if (wave.pattern === 'sky_chainsaw') q.push({ delay: 0.25, entity: mkMon('chainsaw', { skyDrop: true, startZ: 0.46, laneX: randInt(-10, 10), speed: cfg.skySpeed }) });
+          else if (wave.pattern === 'tall_gate') q.push({ delay: 0.2, entity: mkMon('tall_mutate', { laneX: 0, speed: cfg.monsterSpeed * 1.04 }) });
+          else if (wave.pattern === 'double_rush') { q.push({ delay: 0.2, entity: mkMon('two_head', { laneX: -22, speed: cfg.monsterSpeed * 1.06 }) }); q.push({ delay: 1.0, entity: mkMon('chainsaw', { skyDrop: true, startZ: 0.48, laneX: 16, speed: cfg.skySpeed }) }); }
+          else q.push({ delay: 0.2, entity: mkMon('two_head', { laneX: randInt(-12, 12), speed: cfg.monsterSpeed * 1.08 }) });
         }
         this.spawnQueue = q;
       }
@@ -1707,13 +2163,11 @@
 
       _registerMissed(isSol, caughtByMonster, cx) {
         this.missedCount += 1; audio.playMissed(caughtByMonster); this._triggerShake(caughtByMonster ? 0.28 : 0.14, caughtByMonster ? 3.5 : 2);
-        if (caughtByMonster) this._spawnBloodBurst(cx || 160, 168, 22, 85);
+        if (caughtByMonster) { this._spawnBloodBurst(cx || 160, 168, 24, 85); this.vhsGlitch = 0.7; }
         this._showBanner(
-          isSol
-            ? `误关特种兵！漏救 +1（${this.missedCount}/8）`
+          isSol ? `误关特种兵！漏救 +1（${this.missedCount}/8）`
             : (caughtByMonster ? `业主在门外惨遭吞噬！未救到 ${this.missedCount}/8` : `业主被挡在门外！未救到 ${this.missedCount}/8`),
-          'danger',
-          1.5
+          'danger', 1.5
         );
         this._syncHUD();
         if (this.missedCount >= MAX_MISSED_FAIL) this._enterGameOver('漏救业主（含特种兵）已达 8 人');
@@ -1722,22 +2176,21 @@
       _handleMonsterBreach(m) {
         if (this.soldiers > 0) {
           this.soldiers -= 1; saveSoldiers(this.soldiers); audio.playSoldierFire(); haptic([25, 45, 25, 45, 35]); this._triggerShake(0.45, 6.2);
-          this._spawnBloodBurst(160, 124, 34, 110);
-          this.barBloodCount += 1;
+          this._spawnBloodBurst(160, 124, 34, 110); this.barBloodCount += 1; this.vhsGlitch = 0.55;
           this.phase = 'SOLDIER_DEFEND'; this.soldierDefend = { timer: 0, dur: 0.78 };
           this.entities = this.entities.filter((e) => e !== m);
           this._showBanner(`特种兵开火轰碎伪人！剩余特种兵：${this.soldiers}`, 'cyan', 2.0); this._syncHUD();
         } else {
           audio.playDeathSplatter(); haptic([100, 35, 180]); this._triggerShake(0.75, 8.5);
           this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
-          this.phase = 'DEATH'; this.death = { timer: 0, dur: 1.5, kind: m.kind, reason: '伪人破门撕碎了防线' };
+          this.phase = 'DEATH'; this.death = { timer: 0, dur: 1.55, kind: m.kind, reason: '伪人破门撕碎了防线' };
         }
       }
 
       _triggerCloseCallJumpscare(m) {
         audio.playJumpscare(); haptic([55, 25, 95]); this._triggerShake(0.46, 7); this.hitFlash = 0.3;
-        this.barBloodCount += 1;
-        this._spawnBloodBurst(160, 145, 24, 90);
+        this.barBloodCount += 1; this.vhsGlitch = 0.9;
+        this._spawnBloodBurst(160, 145, 26, 92);
         this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
         this.entities = this.entities.filter((e) => e !== m);
         this.phase = 'JUMPSCARE_SLIDE'; this.jumpscare = { kind: m.kind, timer: 0, freezeDur: 0.38, slideDur: 1.2, scrapePlayed: false };
@@ -1745,8 +2198,7 @@
 
       _enterGameOver(reason) {
         this.phase = 'GAMEOVER'; this._hideAllOverlays();
-        audio.setTension(0.2);
-        this.ui.crtFrame.classList.remove('danger-pulse');
+        audio.setTension(0.2); this.ui.crtFrame.classList.remove('danger-pulse');
         this.ui.gameoverReason.textContent = reason;
         this.ui.gameoverSoldierNote.textContent = `当前特种兵数量：${this.soldiers} 名（重新开始后数量不变）`;
         this.ui.overlayGameover.classList.remove('hidden'); this._syncHUD();
@@ -1772,25 +2224,28 @@
         if (this.bannerTimer > 0) { this.bannerTimer -= dt; if (this.bannerTimer <= 0) this.ui.eventBanner.classList.add('hidden'); }
         if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
         if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+        if (this.vhsGlitch > 0) this.vhsGlitch = Math.max(0, this.vhsGlitch - dt * 1.6);
 
-        // Update flying pixel blood particles
         for (let i = this.bloodParticles.length - 1; i >= 0; i--) {
           const p = this.bloodParticles[i];
           p.life -= dt;
           if (p.life <= 0) { this.bloodParticles.splice(i, 1); continue; }
-          p.vy += 210 * dt;
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
+          p.vy += 210 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
         }
 
-        // Occasional distant lightning + thunder rumble
+        // Lightning + distant thunder + haunted window shadow appearances
         if (this.lightning > 0) this.lightning = Math.max(0, this.lightning - dt * 4.5);
+        if (this.ghostWindowTimer > 0) this.ghostWindowTimer = Math.max(0, this.ghostWindowTimer - dt);
         if (this.phase === 'PLAYING') {
           this.nextLightningTimer -= dt;
           if (this.nextLightningTimer <= 0) {
-            this.lightning = 1.0;
-            this.nextLightningTimer = 7.5 + Math.random() * 7;
+            this.lightning = 1.0; this.nextLightningTimer = 7.0 + Math.random() * 6.5;
             audio.playThunder();
+          }
+          this.nextGhostTimer -= dt;
+          if (this.nextGhostTimer <= 0) {
+            this.ghostWindowTimer = 2.6 + Math.random() * 2.0;
+            this.nextGhostTimer = 8.0 + Math.random() * 7.0;
           }
         }
 
@@ -1798,44 +2253,54 @@
         this.gateOpenRatio = this.gateOpenRatio < tgt ? Math.min(tgt, this.gateOpenRatio + 5.8 * dt) : Math.max(tgt, this.gateOpenRatio - 5.8 * dt);
         if ((prev > 0.12 && this.gateOpenRatio <= 0.12) || (prev < 0.88 && this.gateOpenRatio >= 0.88)) this._syncHUD();
 
-        // Compute live horror tension (0..1) -> drives dynamic heartbeat, horror BGM, crimson border & flickering lamp!
-        let maxMonsterZ = 0;
-        let hasMutating = false;
+        let maxMonsterZ = 0, hasMutating = false;
         this.entities.forEach((e) => {
           if (e.isMonster) {
             if (e.z > maxMonsterZ) maxMonsterZ = e.z;
             if (e.state === 'mutating' || e.state === 'gate_pause') hasMutating = true;
-            // Monsters drip pixel blood droplets as they charge!
-            if (e.z > 0.35 && Math.random() < dt * 7) {
+            if (e.z > 0.35 && Math.random() < dt * 7.5) {
               const curve = Math.pow(e.z, 1.38);
               const cx = 160 + (e.laneX || 0) * (0.28 + curve * 0.92);
               const fy = 92 + curve * 96 + (e.dropY || 0);
-              this.bloodParticles.push({ x: cx + randInt(-10, 10), y: fy - randInt(12, 36), vx: randInt(-12, 12), vy: -10, size: 2, life: 0.4, maxLife: 0.4, color: '#ad0c14' });
+              this.bloodParticles.push({ x: cx + randInt(-10, 10), y: fy - randInt(12, 36), vx: randInt(-12, 12), vy: -10, size: 2, life: 0.4, color: '#ad0c14' });
             }
           }
         });
-        const missedStress = this.missedCount >= 5 ? 0.35 : 0;
+
+        const missedStress = this.missedCount >= 5 ? 0.38 : 0;
         const tension = this.phase === 'PLAYING'
-          ? Math.min(1, Math.max(missedStress, hasMutating ? 1.0 : maxMonsterZ * 1.05))
-          : (this.phase === 'JUMPSCARE_SLIDE' ? 1.0 : 0.15);
+          ? Math.min(1, Math.max(missedStress, hasMutating ? 1.0 : maxMonsterZ * 1.08))
+          : (this.phase === 'JUMPSCARE_SLIDE' ? 1.0 : 0.18);
         audio.setTension(tension);
         audio.tickMusic(dt, this.phase === 'PLAYING' || this.phase === 'JUMPSCARE_SLIDE');
 
-        this.ui.crtFrame.classList.toggle('danger-pulse', tension > 0.68 && this.phase === 'PLAYING');
+        if (hasMutating) this.vhsGlitch = Math.max(this.vhsGlitch, 0.35);
+        this.ui.crtFrame.classList.toggle('danger-pulse', tension > 0.65 && this.phase === 'PLAYING');
+
+        const prevLamp = this.lampPower;
         this.lampPower = hasMutating
-          ? (Math.sin(this.time * 48) > -0.15 ? 0.9 : 0.08)
-          : (tension > 0.6 && Math.sin(this.time * 26) > 0.78 ? 0.2 : (Math.sin(this.time * 6) * Math.sin(this.time * 14) > 0.9 ? 0.4 : 0.96));
-        this.dangerRed = hasMutating || tension > 0.68 ? Math.min(1, this.dangerRed + dt * 3.0) : Math.max(0, this.dangerRed - dt * 2.2);
+          ? (Math.sin(this.time * 48) > -0.15 ? 0.9 : 0.06)
+          : (tension > 0.58 && Math.sin(this.time * 26) > 0.78 ? 0.16 : (Math.sin(this.time * 6) * Math.sin(this.time * 14) > 0.9 ? 0.35 : 0.96));
+        if (prevLamp > 0.6 && this.lampPower < 0.25 && this.phase === 'PLAYING') audio.playLampBuzz();
+        this.dangerRed = hasMutating || tension > 0.65 ? Math.min(1, this.dangerRed + dt * 3.2) : Math.max(0, this.dangerRed - dt * 2.2);
 
         if (this.phase === 'JUMPSCARE_SLIDE') {
           const j = this.jumpscare; j.timer += dt;
           if (j.timer >= j.freezeDur && !j.scrapePlayed) { j.scrapePlayed = true; audio.playSlideScrape(); }
-          if (j.timer >= j.freezeDur + j.slideDur) { this.jumpscare = null; this.phase = 'PLAYING'; this.wavePauseTimer = Math.max(this.wavePauseTimer, 0.42); }
+          if (j.timer >= j.freezeDur + j.slideDur) { this.jumpscare = null; this.phase = 'PLAYING'; this.wavePauseTimer = Math.max(this.wavePauseTimer, 0.45); }
           return;
         }
         if (this.phase === 'SOLDIER_DEFEND') { this.soldierDefend.timer += dt; if (this.soldierDefend.timer >= this.soldierDefend.dur) { this.soldierDefend = null; this.phase = 'PLAYING'; } return; }
         if (this.phase === 'DEATH') { this.death.timer += dt; if (this.death.timer >= this.death.dur) { const r = this.death.reason; this.death = null; this._enterGameOver(r); } return; }
         if (this.phase !== 'PLAYING') return;
+
+        // Peering crimson eyes glow in the dark alley right before a pure-monster wave emerges!
+        const nextWave = this.waves[this.waveIndex];
+        if (this.spawnQueue.length === 0 && this.entities.length === 0 && nextWave && nextWave.kind === 'monsters_only' && this.wavePauseTimer < 0.62) {
+          this.alleyEyesAlpha = Math.min(1, (0.62 - this.wavePauseTimer) * 2.2);
+        } else {
+          this.alleyEyesAlpha = Math.max(0, this.alleyEyesAlpha - dt * 3.5);
+        }
 
         if (this.spawnQueue.length > 0) {
           this.spawnQueue.forEach((it) => { it.delay -= dt; });
@@ -1890,8 +2355,8 @@
               ent.dropY += 420 * dt;
               if (ent.dropY >= 0) {
                 ent.dropY = 0; ent.skyDropping = false; ent.state = 'land_recover'; ent.recoverTimer = 0.22; ent.landDustTimer = 0.38;
-                audio.playChainsawDrop(); haptic([40, 20, 40]); this._triggerShake(0.36, 5.8);
-                this._spawnBloodBurst(160 + (ent.laneX || 0), 132, 16, 70);
+                audio.playChainsawDrop(); haptic([40, 20, 40]); this._triggerShake(0.36, 5.8); this.vhsGlitch = 0.65;
+                this._spawnBloodBurst(160 + (ent.laneX || 0), 132, 18, 75);
               }
             } else if (ent.state === 'land_recover') {
               ent.recoverTimer -= dt; if (ent.recoverTimer <= 0) ent.state = 'running';
@@ -1900,13 +2365,13 @@
               if (ent.kind === 'tall_mutate' && ent.z >= 0.91) {
                 ent.z = 0.92; ent.laneX = 0; ent.state = 'mutating'; ent.mutateProgress = 0;
                 this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
-                audio.playMutateStretch(); haptic([30, 30, 50]); this._triggerShake(0.4, 4.5);
+                audio.playMutateStretch(); haptic([30, 30, 50]); this._triggerShake(0.42, 4.8); this.vhsGlitch = 0.8;
                 continue;
               }
               if (ent.z >= 0.95) {
                 if (!blk) { this._handleMonsterBreach(ent); return; }
                 else if (ent.closeCallMarked || (this.time - this.lastCloseTime) <= 0.85) { this._triggerCloseCallJumpscare(ent); return; }
-                else { ent.z = 0.95; ent.state = 'bar_press'; ent.pressTimer = 0.5; audio.playGateClose(true); this._triggerShake(0.26, 3.6); this.hitFlash = 0.2; }
+                else { ent.z = 0.95; ent.state = 'bar_press'; ent.pressTimer = 0.5; audio.playGateClose(true); this._triggerShake(0.28, 3.8); this.hitFlash = 0.22; }
               }
             } else if (ent.state === 'mutating') {
               ent.mutateProgress = Math.min(1, ent.mutateProgress + dt / 0.35);
@@ -1934,28 +2399,28 @@
         const sy = this.shakeTime > 0 ? (Math.random() - 0.5) * 2 * this.shakeAmp : 0;
         ctx.save(); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H);
         if (this.shakeTime > 0) ctx.translate(Math.round(sx * 0.55), Math.round(sy * 0.55));
-        drawBackground(ctx, this.time, this.lampPower, this.dangerRed, this.lightning, this.gateBloodStains);
-        this.entities.slice().sort((a, b) => a.z - b.z).forEach((ent) => drawEntity(ctx, ent, this.time));
 
-        // Render active blood spray particles
+        drawBackground(ctx, this.time, this.lampPower, this.dangerRed, this.lightning, this.gateBloodStains, this.ghostWindowTimer > 0, this.alleyEyesAlpha);
+        this.entities.slice().sort((a, b) => a.z - b.z).forEach((ent) => drawEntity(ctx, ent, this.time));
         this.bloodParticles.forEach((p) => { px(ctx, p.x, p.y, p.size, p.size, p.color); });
+        drawNightRain(ctx, this.time, this.lightning);
 
         if (this.phase === 'JUMPSCARE_SLIDE' && this.jumpscare) {
           const j = this.jumpscare, sp = j.timer <= j.freezeDur ? 0 : Math.min(1, (j.timer - j.freezeDur) / j.slideDur);
-          drawJumpscareFace(ctx, j.kind, sp, this.time, j.timer <= j.freezeDur ? 5.2 : 1.2);
+          drawJumpscareFace(ctx, j.kind, sp, this.time, j.timer <= j.freezeDur ? 5.5 : 1.2);
         }
         drawIronGate(ctx, this.gateOpenRatio, sx, sy, this.hitFlash, this.barBloodCount);
+        drawSecurityCamHud(ctx, this.time, this.vhsGlitch);
 
-        // Red danger edge breathing glow when threat is inches away!
         if (this.dangerRed > 0.25 && this.phase === 'PLAYING') {
-          const pulse = (0.14 + Math.sin(this.time * 14) * 0.08) * this.dangerRed;
-          ctx.strokeStyle = `rgba(220, 16, 22, ${pulse.toFixed(2)})`;
-          ctx.lineWidth = 10;
-          ctx.strokeRect(5, 5, W - 10, H - 10);
+          const pulse = (0.16 + Math.sin(this.time * 15) * 0.09) * this.dangerRed;
+          ctx.strokeStyle = `rgba(225, 14, 20, ${pulse.toFixed(2)})`;
+          ctx.lineWidth = 12;
+          ctx.strokeRect(6, 6, W - 12, H - 12);
         }
 
         if (this.phase === 'JUMPSCARE_SLIDE' && this.jumpscare && this.jumpscare.timer < 0.12) {
-          ctx.fillStyle = 'rgba(255, 225, 220, 0.42)'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = 'rgba(255, 225, 220, 0.45)'; ctx.fillRect(0, 0, W, H);
         }
         if (this.phase === 'SOLDIER_DEFEND' && this.soldierDefend) drawSoldierDefense(ctx, Math.min(1, this.soldierDefend.timer / this.soldierDefend.dur));
         if (this.phase === 'DEATH' && this.death) drawDeathOverlay(ctx, Math.min(1, this.death.timer / this.death.dur), this.death.kind);
