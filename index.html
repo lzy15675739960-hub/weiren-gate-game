@@ -422,6 +422,8 @@
     .start-meta { font-size: 13px; color: #a7b4be; margin-bottom: 6px; }
     .start-meta strong { color: #57c7d4; }
     .meta-sep { margin: 0 6px; color: #4b454b; }
+    .title-audio-hint { margin-top: 14px; font-size: 11.5px; color: #8c6a6e; letter-spacing: 1px; opacity: 0.88; }
+    .title-audio-hint.hidden { display: none; }
     .mobile-tip { font-size: 12px; color: #a87f86; margin-bottom: 14px; }
 
     .primary-btn {
@@ -850,6 +852,7 @@
           <span>当前留存特种兵：<strong id="start-soldiers">0</strong> 名</span>
         </div>
         <button id="btn-start" class="blink-start-btn" type="button">点击开始</button>
+        <p id="title-audio-hint" class="title-audio-hint">轻触画面任意处可开启阴森封面配乐</p>
       </div>
     </section>
 
@@ -967,6 +970,11 @@
         this.pianoStep = 0;
         this.eerieCueTimer = 7.5;
         this.breathTimer = 1.8;
+        // Dedicated eerie haunted title-screen music box & blood-drip ambiance
+        this.titleBoxTimer = 0.25;
+        this.titleBoxStep = 0;
+        this.titleDripTimer = 1.8;
+        this.titleDroneTimer = 4.2;
 
         const wake = () => this.unlock();
         ['touchstart', 'pointerdown', 'mousedown', 'keydown'].forEach((ev) => {
@@ -1167,6 +1175,12 @@
         this.unlock();
         if (this.keepAliveAudio) this.keepAliveAudio.play().catch(() => {});
         this._startRealisticAmbience();
+      }
+
+      tryStartTitleBGM() {
+        this.bgmWanted = true;
+        if (this.muted) return;
+        this.unlock();
       }
 
       _startRealisticAmbience() {
@@ -1407,6 +1421,89 @@
         if (this.eerieCueTimer <= 0) {
           this.eerieCueTimer = 8.5 + Math.random() * 8.5;
           this._playRandomAmbientScare();
+        }
+      }
+
+      // ===== HAUNTED TITLE-SCREEN SCORE: Out-of-tune music box lullaby + echoing blood drips + hollow corridor dread =====
+      _playEerieMusicBoxNote(freq, vol) {
+        const now = this.ctx.currentTime;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0008, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.009);
+        g.gain.exponentialRampToValueAtTime(vol * 0.28, now + 0.55);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + 2.8);
+
+        // Creepy slightly-unwinding spring pitch sag + metallic music-box tine overtones!
+        [
+          { m: 1.0, a: 0.68, t: 'sine' },
+          { m: 2.992, a: 0.24, t: 'sine' },
+          { m: 5.84, a: 0.08, t: 'triangle' },
+        ].forEach((p) => {
+          const osc = this.ctx.createOscillator();
+          const pg = this.ctx.createGain();
+          osc.type = p.t;
+          osc.frequency.setValueAtTime(freq * p.m, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * p.m * 0.986, now + 2.6);
+          pg.gain.value = p.a;
+          osc.connect(pg); pg.connect(g);
+          osc.start(now); osc.stop(now + 2.85);
+        });
+        this._filteredNoise(0.015, 4200, 'bandpass', 5.0, vol * 0.22, now, false);
+        g.connect(this.reverbNode);
+        const dryTap = this.ctx.createGain(); dryTap.gain.value = 0.45;
+        g.connect(dryTap); dryTap.connect(this.dryBus);
+      }
+
+      _playTitleBloodDrip() {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        const base = 760 + Math.random() * 260;
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.95, now + 0.055);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.11, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+        osc.connect(g); g.connect(this.reverbNode);
+        osc.start(now); osc.stop(now + 0.16);
+      }
+
+      tickTitleMusic(dt) {
+        if (!this._ready()) return;
+        this.titleBoxTimer -= dt;
+        if (this.titleBoxTimer <= 0) {
+          const motif = [
+            { f: 739.99, d: 1.15, v: 0.14 }, // F#5
+            { f: 880.00, d: 1.05, v: 0.13 }, // A5
+            { f: 783.99, d: 1.35, v: 0.14 }, // G5 (eerie minor-2nd clash!)
+            { f: 739.99, d: 1.55, v: 0.12 }, // F#5
+            { f: 523.25, d: 1.20, v: 0.15 }, // C5 (chilling tritone drop!)
+            { f: 587.33, d: 1.10, v: 0.13 }, // D5
+            { f: 493.88, d: 1.45, v: 0.13 }, // B4
+            { f: 523.25, d: 2.05, v: 0.12 }, // C5 lingering pause
+            { f: 659.25, d: 1.15, v: 0.13 }, // E5
+            { f: 622.25, d: 1.40, v: 0.14 }, // D#5
+            { f: 493.88, d: 1.30, v: 0.13 }, // B4
+            { f: 369.99, d: 2.35, v: 0.15 }, // F#4 dark low resolution
+          ];
+          const n = motif[this.titleBoxStep % motif.length];
+          this.titleBoxStep += 1;
+          this._playEerieMusicBoxNote(n.f, n.v);
+          if (this.titleBoxStep % 4 === 1) {
+            this._playHauntedPianoNote(110.0, 0.20); // A2 deep eerie resonance
+          }
+          this.titleBoxTimer = n.d;
+        }
+        this.titleDripTimer -= dt;
+        if (this.titleDripTimer <= 0) {
+          this._playTitleBloodDrip();
+          this.titleDripTimer = 2.1 + Math.random() * 2.4;
+        }
+        this.titleDroneTimer -= dt;
+        if (this.titleDroneTimer <= 0) {
+          this._playRandomAmbientScare();
+          this.titleDroneTimer = 7.5 + Math.random() * 6.5;
         }
       }
 
@@ -2642,6 +2739,7 @@
     function drawIronGate(ctx, leftRatio, rightRatio, shakeX, shakeY, hitFlash, barBloodCount, gateDamage, time, gateWobble, gateFluids) {
       const sx = Math.round(shakeX || 0), sy = Math.round(shakeY || 0);
       const dmg = Math.max(0, Math.min(12, gateDamage || 0));
+      const wear = dmg / 12;
       const t = time || 0;
       const wob = gateWobble || 0;
       const fluids = gateFluids || [];
@@ -2649,14 +2747,27 @@
       const leftTravel = Math.round(leftRatio * 116);
       const rightTravel = Math.round(rightRatio * 116);
 
+      // Continuous inward-caving 3D perspective dent field:
+      // Monsters ramming from OUTSIDE push the gate center (x~160, y~104) INWARD toward the viewer:
+      // pushed-in metal grows visually thicker (closer to camera), bends radially outward in perspective,
+      // catches brighter top-slope highlight from the overhead lamp, and casts deep concave shadow underneath!
+      const dentAt = (localFromCenter, yPos) => {
+        if (dmg < 1) return 0;
+        const nx = localFromCenter / 106;
+        const ny = (yPos - 104) / 76;
+        const dist = Math.hypot(nx * 0.92, ny * 0.98);
+        if (dist >= 1) return 0;
+        return Math.pow(Math.cos(dist * Math.PI * 0.5), 1.38) * wear;
+      };
+
       const drawWing = (startX, isRight, ratio) => {
         ctx.save();
         ctx.beginPath(); ctx.rect(20 + sx, 12 + sy, W - 40, H - 12); ctx.clip();
 
-        // Progressive structural sag & slight crooked lean as monsters batter the gate!
-        const sagY = dmg >= 4 ? Math.min(4, Math.floor((dmg - 2) * 0.45) + (isRight ? 1 : 0)) : 0;
+        // Subtle structural sag & inward impact shudder
+        const sagY = dmg >= 5 ? Math.min(3, Math.floor((dmg - 3) * 0.35)) : 0;
         const tiltSign = isRight ? 1 : -1;
-        const tiltRad = dmg >= 5 ? tiltSign * Math.min(0.032, (dmg - 4) * 0.0042) + wob * 0.015 * tiltSign : wob * 0.008 * tiltSign;
+        const tiltRad = dmg >= 6 ? tiltSign * Math.min(0.022, (dmg - 5) * 0.0032) + wob * 0.012 * tiltSign : wob * 0.007 * tiltSign;
         const pivotX = isRight ? startX + wingW : startX;
         const pivotY = 24 + sy;
         if (Math.abs(tiltRad) > 0.0005 || sagY > 0) {
@@ -2666,168 +2777,218 @@
         }
 
         const topY = 20 + sy, botY = H + sy;
-        // Metal grows progressively darker, grittier, and more oxidized with damage
-        const barMetal = hitFlash > 0 ? '#7a3432' : (dmg >= 8 ? '#1b1d22' : (dmg >= 4 ? '#202329' : '#23272e'));
-        const barHi = hitFlash > 0 ? '#b8504a' : (dmg >= 8 ? '#3b3332' : (dmg >= 4 ? '#3c3e45' : '#404752'));
-        const rustDark = '#4a2416', rustMid = '#6b341c', rustBright = '#874322';
+        const baseMetal = hitFlash > 0 ? '#783331' : (dmg >= 7 ? '#1b1d22' : '#22262d');
+        const baseHi = hitFlash > 0 ? '#b54e48' : (dmg >= 7 ? '#3d414a' : '#404752');
+        const dentLit = hitFlash > 0 ? '#cc6058' : '#657080';     // bright stressed steel on pushed-in upper slope
+        const dentDark = hitFlash > 0 ? '#4d1c1b' : '#13151a';    // deep concave underside shadow
+        const rustDark = '#3d1e12', rustMid = '#592c19';
 
-        // Horizontal crossbeams (middle beam cracks & droops when dmg >= 5!)
+        // Wing's own reference center (where it meets the center seam when closed)
+        const seamX = isRight ? startX : startX + wingW;
+
+        // 1. HORIZONTAL CROSSBEAMS — Middle beam physically BOWS INWARD toward player (curved thicker belly + top highlight + concave shadow!)
         const beams = [topY + 8, topY + 76, botY - 22];
         beams.forEach((hy, bi) => {
-          if (bi === 1 && dmg >= 5) {
-            const splitX = startX + (isRight ? 46 : 78);
-            const leftW = splitX - startX, rightW = wingW - leftW - 3;
-            const droop = Math.min(5, Math.floor((dmg - 4) * 0.85));
-            // Left half
-            px(ctx, startX, hy - 1, leftW, 7, '#0a0b0f');
-            px(ctx, startX, hy, leftW, 5, barMetal);
-            px(ctx, startX, hy, leftW, 1, barHi);
-            // Jagged snapped gap + drooping right half
-            px(ctx, splitX + 3, hy - 1 + droop, rightW, 7, '#0a0b0f');
-            px(ctx, splitX + 3, hy + droop, rightW, 5, barMetal);
-            px(ctx, splitX + 3, hy + droop, rightW, 1, rustMid);
-            px(ctx, splitX - 1, hy, 2, 5, '#8c949e'); // shiny snapped steel fracture edge
-            px(ctx, splitX + 3, hy + droop, 2, 5, '#8c949e');
-          } else {
-            px(ctx, startX, hy - 1, wingW, 7, '#0a0b0f');
-            px(ctx, startX, hy, wingW, 5, barMetal);
-            px(ctx, startX, hy, wingW, 1, barHi);
+          const segW = 6;
+          for (let lx = 0; lx < wingW; lx += segW) {
+            const wSeg = Math.min(segW, wingW - lx);
+            const wx = startX + lx;
+            const dFromSeam = (wx + wSeg * 0.5) - seamX; // negative on left wing, positive on right wing
+            const b = dentAt(dFromSeam, hy);
+            const dropY = bi === 1 ? Math.round(b * 11) : Math.round(b * 3);
+            const thick = 5 + (bi === 1 ? Math.round(b * 4.2) : Math.round(b * 1.5));
+            const curY = hy + dropY;
+
+            // Deep concave cast shadow behind/below the pushed-in belly
+            if (b > 0.14) {
+              px(ctx, wx, curY + thick + 1, wSeg, Math.max(2, Math.round(b * 5)), 'rgba(0, 0, 0, 0.52)');
+            }
+            px(ctx, wx, curY - 1, wSeg, thick + 2, '#090a0e');
+            px(ctx, wx, curY, wSeg, thick, b > 0.35 ? '#2d323c' : baseMetal);
+            // Upper rim catches closer overhead light as the beam curves inward toward viewer!
+            px(ctx, wx, curY, wSeg, b > 0.42 ? 2 : 1, b > 0.32 ? dentLit : baseHi);
+            // Dark underside crease on bowed beam
+            if (b > 0.25) px(ctx, wx, curY + thick - 2, wSeg, 2, dentDark);
+
+            // Sharp stressed metallic fracture crack near the deepest inward kink (dmg >= 6)
+            if (bi === 1 && dmg >= 6 && Math.abs(dFromSeam) < 18 && lx % 12 === 0) {
+              px(ctx, wx + 2, curY, 1, thick, '#07080b');
+              px(ctx, wx + 3, curY + 1, 1, thick - 2, '#8b95a3');
+            }
           }
-          // Spreading rust patches along crossbeams
+          // Subtle oxidized rust patches along crossbeams
           if (dmg >= 2) {
-            const patches = Math.min(6, Math.floor(dmg * 0.7));
+            const patches = Math.min(5, Math.floor(dmg * 0.55));
             for (let rp = 0; rp < patches; rp++) {
-              const rx = startX + 10 + ((rp * 23 + bi * 17 + (isRight ? 7 : 0)) % (wingW - 18));
-              px(ctx, rx, hy + 1, 7 + (rp % 4), 3, rp % 2 === 0 ? rustMid : rustDark);
+              const rx = startX + 12 + ((rp * 25 + bi * 17 + (isRight ? 7 : 0)) % (wingW - 22));
+              const b = dentAt(rx - seamX, hy);
+              px(ctx, rx, hy + (bi === 1 ? Math.round(b * 11) : Math.round(b * 3)) + 1, 6 + (rp % 3), 2, rp % 2 === 0 ? rustMid : rustDark);
             }
           }
         });
 
-        // Vertical iron bars (progressively bent, scarred, rusted, missing spear tips, and snapped/dangling!)
+        // 2. VERTICAL IRON BARS — Perspective inward bulge (thicker in middle, bowed outward around impact center, lit upper slope, dark lower crease!)
         let idx = 0;
         for (let bx = startX + 6; bx < startX + wingW; bx += 18) {
           idx++;
-          const nearCenter = isRight ? (idx <= 3) : (idx >= 5);
-          const spearBroken = dmg >= 6 && ((idx + (isRight ? 2 : 0)) % 3 === 0);
+          const dFromSeam = bx - seamX;
+          const nearCenter = Math.abs(dFromSeam) < 62;
+          const spearBroken = dmg >= 7 && ((idx + (isRight ? 2 : 0)) % 4 === 0);
           if (!spearBroken) {
-            px(ctx, bx + 1, topY, 2, 3, barHi);
-            px(ctx, bx, topY + 3, 4, 5, barMetal);
+            px(ctx, bx + 1, topY, 2, 3, baseHi);
+            px(ctx, bx, topY + 3, 4, 5, baseMetal);
           } else {
-            // Jagged snapped spear stub
-            px(ctx, bx, topY + 5, 3, 3, '#585f69');
+            px(ctx, bx, topY + 5, 3, 3, '#4c535e');
           }
 
-          // Snapped dangling broken bar near center when heavily battered (dmg >= 7)!
-          const isSnappedBar = (dmg >= 7 && !isRight && idx === 6) || (dmg >= 9 && isRight && idx === 2);
-          if (isSnappedBar) {
-            const sway = Math.round(Math.sin(t * 4.5 + (isRight ? 2 : 0)) * (1.6 + Math.abs(wob) * 4));
-            // Upper half still attached to top rail
-            px(ctx, bx - 1, topY + 8, 6, 66, '#0a0b0f');
-            px(ctx, bx, topY + 8, 4, 66, barMetal);
-            px(ctx, bx, topY + 8, 1, 66, barHi);
-            px(ctx, bx, topY + 72, 4, 2, '#9ba3ad'); // jagged metal break glint
-            // Lower broken stub bent outward & swaying loosely!
-            const hangX = bx + (isRight ? 4 : -4) + sway;
-            px(ctx, hangX - 1, topY + 84, 6, botY - (topY + 84), '#0a0b0f');
-            px(ctx, hangX, topY + 84, 4, botY - (topY + 84), rustDark);
-            px(ctx, hangX, topY + 84, 4, 2, '#9ba3ad');
-          } else {
-            // Calculate physical bending / bowing offset for center bars hit repeatedly by monsters!
-            const bendMag = (dmg >= 2 && nearCenter)
-              ? Math.min(6, Math.floor((dmg - 1) * 0.72)) * ((idx % 2 === 0) ? 1 : -1)
-              : ((dmg >= 5 && idx % 3 === 1) ? (idx % 2 === 0 ? 2 : -2) : 0);
+          const segs = 22;
+          const totalH = botY - (topY + 8);
+          const segH = Math.ceil(totalH / segs);
+          for (let s = 0; s < segs; s++) {
+            const sy0 = topY + 8 + s * segH;
+            const cy = sy0 + segH * 0.5;
+            const b = dentAt(dFromSeam, cy);
+            // Perspective projection: bars pushed INWARD toward camera expand radially from seam AND physically widen!
+            const pushSign = dFromSeam >= 0 ? 1 : -1;
+            const radialX = Math.round(pushSign * b * 8.5);
+            const barW = 4 + Math.round(b * 3.6); // 4px -> up to 7-8px right at the pushed-in belly!
+            const drawX = bx + radialX - Math.floor((barW - 4) * 0.5);
 
-            if (bendMag === 0) {
-              px(ctx, bx - 1, topY + 8, 6, botY - topY, '#0a0b0f');
-              px(ctx, bx, topY + 8, 4, botY - topY, barMetal);
-              px(ctx, bx, topY + 8, 1, botY - topY, barHi);
-            } else {
-              // Segmented warped bar (bends sharply in the impact zone y = topY+48..topY+124)
-              const segs = 10;
-              const totalH = botY - (topY + 8);
-              const segH = Math.ceil(totalH / segs);
-              for (let s = 0; s < segs; s++) {
-                const frac = s / (segs - 1);
-                const bow = Math.round(Math.sin(frac * Math.PI) * bendMag);
-                const sy0 = topY + 8 + s * segH;
-                px(ctx, bx + bow - 1, sy0, 6, segH + 1, '#0a0b0f');
-                px(ctx, bx + bow, sy0, 4, segH + 1, barMetal);
-                px(ctx, bx + bow, sy0, 1, segH + 1, barHi);
+            // Cast dark concave shadow behind/beside pushed-in bar
+            if (b > 0.16) {
+              px(ctx, drawX - pushSign * Math.max(1, Math.round(b * 3)), sy0, barW + 2, segH + 1, 'rgba(0, 0, 0, 0.45)');
+            }
+            px(ctx, drawX - 1, sy0, barW + 2, segH + 1, '#090a0e');
+
+            // Slope-based 3D shading so the inward cave-in reads unmistakably!
+            let col = baseMetal;
+            let hiCol = baseHi;
+            if (b > 0.22) {
+              if (cy < 100) {
+                // Upper inward-sloping face catches bright overhead lamp light
+                col = b > 0.45 ? '#363d49' : '#2b303a';
+                hiCol = dentLit;
+              } else if (cy > 116) {
+                // Lower face tucked into deep concave shadow
+                col = dentDark;
+                hiCol = '#2c313b';
+              } else {
+                // Apex pushed closest to your face!
+                col = '#323842';
+                hiCol = '#7c8799';
               }
             }
-          }
+            px(ctx, drawX, sy0, barW, segH + 1, col);
+            px(ctx, drawX + (isRight ? 0 : barW - 1), sy0, 1, segH + 1, hiCol);
+            if (b > 0.48 && barW >= 6) {
+              px(ctx, drawX + 1, sy0, 1, segH + 1, '#586270'); // extra closer-to-camera steel facet
+            }
 
-          // Expanding rust & corrosion patches on vertical bars
-          if (idx % 2 === 0 || dmg >= 4) {
-            const rustLen = 6 + dmg * 4;
-            px(ctx, bx + 1, topY + 42 + (idx % 3) * 14, 2, Math.min(48, rustLen), dmg >= 6 ? rustBright : '#523022');
-            if (dmg >= 3) px(ctx, bx, topY + 104 + (idx % 4) * 10, 3, Math.min(30, 5 + dmg * 2), rustDark);
-          }
-
-          // Deep claw / chainsaw metallic gouge scratches across battered bars (dmg >= 3)
-          if (dmg >= 3 && nearCenter) {
-            const gy = topY + 56 + ((idx * 17) % 44);
-            px(ctx, bx - 1, gy, 5, 1, '#b8bfc7');
-            px(ctx, bx, gy + 2, 4, 1, '#08090c');
-            if (dmg >= 6) {
-              px(ctx, bx - 1, gy + 26, 6, 1, '#c8ced6');
-              px(ctx, bx, gy + 28, 4, 2, '#08090c');
+            // Sharp dark horizontal stress-crease lines at top/bottom bend knees of caved-in center bars
+            if (dmg >= 4 && nearCenter && (s === 6 || s === 15)) {
+              px(ctx, drawX, sy0, barW, 1, '#07080a');
+              px(ctx, drawX, sy0 + 1, barW, 1, '#6f7987');
             }
           }
 
-          // Accumulating blood streaks & coagulated drips on bars
-          if ((barBloodCount > 0 || dmg >= 4) && (idx + (isRight ? 1 : 0)) % 2 === 0) {
-            const drip = Math.min(92, 16 + barBloodCount * 13 + dmg * 4);
-            px(ctx, bx, topY + 58, 4, drip, '#7d0910');
-            px(ctx, bx + 1, topY + 58 + drip, 2, 8, '#ad0d16');
+          // Restrained rust & dark oxidized patches following the bar's inward bend
+          if (idx % 2 === 0 || dmg >= 5) {
+            const ry = topY + 46 + (idx % 3) * 16;
+            const rb = dentAt(dFromSeam, ry);
+            const rx = bx + Math.round((dFromSeam >= 0 ? 1 : -1) * rb * 8.5);
+            px(ctx, rx + 1, ry, 2, Math.min(34, 5 + dmg * 3), rustMid);
+            if (dmg >= 4) px(ctx, rx, topY + 116 + (idx % 3) * 8, 3, Math.min(22, 4 + dmg * 2), rustDark);
           }
 
-          // Dynamic seeping blood & occasional eerie multicolored monster fluids (corpse bile green, necrotic violet, dark tar, pus amber!)
+          // Subtle claw/impact metallic scrapes right on the pushed-in belly
+          if (dmg >= 3 && nearCenter) {
+            const gy = topY + 68 + ((idx * 13) % 34);
+            const gb = dentAt(dFromSeam, gy);
+            const gx = bx + Math.round((dFromSeam >= 0 ? 1 : -1) * gb * 8.5);
+            px(ctx, gx - 1, gy, 5, 1, '#9ea7b3');
+            px(ctx, gx, gy + 1, 4, 1, '#090a0d');
+          }
+
+          // Subtle dark coagulated blood seepage hugging the bar's exact inward bend!
+          if ((barBloodCount > 0 || dmg >= 4) && (idx + (isRight ? 1 : 0)) % 2 === 0) {
+            const drip = Math.min(72, 12 + barBloodCount * 10 + dmg * 3);
+            const by0 = topY + 62;
+            const pushSign = dFromSeam >= 0 ? 1 : -1;
+            for (let dy = 0; dy < drip; dy += 4) {
+              const curY = by0 + dy;
+              const bb = dentAt(dFromSeam, curY);
+              const bxx = bx + Math.round(pushSign * bb * 8.5);
+              px(ctx, bxx + 1, curY, 3, Math.min(5, drip - dy + 1), '#54060b');
+            }
+            const endB = dentAt(dFromSeam, by0 + drip);
+            px(ctx, bx + Math.round(pushSign * endB * 8.5) + 1, by0 + drip, 2, 5, '#7a0a11');
+          }
+
+          // Dynamic seeping blood & restrained filthy dark-toned monster fluids hugging along bent bars
           const wingTag = isRight ? 'R' : 'L';
           for (let fi = 0; fi < fluids.length; fi++) {
             const fl = fluids[fi];
             if (fl.wing !== wingTag || fl.barIdx !== idx) continue;
             const fy = topY + fl.startY;
             const len = Math.max(4, Math.round(fl.curLen));
-            const fw = fl.width || 4;
+            const fw = fl.width || 3;
+            const pushSign = dFromSeam >= 0 ? 1 : -1;
             const ox = Math.floor((4 - fw) * 0.5);
-            // Seeping dark base puddle around joint/bar
-            px(ctx, bx + ox - 1, fy - 2, fw + 2, 5, fl.colorDark);
-            // Viscous dripping liquid stream running down iron bar
-            px(ctx, bx + ox, fy, fw, len, fl.colorDark);
-            px(ctx, bx + ox + 1, fy + 1, Math.max(1, fw - 2), Math.max(2, len - 2), fl.colorMid);
-            // Wet glossy tip bead pulsing gently as it oozes downward
-            const beadDrop = Math.round(Math.sin(t * 3.2 + fi) * 1.2);
-            px(ctx, bx + ox, fy + len + beadDrop, fw, 4, fl.colorTip);
-            px(ctx, bx + ox + 1, fy + len + beadDrop + 1, 1, 1, '#fff6e0');
+            const bTop = dentAt(dFromSeam, fy);
+            px(ctx, bx + Math.round(pushSign * bTop * 8.5) + ox - 1, fy - 1, fw + 2, 3, fl.colorDark);
+            for (let dy = 0; dy < len; dy += 4) {
+              const curY = fy + dy;
+              const bSeg = dentAt(dFromSeam, curY);
+              const fx = bx + Math.round(pushSign * bSeg * 8.5) + ox;
+              const sh = Math.min(5, len - dy + 1);
+              px(ctx, fx, curY, fw, sh, fl.colorDark);
+              if (fw >= 3) px(ctx, fx + 1, curY, 1, sh, fl.colorMid);
+            }
+            const beadDrop = Math.round(Math.sin(t * 2.8 + fi) * 1.0);
+            const bEnd = dentAt(dFromSeam, fy + len + beadDrop);
+            px(ctx, bx + Math.round(pushSign * bEnd * 8.5) + ox, fy + len + beadDrop, Math.max(2, fw - 1), 3, fl.colorTip);
           }
         }
 
-        // Center meeting stile & lock housing (tilts & grows dangling broken chain when heavily damaged!)
+        // 3. CENTER MEETING STILE & LOCK BOX — Visibly bowed inward/wider & stressed open at the impact apex!
         const edgeX = isRight ? startX : startX + wingW - 6;
-        px(ctx, edgeX - 1, topY + 6, 8, botY - topY, '#0a0b0f');
-        px(ctx, edgeX, topY + 6, 6, botY - topY, dmg >= 7 ? '#25262c' : '#2c313a');
-        if (dmg >= 3) {
-          // Claw dents along the center lock stile
-          px(ctx, edgeX, topY + 46, 5, 2, '#07080a');
-          px(ctx, edgeX + 1, topY + 48, 4, 1, '#9ca4ae');
-          px(ctx, edgeX, topY + 98, 6, 2, '#6e2c1a');
+        const seamSegs = 22;
+        const seamH = Math.ceil((botY - (topY + 6)) / seamSegs);
+        for (let s = 0; s < seamSegs; s++) {
+          const sy0 = topY + 6 + s * seamH;
+          const b = dentAt(isRight ? 4 : -4, sy0 + seamH * 0.5);
+          // Slight V-shaped inward-buckled pry gap at center impact height as monsters ram it!
+          const pryX = Math.round((isRight ? 1 : -1) * b * 4.5);
+          const sw = 6 + Math.round(b * 3.5);
+          const dx = edgeX + pryX - (isRight ? 0 : Math.round(b * 3.5));
+          px(ctx, dx - 1, sy0, sw + 2, seamH + 1, '#090a0e');
+          px(ctx, dx, sy0, sw, seamH + 1, b > 0.35 ? '#353b47' : '#292e37');
+          if (b > 0.3) px(ctx, dx + (isRight ? 0 : sw - 1), sy0, 1, seamH + 1, dentLit);
         }
-        const lockX = isRight ? startX : startX + wingW - 14;
-        const lockDrop = dmg >= 6 ? Math.min(5, dmg - 5) : 0;
-        px(ctx, lockX, topY + 72 + lockDrop, 14, 16, '#121419');
-        px(ctx, lockX + 1, topY + 73 + lockDrop, 12, 14, dmg >= 6 ? '#3a2d2e' : '#343a44');
+
+        // Center lock housing pushed closer (larger + heavier underside shadow + cracked plate & dark dangling chain)
+        const lockB = dentAt(isRight ? 6 : -6, topY + 80);
+        const lockW = 14 + Math.round(lockB * 5);
+        const lockH = 16 + Math.round(lockB * 6);
+        const lockX = isRight
+          ? startX + Math.round(lockB * 4)
+          : startX + wingW - lockW - Math.round(lockB * 4);
+        const lockY = topY + 72 + Math.round(lockB * 9);
+        if (lockB > 0.15) {
+          px(ctx, lockX - 2, lockY + 3, lockW + 4, lockH + 3, 'rgba(0, 0, 0, 0.58)');
+        }
+        px(ctx, lockX, lockY, lockW, lockH, '#101217');
+        px(ctx, lockX + 1, lockY + 1, lockW - 2, lockH - 2, dmg >= 6 ? '#323036' : '#343a44');
+        px(ctx, lockX + 1, lockY + 1, lockW - 2, 2, lockB > 0.25 ? dentLit : baseHi);
         if (dmg >= 5) {
-          // Cracked lock plate & swaying broken chain hanging from latch!
-          px(ctx, lockX + 3, topY + 76 + lockDrop, 8, 1, '#090a0d');
-          px(ctx, lockX + 5, topY + 77 + lockDrop, 2, 6, '#090a0d');
-          const cSway = Math.round(Math.sin(t * 5.2 + (isRight ? 1.5 : 0)) * (1.8 + Math.abs(wob) * 5));
-          for (let cl = 0; cl < Math.min(5, dmg - 3); cl++) {
-            px(ctx, lockX + 6 + Math.round(cSway * (cl / 4)), topY + 89 + lockDrop + cl * 5, 3, 4, cl % 2 === 0 ? '#6e7580' : '#4a3228');
+          px(ctx, lockX + 3, lockY + 5, lockW - 6, 1, '#08090c');
+          px(ctx, lockX + Math.floor(lockW * 0.45), lockY + 6, 2, 6, '#08090c');
+          const cSway = Math.round(Math.sin(t * 5.0 + (isRight ? 1.5 : 0)) * (1.4 + Math.abs(wob) * 4));
+          for (let cl = 0; cl < Math.min(4, dmg - 4); cl++) {
+            px(ctx, lockX + Math.floor(lockW * 0.45) + Math.round(cSway * (cl / 3)), lockY + lockH + cl * 5, 3, 4, cl % 2 === 0 ? '#555b66' : '#3b2922');
           }
         }
-        // Subtle top-rail sparks when a battered gate is actively sliding
-        if (dmg >= 3 && ratio > 0.04 && ratio < 0.96 && Math.random() < 0.45) {
+        if (dmg >= 3 && ratio > 0.04 && ratio < 0.96 && Math.random() < 0.42) {
           const spx = isRight ? startX + 18 : startX + wingW - 22;
           px(ctx, spx + randInt(-6, 6), topY + 6 + randInt(0, 6), 2, 2, Math.random() > 0.4 ? '#ffec8a' : '#ff7b24');
         }
@@ -3466,9 +3627,9 @@
     const MIMIC_FLAWS = ['red_smile', 'neck_crack', 'extra_arm', 'hollow_eyes', 'three_eyes'];
     // Upgraded harder difficulty curve across 3 levels + disguised mimics + Level 2+ crawling spiders!
     const LEVEL_CONFIGS = [
-      { level: 1, residentSpeed: 0.30, monsterSpeed: 0.34, skySpeed: 0.41, chaserGap: 1.15, wavePause: 0.78, soldierChance: 0.70, mimicCount: 3, spidersEnabled: false, desc: '刚才混进人群的“业主”有些不对劲……下一关不仅伪装更狠，还会出现走地蜘蛛，必须点击屏幕消灭，钻进 3 只直接失败！' },
-      { level: 2, residentSpeed: 0.34, monsterSpeed: 0.39, skySpeed: 0.47, chaserGap: 1.02, wavePause: 0.66, soldierChance: 0.58, mimicCount: 4, spidersEnabled: true, spiderInterval: [3.8, 5.6], spiderMax: 2, desc: '最后一班死守！大量伪装伪人、空降电锯与走地蜘蛛将轮番夹击，且铁门已经千疮百孔。' },
-      { level: 3, residentSpeed: 0.38, monsterSpeed: 0.44, skySpeed: 0.53, chaserGap: 0.90, wavePause: 0.56, soldierChance: 0.55, mimicCount: 5, spidersEnabled: true, spiderInterval: [3.2, 4.8], spiderMax: 2, desc: '天亮了！你拦下了所有伪人与走地蜘蛛，从血夜里守住了整个小区铁门。' },
+      { level: 1, residentSpeed: 0.30, monsterSpeed: 0.34, skySpeed: 0.41, chaserGap: 1.55, wavePause: 0.80, soldierChance: 0.70, mimicCount: 3, spidersEnabled: false, desc: '刚才混进人群的“业主”有些不对劲……下一关不仅伪装更狠，还会出现走地蜘蛛，必须点击屏幕消灭，钻进 3 只直接失败！' },
+      { level: 2, residentSpeed: 0.34, monsterSpeed: 0.39, skySpeed: 0.47, chaserGap: 1.40, wavePause: 0.68, soldierChance: 0.58, mimicCount: 4, spidersEnabled: true, spiderInterval: [3.8, 5.6], spiderMax: 2, desc: '最后一班死守！大量伪装伪人、空降电锯与走地蜘蛛将轮番夹击，且铁门已经千疮百孔。' },
+      { level: 3, residentSpeed: 0.38, monsterSpeed: 0.44, skySpeed: 0.53, chaserGap: 1.28, wavePause: 0.58, soldierChance: 0.55, mimicCount: 5, spidersEnabled: true, spiderInterval: [3.2, 4.8], spiderMax: 2, desc: '天亮了！你拦下了所有伪人与走地蜘蛛，从血夜里守住了整个小区铁门。' },
     ];
 
     function loadSoldiers() { try { const v = parseInt(localStorage.getItem(STORAGE_KEY), 10); return Number.isFinite(v) && v >= 0 ? v : 0; } catch (_) { return 0; } }
@@ -3491,6 +3652,7 @@
           overlayGameover: document.getElementById('overlay-gameover'),
           eventBanner: document.getElementById('event-banner'),
           startSoldiers: document.getElementById('start-soldiers'),
+          titleAudioHint: document.getElementById('title-audio-hint'),
           hudLevel: document.getElementById('hud-level'),
           hudSaved: document.getElementById('hud-saved'),
           hudMissed: document.getElementById('hud-missed'),
@@ -3542,6 +3704,7 @@
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this._bindEvents(); this._syncHUD();
         this.ui.startSoldiers.textContent = String(this.soldiers);
+        audio.tryStartTitleBGM();
         window.WeirenGame = { instance: this, audio };
         requestAnimationFrame((ts) => this._loop(ts));
       }
@@ -3650,7 +3813,8 @@
         this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
         this.ui.crtFrame.classList.remove('danger-pulse');
         this.ui.crtFrame.classList.remove('nvg-active');
-        audio.setTension(0.15);
+        audio.bgmWanted = true;
+        audio.setTension(0.32);
         this._hideAllOverlays();
         if (this.ui.startSoldiers) this.ui.startSoldiers.textContent = String(this.soldiers);
         this.ui.overlayStart.classList.remove('hidden');
@@ -3670,34 +3834,35 @@
       }
 
       _addGateFluid(forceSpecial) {
-        // Mostly seeping arterial blood, plus ~35% unsettling multicolored monster liquids (toxic green bile, black-violet ichor, necrotic purple, sickly pus!)
-        const exotic = forceSpecial || Math.random() < 0.36;
+        // Restrained grim horror seepage: ~78% deep dried/coagulated blood; at most 3-4 subtle desaturated dark organic fluids (NO neon paint look!)
+        const currentExotic = this.gateFluids.filter((f) => f.isExotic).length;
+        const exotic = (forceSpecial || Math.random() < 0.24) && currentExotic < 4;
         const palettes = exotic
           ? [
-              { d: '#2d5712', m: '#63a621', t: '#b6ed4c' }, // corpse-bile toxic green
-              { d: '#160d24', m: '#381e5c', t: '#7242ad' }, // dark oily ichor / black-purple
-              { d: '#4d1052', m: '#8f2496', t: '#d45ad9' }, // necrotic violet slime
-              { d: '#695712', m: '#b39a24', t: '#edd864' }, // sickly yellow pus
+              { d: '#162111', m: '#293b1d', t: '#445931' }, // murky dark olive corpse bile
+              { d: '#0d0b11', m: '#1c1724', t: '#332b3f' }, // oily black necrotic tar
+              { d: '#2e2715', m: '#4f4425', t: '#6e6036' }, // filthy desaturated dark pus
             ]
           : [
-              { d: '#5e050a', m: '#9e0b14', t: '#e31924' }, // deep seeping blood
-              { d: '#4a0408', m: '#870910', t: '#cc121c' }, // dark coagulated blood
+              { d: '#3b0407', m: '#69080d', t: '#8f0e16' }, // deep coagulated blood
+              { d: '#2e0306', m: '#57060b', t: '#7a0a11' }, // dark dried crimson seepage
             ];
         const pal = pick(palettes);
-        const startY = randInt(16, 118);
+        const startY = randInt(24, 118);
         this.gateFluids.push({
           wing: Math.random() < 0.5 ? 'L' : 'R',
-          barIdx: randInt(1, 8),
+          barIdx: randInt(2, 7),
           startY,
-          curLen: 4,
-          targetLen: randInt(24, 92),
-          oozeSpeed: 5 + Math.random() * 11,
-          width: exotic ? randInt(3, 5) : randInt(3, 4),
+          curLen: 3,
+          targetLen: randInt(20, 68),
+          oozeSpeed: 4 + Math.random() * 8,
+          width: exotic ? randInt(2, 3) : randInt(2, 4),
+          isExotic: exotic,
           colorDark: pal.d,
           colorMid: pal.m,
           colorTip: pal.t,
         });
-        if (this.gateFluids.length > 28) this.gateFluids.shift();
+        if (this.gateFluids.length > 20) this.gateFluids.shift();
       }
 
       _damageGate(amount, sparkX, sparkY) {
@@ -3910,7 +4075,7 @@
           variant: randInt(0, 7), // mimics disguise as standard residents 0..7 so wounded/bandaged/wheelchair real humans never cause unfair confusion!
           flaw: pick(MIMIC_FLAWS),
           shoutText: Math.random() < 0.65 ? pick(MIMIC_SHOUTS) : '',
-          z: 0, laneX: lx, speed: cfg.residentSpeed * 0.86,
+          z: 0, laneX: lx, speed: cfg.residentSpeed * 0.96,
           animTime: Math.random() * 2, state: 'running',
           skyDropping: false, dropY: 0, landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0,
         });
@@ -3927,15 +4092,25 @@
           for (let m = 0; m < mc; m++) {
             list.splice(randInt(0, list.length), 0, mkMimic(randInt(-18, 18)));
           }
+          // Separate horizontal lanes whenever a mimic is adjacent to a human so they never visually stack!
           list.forEach((ent, idx) => {
-            const prevIsMimic = idx > 0 && list[idx - 1].kind === 'mimic';
-            const curIsMimic = ent.kind === 'mimic';
             if (idx > 0) {
-              t += (prevIsMimic || curIsMimic) ? 1.05 : (0.52 + Math.random() * 0.2);
+              const prev = list[idx - 1];
+              const prevIsMimic = prev.kind === 'mimic';
+              const curIsMimic = ent.kind === 'mimic';
+              if (prevIsMimic !== curIsMimic && Math.abs((ent.laneX || 0) - (prev.laneX || 0)) < 34) {
+                ent.laneX = (prev.laneX || 0) >= 0 ? -34 : 34;
+              }
+              t += (prevIsMimic || curIsMimic) ? 1.48 : (0.56 + Math.random() * 0.22);
             }
             q.push({ delay: t, entity: ent });
           });
-          if (wave.kind === 'chase') { t += cfg.chaserGap; q.push({ delay: t, entity: mkMon(wave.monsterKind, { laneX: randInt(-14, 14), speed: wave.monsterKind === 'legless' ? cfg.monsterSpeed * 0.96 : cfg.monsterSpeed * 1.08 }) }); }
+          if (wave.kind === 'chase') {
+            const lastLane = list.length > 0 ? (list[list.length - 1].laneX || 0) : 0;
+            const chaserLane = lastLane >= 0 ? randInt(-34, -18) : randInt(18, 34);
+            t += cfg.chaserGap;
+            q.push({ delay: t, entity: mkMon(wave.monsterKind, { laneX: chaserLane, speed: wave.monsterKind === 'legless' ? cfg.monsterSpeed * 0.96 : cfg.monsterSpeed * 1.06 }) });
+          }
         } else {
           if (wave.pattern === 'sky_chainsaw') q.push({ delay: 0.25, entity: mkMon('chainsaw', { skyDrop: true, startZ: 0.46, laneX: randInt(-10, 10), speed: cfg.skySpeed }) });
           else if (wave.pattern === 'tall_gate') q.push({ delay: 0.2, entity: mkMon('tall_mutate', { laneX: 0, speed: cfg.monsterSpeed * 1.04 }) });
@@ -3980,7 +4155,7 @@
         this._syncHUD();
       }
 
-      _isGateBlocking() { return !this.gateTargetOpen && this.gateOpenRatio <= 0.52; }
+      _isGateBlocking() { return !this.gateTargetOpen && this.gateOpenRatio <= 0.68; }
       _triggerShake(d, a) { this.shakeTime = Math.max(this.shakeTime, d); this.shakeAmp = Math.max(this.shakeAmp, a); }
       _showBanner(text, tone, dur) {
         const el = this.ui.eventBanner; el.textContent = text; el.className = 'event-banner';
@@ -4154,8 +4329,9 @@
         if (this.gateDamage >= 4 && rightMoving && this.gateStutterTimer <= 0 && Math.random() < dt * (2.5 + wear * 5)) {
           this.gateStutterTimer = 0.045 + wear * 0.045;
         }
-        const leftSpeed = 5.9;
-        const rightSpeed = this.gateStutterTimer > 0 ? 1.2 : (5.9 * (1 - wear * 0.24));
+        // Snappy, ultra-responsive dual-wing gate speed (~2x faster open/close!) with subtle damaged rattle
+        const leftSpeed = 10.6;
+        const rightSpeed = this.gateStutterTimer > 0 ? 3.2 : (10.6 * (1 - wear * 0.16));
         const moveToward = (cur, target, sp) => cur < target ? Math.min(target, cur + sp * dt) : Math.max(target, cur - sp * dt);
         this.gateLeftRatio = moveToward(this.gateLeftRatio, tgt, leftSpeed);
         this.gateRightRatio = moveToward(this.gateRightRatio, tgt, rightSpeed);
@@ -4190,9 +4366,16 @@
         const mimicUnease = hasMimic ? 0.32 : 0;
         const tension = this.phase === 'PLAYING'
           ? Math.min(1, Math.max(missedStress, mimicUnease, hasMutating ? 1.0 : maxMonsterZ * 1.08))
-          : (this.phase === 'JUMPSCARE_SLIDE' ? 1.0 : 0.18);
+          : (this.phase === 'JUMPSCARE_SLIDE' ? 1.0 : (this.phase === 'TITLE' ? 0.32 : 0.18));
         audio.setTension(tension);
-        audio.tickMusic(dt, this.phase === 'PLAYING' || this.phase === 'JUMPSCARE_SLIDE');
+        if (this.phase === 'TITLE') {
+          audio.tickTitleMusic(dt);
+          if (this.ui.titleAudioHint) {
+            this.ui.titleAudioHint.classList.toggle('hidden', audio._ready() || audio.isMuted());
+          }
+        } else {
+          audio.tickMusic(dt, this.phase === 'PLAYING' || this.phase === 'JUMPSCARE_SLIDE');
+        }
 
         if (hasMutating) this.vhsGlitch = Math.max(this.vhsGlitch, 0.35);
         this.ui.crtFrame.classList.toggle('danger-pulse', tension > 0.65 && this.phase === 'PLAYING');
@@ -4329,7 +4512,15 @@
 
           if (!ent.isMonster) {
             if (ent.state === 'running') {
-              ent.z += ent.speed * dt;
+              // Anti-overlap: keep running human cleanly spaced behind any leading monster/mimic so their sprites never stack!
+              let maxZ = 1.0;
+              for (let j = 0; j < this.entities.length; j++) {
+                const o = this.entities[j];
+                if (o.isMonster && o.state === 'running' && o.z > ent.z && o.z < 0.90) {
+                  maxZ = Math.min(maxZ, o.z - 0.22);
+                }
+              }
+              ent.z = Math.min(maxZ, ent.z + ent.speed * dt);
               if (ent.z >= 0.95) {
                 if (!blk) {
                   this.entities.splice(i, 1);
@@ -4391,7 +4582,16 @@
             } else if (ent.state === 'land_recover') {
               ent.recoverTimer -= dt; if (ent.recoverTimer <= 0) ent.state = 'running';
             } else if (ent.state === 'running') {
-              ent.z += ent.speed * dt;
+              // Anti-overlap: while chasing running humans in open road, stay menacingly behind their heels without visually overlapping them!
+              // (If a human is trapped knocking at the closed gate, allow full approach so outside mauling still triggers!)
+              let maxZ = 1.0;
+              for (let j = 0; j < this.entities.length; j++) {
+                const h = this.entities[j];
+                if (!h.isMonster && h.state === 'running' && h.z > ent.z && h.z < 0.88) {
+                  maxZ = Math.min(maxZ, h.z - 0.22);
+                }
+              }
+              ent.z = Math.min(maxZ, ent.z + ent.speed * dt);
               // If gate is CLOSED and a trapped human is stuck knocking outside, monster pounces and mauls them right in front of the bars!
               if (blk && ent.z >= 0.78) {
                 const victim = this.entities.find((h) => !h.isMonster && h.state === 'blocked_wait');
