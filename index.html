@@ -158,10 +158,19 @@
       box-shadow: 0 0 0 2px #260304, 0 0 34px rgba(220, 18, 22, 0.62);
     }
 
+    .crt-frame.nvg-active {
+      border-color: #36e882;
+      box-shadow: 0 0 0 2px #052614, 0 0 36px rgba(54, 232, 130, 0.56);
+    }
+
     #game-canvas {
       display: block;
       width: 100%;
       height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
       image-rendering: -moz-crisp-edges;
       image-rendering: -webkit-crisp-edges;
       image-rendering: pixelated;
@@ -501,6 +510,7 @@
     }
 
     .hud-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .hud-strip.has-spiders { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .hud-cell {
       background: #07080b;
       border: 1px solid #282024;
@@ -567,6 +577,57 @@
     .gate-btn-close.active .btn-led { background: #ff2126; box-shadow: 0 0 8px #ff2126; }
     .gate-btn-close.active .btn-sub { color: #f6a6aa; }
 
+    /* 1-use-per-level Night-Vision / Thermal Scanner button */
+    .scanner-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 36px;
+      padding: 0 14px;
+      border: 2px solid #267a4d;
+      background: linear-gradient(180deg, #0d2b1c 0%, #071910 100%);
+      color: #c6ffe0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 #040d08, inset 0 0 14px rgba(56, 235, 135, 0.16);
+    }
+    .scanner-btn:hover:not(:disabled) { border-color: #46f296; background: linear-gradient(180deg, #133d28 0%, #092416 100%); color: #ffffff; }
+    .scanner-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 #040d08; }
+    .scanner-led { width: 8px; height: 8px; border: 1px solid #000; background: #3ef28f; box-shadow: 0 0 8px #3ef28f; flex-shrink: 0; }
+    .scanner-status { font-size: 12px; color: #7aeab0; font-weight: 700; }
+
+    .scanner-btn.scanning {
+      border-color: #54ff9f;
+      background: linear-gradient(180deg, #155233 0%, #0b2e1c 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #04120b, 0 0 22px rgba(72, 255, 148, 0.55);
+      animation: scannerPulse 0.9s ease-in-out infinite;
+    }
+    .scanner-btn.scanning .scanner-led { background: #ffffff; box-shadow: 0 0 10px #54ff9f; }
+    .scanner-btn.scanning .scanner-status { color: #fff6b8; }
+
+    .scanner-btn.used, .scanner-btn:disabled {
+      border-color: #2c2529;
+      background: #100e12;
+      color: #6b6469;
+      cursor: not-allowed;
+      box-shadow: none;
+      animation: none;
+    }
+    .scanner-btn.used .scanner-led, .scanner-btn:disabled .scanner-led { background: #352e33; box-shadow: none; }
+    .scanner-btn.used .scanner-status, .scanner-btn:disabled .scanner-status { color: #635c61; }
+
+    @keyframes scannerPulse {
+      0%, 100% { box-shadow: 0 3px 0 #04120b, 0 0 16px rgba(72, 255, 148, 0.45); }
+      50% { box-shadow: 0 3px 0 #04120b, 0 0 28px rgba(72, 255, 148, 0.85); }
+    }
+
     @media (max-width: 720px) and (orientation: portrait) {
       #app { padding: calc(6px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
       .key-hint { display: none; }
@@ -578,11 +639,14 @@
       .play-shell { justify-content: space-between; gap: 10px; }
       .crt-frame { width: 100%; height: auto; max-width: 100%; aspect-ratio: 16 / 10; }
       #control-panel { padding: 10px 8px 12px; gap: 10px; }
-      .hud-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      .hud-strip, .hud-strip.has-spiders { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
       .hud-cell { padding: 7px 4px; }
       .hud-cell-gate { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding: 6px 12px; }
+      .hud-strip.has-spiders .hud-cell-gate { grid-column: 1 / 3; padding: 6px 8px; }
+      .hud-strip.has-spiders .hud-cell-spider { grid-column: 3 / 5; flex-direction: row; justify-content: space-between; padding: 6px 8px; }
       .hud-value { font-size: 14px; }
-      .gate-btn { height: clamp(86px, 14dvh, 118px); flex-direction: column; gap: 4px; }
+      .scanner-btn { height: 40px; font-size: 14px; }
+      .gate-btn { height: clamp(80px, 13dvh, 110px); flex-direction: column; gap: 4px; }
       .btn-led { position: absolute; top: 10px; right: 12px; width: 11px; height: 11px; }
       .btn-label { font-size: 34px; line-height: 1; }
     }
@@ -599,6 +663,7 @@
       .hud-cell { flex-direction: row; gap: 4px; padding: 2px 6px; background: rgba(9, 10, 14, 0.92); }
       .hud-cell-gate { display: none; }
       .button-deck { display: contents; }
+      .scanner-btn { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 25; height: 32px; padding: 0 12px; font-size: 12px; }
       .gate-btn { width: clamp(84px, 14vw, 118px); height: 100%; flex-direction: column; gap: 6px; flex-shrink: 0; }
       .gate-btn-open { order: 1; }
       .gate-btn-close { order: 3; }
@@ -616,7 +681,7 @@
         <span class="brand-short">午夜值班</span>
       </div>
       <div class="top-actions">
-        <span class="key-hint">A 开 / D 闭 / P 暂停</span>
+        <span class="key-hint">A 开 / D 闭 / E 检测仪 / P 暂停</span>
         <button id="btn-pause" class="mini-btn mini-btn-accent" type="button">暂停</button>
         <button id="btn-restart-top" class="mini-btn" type="button">重来</button>
         <button id="btn-mute" class="mini-btn" type="button">音效:开</button>
@@ -656,7 +721,17 @@
             <span class="hud-label">铁门状态</span>
             <strong id="hud-gate-state" class="hud-value gate-open">已开启</strong>
           </div>
+          <div class="hud-cell hud-cell-spider hidden" id="hud-spider-box">
+            <span class="hud-label">钻入蜘蛛</span>
+            <strong id="hud-spiders" class="hud-value">0 / 3</strong>
+          </div>
         </div>
+
+        <button id="btn-scanner" class="scanner-btn" type="button" title="夜视热成像检测仪（每关限用 1 次，快捷键 E）">
+          <span class="scanner-led" aria-hidden="true"></span>
+          <span id="scanner-label">夜视热成像检测仪</span>
+          <span id="scanner-status" class="scanner-status">1/1 可用</span>
+        </button>
 
         <div class="button-deck">
           <button id="btn-open" class="gate-btn gate-btn-open active" type="button" aria-pressed="true">
@@ -1303,95 +1378,117 @@
         }
       }
 
-      // ===== REALISTIC IRON GATE OPEN: Metal latch click + rusty hinge groan + iron track rumble =====
-      playGateOpen() {
+      // ===== REALISTIC IRON GATE OPEN: Metal latch click + rusty hinge groan + iron track rumble (scales with gateDamage!) =====
+      playGateOpen(damage) {
         if (this.muted) return;
         if (!this._ready()) { this._playFallback('gateOpen', 0.92); return; }
         const now = this.ctx.currentTime;
+        const dmg = Math.min(12, Math.max(0, damage || 0));
+        const wear = dmg / 12;
 
-        // 1. Crisp metallic bolt latch release ("咔嗒!")
-        this._metalMode(2150, 0.06, 0.24, now, false);
-        this._metalMode(3420, 0.045, 0.16, now + 0.008, false);
-        this._filteredNoise(0.045, 2800, 'bandpass', 3.5, 0.28, now, false);
+        // 1. Crisp metallic bolt latch release ("咔嗒!") — looser & double-clanks when battered!
+        this._metalMode(2150 - wear * 280, 0.06 + wear * 0.04, 0.24, now, false);
+        this._metalMode(3420 - wear * 420, 0.045, 0.16, now + 0.008, false);
+        this._filteredNoise(0.045 + wear * 0.04, 2800 - wear * 550, 'bandpass', 3.5, 0.28 + wear * 0.14, now, false);
 
-        // 2. Realistic rusty iron hinge creak ("吱——呀——") using multi-formant resonant sweep + stick-slip grit
-        const creakDur = 0.44;
+        // 2. Realistic rusty iron hinge creak ("吱——呀——") — grows harsher, louder & scratchier as gate decays!
         const c1 = this.ctx.createOscillator();
         const c2 = this.ctx.createOscillator();
         const grit = this.ctx.createBufferSource(); grit.buffer = this.noiseBuffer;
         const cFilter = this.ctx.createBiquadFilter();
-        cFilter.type = 'bandpass'; cFilter.Q.value = 14;
-        cFilter.frequency.setValueAtTime(520, now + 0.04);
-        cFilter.frequency.linearRampToValueAtTime(840, now + 0.24);
-        cFilter.frequency.linearRampToValueAtTime(610, now + 0.46);
+        cFilter.type = 'bandpass'; cFilter.Q.value = 14 + wear * 6;
+        cFilter.frequency.setValueAtTime(520 + wear * 240, now + 0.04);
+        cFilter.frequency.linearRampToValueAtTime(840 + wear * 460, now + 0.24);
+        cFilter.frequency.linearRampToValueAtTime(610 - wear * 110, now + 0.46 + wear * 0.12);
 
         c1.type = 'sawtooth';
-        c1.frequency.setValueAtTime(310, now + 0.04);
-        c1.frequency.linearRampToValueAtTime(460, now + 0.24);
-        c1.frequency.linearRampToValueAtTime(340, now + 0.46);
+        c1.frequency.setValueAtTime(310 + wear * 90, now + 0.04);
+        c1.frequency.linearRampToValueAtTime(460 + wear * 210, now + 0.24);
+        c1.frequency.linearRampToValueAtTime(340 - wear * 55, now + 0.46 + wear * 0.12);
 
         c2.type = 'sawtooth';
-        c2.frequency.setValueAtTime(715, now + 0.04);
-        c2.frequency.linearRampToValueAtTime(980, now + 0.26);
-        c2.frequency.linearRampToValueAtTime(790, now + 0.46);
+        c2.frequency.setValueAtTime(715 + wear * 180, now + 0.04);
+        c2.frequency.linearRampToValueAtTime(980 + wear * 340, now + 0.26);
+        c2.frequency.linearRampToValueAtTime(790 - wear * 90, now + 0.46 + wear * 0.12);
 
-        // Stick-slip irregular rattle modulation
+        // Stick-slip irregular rattle modulation (more violent stutter when battered!)
         const mod = this.ctx.createOscillator();
         const modG = this.ctx.createGain();
-        mod.frequency.value = 34; modG.gain.value = 26;
+        mod.frequency.value = 34 + wear * 24; modG.gain.value = 26 + wear * 58;
         mod.connect(modG); modG.connect(c1.frequency);
 
         const cGain = this.ctx.createGain();
+        const creakEnd = now + 0.48 + wear * 0.14;
         cGain.gain.setValueAtTime(0.001, now + 0.04);
-        cGain.gain.linearRampToValueAtTime(0.2, now + 0.12);
-        cGain.gain.linearRampToValueAtTime(0.14, now + 0.34);
-        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        cGain.gain.linearRampToValueAtTime(0.2 + wear * 0.16, now + 0.12);
+        cGain.gain.linearRampToValueAtTime(0.14 + wear * 0.14, now + 0.34);
+        cGain.gain.exponentialRampToValueAtTime(0.001, creakEnd);
 
-        const gritG = this.ctx.createGain(); gritG.gain.value = 0.22;
+        const gritG = this.ctx.createGain(); gritG.gain.value = 0.22 + wear * 0.32;
         c1.connect(cFilter); c2.connect(cFilter); grit.connect(gritG); gritG.connect(cFilter);
         cFilter.connect(cGain);
         cGain.connect(this.dryBus); cGain.connect(this.reverbNode);
 
         c1.start(now + 0.04); c2.start(now + 0.04); grit.start(now + 0.04); mod.start(now + 0.04);
-        c1.stop(now + 0.5); c2.stop(now + 0.5); grit.stop(now + 0.5); mod.stop(now + 0.5);
+        c1.stop(creakEnd + 0.02); c2.stop(creakEnd + 0.02); grit.stop(creakEnd + 0.02); mod.stop(creakEnd + 0.02);
 
-        // 3. Heavy iron track slide rumble
-        this._filteredNoise(0.32, 240, 'lowpass', 1.2, 0.32, now + 0.03, true);
+        // 3. Heavy iron track slide rumble + loose bar catch clanks at high damage!
+        this._filteredNoise(0.32 + wear * 0.14, 240 + wear * 180, 'lowpass', 1.2, 0.32 + wear * 0.18, now + 0.03, true);
+        if (dmg >= 3) {
+          this._metalMode(880, 0.09, 0.14 + wear * 0.1, now + 0.14, true);
+          this._filteredNoise(0.07, 1950, 'bandpass', 5.0, 0.2 + wear * 0.14, now + 0.16, false);
+        }
+        if (dmg >= 7) {
+          // Snapped iron bar dangling & clattering against neighboring bars!
+          this._metalMode(1320, 0.12, 0.16, now + 0.27, true);
+          this._metalMode(620, 0.14, 0.15, now + 0.34, true);
+        }
       }
 
-      // ===== REALISTIC IRON GATE CLOSE: Fast iron slide -> THUNDEROUS RUSTED STEEL CLANG + latch rattle! =====
-      playGateClose(heavy) {
+      // ===== REALISTIC IRON GATE CLOSE: Fast iron slide -> THUNDEROUS RUSTED STEEL CLANG + loose debris rattle! =====
+      playGateClose(heavy, damage) {
         if (this.muted) return;
         if (!this._ready()) { this._playFallback('gateClose', heavy ? 1.0 : 0.92); return; }
         const now = this.ctx.currentTime;
-        const boost = heavy ? 1.32 : 1.0;
+        const dmg = Math.min(12, Math.max(0, damage || 0));
+        const wear = dmg / 12;
+        const boost = (heavy ? 1.32 : 1.0) + wear * 0.18;
 
-        // 1. Brief metallic slide swoosh right before slam
-        this._filteredNoise(0.08, 650, 'bandpass', 1.8, 0.25 * boost, now, false);
+        // 1. Brief metallic slide swoosh (rougher scrape when tracks are bent!)
+        this._filteredNoise(0.08 + wear * 0.05, 650 + wear * 600, 'bandpass', 1.8 + wear * 2.5, 0.25 * boost, now, false);
 
         // 2. Heavy physical iron-gate collision impact at t + 0.045s ("哐——咣！！")
         const hit = now + 0.045;
-        // Deep steel frame body thud
-        this._subThump(92, 28, 0.26, 0.72 * boost, hit);
-        this._filteredNoise(0.16, 480, 'lowpass', 1.0, 0.55 * boost, hit, true);
+        this._subThump(92 - wear * 14, 28, 0.26 + wear * 0.08, 0.72 * boost, hit);
+        this._filteredNoise(0.16 + wear * 0.08, 480 + wear * 220, 'lowpass', 1.0, 0.55 * boost, hit, true);
 
-        // 6 inharmonic iron bar modal resonances (authentic ringing hollow iron bars!)
+        // 6 inharmonic iron bar modal resonances (detuned & harsher as bars bend!)
         const barModes = [
-          [148, 0.42, 0.32],
-          [279, 0.38, 0.26],
-          [432, 0.32, 0.22],
-          [694, 0.28, 0.18],
-          [1168, 0.22, 0.14],
-          [1840, 0.16, 0.10],
+          [148 - wear * 14, 0.42, 0.32],
+          [279 + wear * 18, 0.38, 0.26],
+          [432 - wear * 22, 0.32, 0.22],
+          [694 + wear * 45, 0.28, 0.18],
+          [1168 - wear * 70, 0.22, 0.14],
+          [1840 + wear * 110, 0.16, 0.10],
         ];
         barModes.forEach(([freq, dur, amp]) => {
-          this._metalMode(freq, dur * (heavy ? 1.25 : 1.0), amp * boost, hit, true);
+          this._metalMode(freq, dur * (heavy ? 1.25 : 1.0 + wear * 0.28), amp * boost, hit, true);
         });
 
-        // 3. Secondary metallic chain/latch bounce rattle ("咔啦!")
+        // 3. Secondary metallic chain/latch bounce rattle ("咔啦!" -> multi-clatter when gate is rickety!)
         this._metalMode(1420, 0.08, 0.14 * boost, hit + 0.11, true);
         this._metalMode(2380, 0.06, 0.11 * boost, hit + 0.135, false);
         this._filteredNoise(0.07, 1900, 'bandpass', 4.0, 0.16 * boost, hit + 0.11, false);
+        if (dmg >= 4) {
+          // Bent wing rebounding & rattling loosely on rusted track!
+          this._metalMode(510, 0.14, 0.18 * boost, hit + 0.19, true);
+          this._metalMode(1680, 0.09, 0.14 * boost, hit + 0.24, true);
+        }
+        if (dmg >= 8) {
+          // Dangling broken steel piece swinging & clanging after shut!
+          this._metalMode(940, 0.12, 0.15 * boost, hit + 0.31, true);
+          this._metalMode(1540, 0.10, 0.12 * boost, hit + 0.41, true);
+        }
       }
 
       // Wet concrete footsteps (human splashy frantic sprint vs heavy dragging monster)
@@ -1742,6 +1839,93 @@
         }
       }
 
+      // ===== NEW: CRAWLING HORROR SPIDER SOUNDS (Drop / Skitter / Squash / Breach) =====
+      playSpiderDrop() {
+        if (!this._ready()) return;
+        const now = this.ctx.currentTime;
+        this._metalMode(3850, 0.055, 0.12, now, false);
+        this._subThump(145, 58, 0.07, 0.26, now + 0.08);
+        [0.10, 0.14, 0.18, 0.23].forEach((off, i) => {
+          this._filteredNoise(0.022, 3200 + i * 320, 'bandpass', 6.0, 0.18, now + off, false);
+        });
+      }
+
+      playSpiderCrawl(isFast) {
+        if (!this._ready()) return;
+        const now = this.ctx.currentTime;
+        const steps = isFast ? [0, 0.032, 0.064, 0.096, 0.132, 0.168] : [0, 0.07, 0.145, 0.22];
+        steps.forEach((off, i) => {
+          this._filteredNoise(0.018, (isFast ? 3600 : 2800) + (i % 3) * 420, 'bandpass', 6.5, isFast ? 0.19 : 0.12, now + off, false);
+        });
+      }
+
+      playSpiderSquash() {
+        if (!this._ready()) return;
+        const now = this.ctx.currentTime;
+        this._subThump(185, 52, 0.09, 0.48, now);
+        this._filteredNoise(0.065, 2100, 'bandpass', 2.4, 0.52, now, false);
+        this._filteredNoise(0.09, 980, 'bandpass', 1.8, 0.44, now + 0.022, true);
+        this._metalMode(3100, 0.035, 0.16, now + 0.006, false);
+      }
+
+      playSpiderBreach(count) {
+        if (!this._ready()) return;
+        const now = this.ctx.currentTime;
+        for (let i = 0; i < 7; i++) {
+          this._filteredNoise(0.02, 3400 + i * 240, 'bandpass', 5.5, 0.28, now + i * 0.034, true);
+        }
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        const baseF = count >= 2 ? 490 : 370;
+        osc.frequency.setValueAtTime(baseF, now);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 0.62, now + 0.36);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.26, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(g); g.connect(this.dryBus); g.connect(this.reverbNode);
+        osc.start(now); osc.stop(now + 0.4);
+        this._subThump(110, 38, 0.22, 0.45, now);
+      }
+
+      // ===== NEW: NIGHT-VISION / THERMAL SCANNER SOUNDS =====
+      playScannerOn() {
+        if (!this._ready()) return;
+        const now = this.ctx.currentTime;
+        // Tactical toggle click + iconic NVG high-voltage capacitor whine sweep (820Hz -> 3350Hz) + thermal lock beep
+        this._metalMode(2600, 0.035, 0.22, now, false);
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(780, now + 0.02);
+        osc.frequency.exponentialRampToValueAtTime(3400, now + 0.42);
+        g.gain.setValueAtTime(0.001, now + 0.02);
+        g.gain.linearRampToValueAtTime(0.18, now + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+        osc.connect(g); g.connect(this.dryBus);
+        osc.start(now + 0.02); osc.stop(now + 0.58);
+        // Subtle dual thermal lock-on chime
+        this._metalMode(1320, 0.07, 0.12, now + 0.16, false);
+        this._metalMode(1760, 0.09, 0.14, now + 0.24, false);
+      }
+
+      playScannerOff() {
+        if (!this._ready()) return;
+        const now = this.ctx.currentTime;
+        // Descending NVG tube power-down whine + relay off click
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2200, now);
+        osc.frequency.exponentialRampToValueAtTime(380, now + 0.28);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.14, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(g); g.connect(this.dryBus);
+        osc.start(now); osc.stop(now + 0.32);
+        this._metalMode(1800, 0.03, 0.15, now + 0.24, false);
+      }
+
       playThunder() {
         if (!this._ready()) return;
         const now = this.ctx.currentTime;
@@ -1848,31 +2032,129 @@
       { skin: '#dfb498', skinShade: '#b88b6f', hair: '#d9dde3', hairStyle: 'elder', glasses: false, shirt: '#6e4e39', shirtShade: '#4c3323', accent: '#c4b8a6', pants: '#444850', shoes: '#24201f', prop: 'beard' },
       { skin: '#dfa984', skinShade: '#b5805d', hair: '#1d1c1e', hairStyle: 'helmet', capColor: '#e6b222', glasses: false, shirt: '#e3ad24', shirtShade: '#b58415', accent: '#232830', pants: '#22262e', shoes: '#15171c', prop: 'stripe' },
       { skin: '#ecc5aa', skinShade: '#c69a7c', hair: '#523426', hairStyle: 'bob', glasses: false, shirt: '#b89f78', shirtShade: '#8c7654', accent: '#8f2431', pants: '#242228', shoes: '#17151a', prop: 'scarf' },
+      // 8: Wounded survivor (bloodied sleeve & torn shirt, clearly normal terrified human face!)
+      { skin: '#e8c1a4', skinShade: '#c2987b', hair: '#231f20', hairStyle: 'short', glasses: false, shirt: '#d6dde3', shirtShade: '#aeb8c2', accent: '#b8141c', pants: '#2c323d', shoes: '#181a1f', prop: 'wounded' },
+      // 9: Bandaged patient (crisp white head gauze & arm sling cast with medical red cross!)
+      { skin: '#ebd0bc', skinShade: '#c9a68e', hair: '#2e2420', hairStyle: 'bandaged', glasses: false, shirt: '#7aa6b8', shirtShade: '#567e8f', accent: '#eef2f5', pants: '#344754', shoes: '#c8d0d6', prop: 'bandaged' },
+      // 10: Elderly resident with wooden walking cane & warm cardigan
+      { skin: '#e0baa0', skinShade: '#ba9278', hair: '#e4e7ec', hairStyle: 'elder_bun', glasses: true, shirt: '#7c5548', shirtShade: '#593b31', accent: '#d8ccb8', pants: '#363338', shoes: '#221e20', prop: 'cane' },
+      // 11: Scared child in bright yellow raincoat & red backpack (shorter silhouette!)
+      { skin: '#f2cfb6', skinShade: '#d1a88c', hair: '#241b18', hairStyle: 'child_hood', capColor: '#e8b92e', glasses: false, shirt: '#ebbf34', shirtShade: '#bf951f', accent: '#c9343c', pants: '#2d456b', shoes: '#e34b4b', prop: 'child' },
+      // 12: Family member pushing a wheelchair with seated resident!
+      { skin: '#e4bca0', skinShade: '#bf9478', hair: '#2b2220', hairStyle: 'ponytail', glasses: false, shirt: '#4f7a68', shirtShade: '#36594a', accent: '#dfe5e8', pants: '#232830', shoes: '#191b20', prop: 'wheelchair' },
     ];
 
+    function paintWheelchairDuoLocal(ctx, frame, panic) {
+      const bob = frame % 2 === 0 ? 0 : -1;
+      const stride = frame === 0 ? -2 : frame === 2 ? 2 : 0;
+      px(ctx, 6, 45, 34, 3, 'rgba(0,0,0,0.48)');
+      // Rear pusher (family member leaning slightly forward pushing handles)
+      const px0 = 2;
+      px(ctx, px0 + 8 + Math.min(0, stride), 33 + bob, 4, 11, '#0b0d11'); px(ctx, px0 + 9 + Math.min(0, stride), 33 + bob, 3, 9, '#232830');
+      px(ctx, px0 + 13 + Math.max(0, stride), 33 + bob, 4, 11, '#0b0d11'); px(ctx, px0 + 13 + Math.max(0, stride), 33 + bob, 3, 9, '#232830');
+      px(ctx, px0 + 6, 18 + bob, 12, 15, '#0b0d11'); px(ctx, px0 + 7, 19 + bob, 10, 13, '#4f7a68'); px(ctx, px0 + 7, 19 + bob, 3, 13, '#36594a');
+      // Pusher head
+      px(ctx, px0 + 7, 6 + bob, 10, 11, '#0b0d11'); px(ctx, px0 + 8, 7 + bob, 8, 9, '#e4bca0');
+      px(ctx, px0 + 7, 5 + bob, 10, 4, '#2b2220'); px(ctx, px0 + 5, 8 + bob, 3, 6, '#2b2220');
+      px(ctx, px0 + 10, 10 + bob, 2, 2, panic ? '#fff' : '#14171d'); px(ctx, px0 + 13, 10 + bob, 2, 2, panic ? '#fff' : '#14171d');
+      if (panic) { px(ctx, px0 + 11, 11 + bob, 1, 1, '#101216'); px(ctx, px0 + 14, 11 + bob, 1, 1, '#101216'); px(ctx, px0 + 11, 14 + bob, 3, 2, '#5e1418'); }
+      // Pusher arms gripping wheelchair handles
+      px(ctx, px0 + 16, 22 + bob, 7, 3, '#36594a'); px(ctx, px0 + 22, 22 + bob, 2, 3, '#e4bca0');
+
+      // Wheelchair frame + seated resident (elderly/injured passenger!)
+      const wx = 21;
+      // Backrest & push handle
+      px(ctx, wx, 20 + bob, 3, 16, '#14181f'); px(ctx, wx + 1, 21 + bob, 1, 14, '#7d8a96');
+      // Seated passenger body & blanket over lap
+      px(ctx, wx + 3, 22 + bob, 11, 12, '#0b0d11'); px(ctx, wx + 4, 23 + bob, 9, 10, '#8f6b56');
+      px(ctx, wx + 4, 30 + bob, 12, 6, '#485a78'); // warm lap blanket
+      // Seated passenger head (silver hair, scared expression)
+      px(ctx, wx + 4, 11 + bob, 10, 10, '#0b0d11'); px(ctx, wx + 5, 12 + bob, 8, 8, '#e3bea2');
+      px(ctx, wx + 4, 10 + bob, 10, 4, '#d8dde3');
+      px(ctx, wx + 7, 15 + bob, 2, 2, panic ? '#fff' : '#14171d'); px(ctx, wx + 10, 15 + bob, 2, 2, panic ? '#fff' : '#14171d');
+      if (panic) { px(ctx, wx + 8, 16 + bob, 1, 1, '#111'); px(ctx, wx + 11, 16 + bob, 1, 1, '#111'); }
+      // Seated passenger waving hand for help!
+      const waveY = frame % 2 === 0 ? 18 : 20;
+      px(ctx, wx + 13, waveY + bob, 4, 6, '#8f6b56'); px(ctx, wx + 14, waveY - 2 + bob, 3, 3, '#e3bea2');
+      // Metal wheelchair seat, armrest & footrest
+      px(ctx, wx + 2, 34 + bob, 14, 3, '#9aa6b2');
+      px(ctx, wx + 15, 36 + bob, 4, 6, '#5c6670'); px(ctx, wx + 16, 41 + bob, 5, 2, '#9aa6b2');
+      // Large spinning spoked wheel (metallic rim + rotating spokes!)
+      const wy = 32 + bob;
+      px(ctx, wx + 1, wy, 13, 13, '#0b0d11');
+      px(ctx, wx + 2, wy + 1, 11, 11, '#8c97a3');
+      px(ctx, wx + 4, wy + 3, 7, 7, '#1b1f26');
+      if (frame % 2 === 0) {
+        px(ctx, wx + 7, wy + 2, 1, 9, '#cfd6de'); px(ctx, wx + 3, wy + 6, 9, 1, '#cfd6de');
+      } else {
+        px(ctx, wx + 4, wy + 3, 2, 2, '#cfd6de'); px(ctx, wx + 9, wy + 8, 2, 2, '#cfd6de');
+        px(ctx, wx + 9, wy + 3, 2, 2, '#cfd6de'); px(ctx, wx + 4, wy + 8, 2, 2, '#cfd6de');
+      }
+      px(ctx, wx + 6, wy + 5, 3, 3, '#c8d0d8'); // hub
+      // Small front caster wheel
+      px(ctx, wx + 15, 41 + bob, 4, 4, '#0b0d11'); px(ctx, wx + 16, 42 + bob, 2, 2, '#8c97a3');
+    }
+
     function paintResidentLocal(ctx, variant, frame, panic, skipHead) {
-      const s = RESIDENT_STYLES[variant % RESIDENT_STYLES.length];
+      const idx = variant % RESIDENT_STYLES.length;
+      const s = RESIDENT_STYLES[idx];
+      if (s.prop === 'wheelchair' && !skipHead) { paintWheelchairDuoLocal(ctx, frame, panic); return; }
+      const isChild = s.prop === 'child';
+      if (isChild) { ctx.save(); ctx.translate(4, 12); ctx.scale(0.76, 0.76); }
       const bob = frame % 2 === 0 ? 0 : -1, stride = frame === 0 ? -3 : frame === 2 ? 3 : 0, armSwing = -stride;
       px(ctx, 10, 45, 12, 2, 'rgba(0,0,0,0.45)');
-      if (s.prop === 'backpack') { px(ctx, 8, 20 + bob, 16, 11, '#b88d1f'); px(ctx, 9, 21 + bob, 14, 9, '#d9aa2b'); }
+      if (s.prop === 'backpack' || isChild) { px(ctx, 8, 20 + bob, 16, 11, isChild ? '#8f1f27' : '#b88d1f'); px(ctx, 9, 21 + bob, 14, 9, isChild ? '#c9343c' : '#d9aa2b'); }
       const ly = 33 + bob + (stride < 0 ? -2 : 0), ry = 33 + bob + (stride > 0 ? -2 : 0);
       px(ctx, 11 + Math.min(0, stride), ly, 4, 10, '#0b0d11'); px(ctx, 12 + Math.min(0, stride), ly, 3, 9, s.pants); px(ctx, 11 + Math.min(0, stride), ly + 8, 4, 3, s.shoes);
       px(ctx, 17 + Math.max(0, stride), ry, 4, 10, '#0b0d11'); px(ctx, 17 + Math.max(0, stride), ry, 3, 9, s.pants); px(ctx, 17 + Math.max(0, stride), ry + 8, 4, 3, s.shoes);
       px(ctx, 9, 19 + bob, 14, 15, '#0b0d11'); px(ctx, 10, 20 + bob, 12, 13, s.shirt); px(ctx, 10, 20 + bob, 3, 13, s.shirtShade);
-      if (variant === 0) { px(ctx, 15, 20 + bob, 2, 9, s.accent); px(ctx, 14, 20 + bob, 4, 2, '#d8e6f2'); }
-      else if (variant === 1) { px(ctx, 14, 20 + bob, 4, 12, s.accent); px(ctx, 15, 20 + bob, 2, 12, '#cfd6de'); }
-      else if (variant === 2) { px(ctx, 12, 22 + bob, 2, 2, '#d48ac4'); px(ctx, 18, 25 + bob, 2, 2, '#d48ac4'); px(ctx, 13, 28 + bob, 2, 2, '#f0d090'); }
-      else if (variant === 3) { px(ctx, 13, 27 + bob, 6, 4, s.accent); px(ctx, 14, 21 + bob, 1, 4, '#d9e0dc'); px(ctx, 17, 21 + bob, 1, 4, '#d9e0dc'); }
-      else if (variant === 4) { px(ctx, 10, 22 + bob, 12, 2, s.accent); px(ctx, 15, 20 + bob, 2, 5, '#c93030'); }
-      else if (variant === 5) { px(ctx, 15, 20 + bob, 2, 12, '#3d281b'); px(ctx, 15, 22 + bob, 1, 1, s.accent); px(ctx, 15, 26 + bob, 1, 1, s.accent); }
-      else if (variant === 6) { px(ctx, 10, 25 + bob, 12, 3, s.accent); px(ctx, 10, 26 + bob, 12, 1, '#e8edf2'); }
-      else if (variant === 7) { px(ctx, 10, 32 + bob, 12, 4, s.shirtShade); px(ctx, 11, 19 + bob, 10, 3, s.accent); px(ctx, 18 + (frame % 2), 22 + bob, 3, 7, s.accent); }
+      if (idx === 0) { px(ctx, 15, 20 + bob, 2, 9, s.accent); px(ctx, 14, 20 + bob, 4, 2, '#d8e6f2'); }
+      else if (idx === 1) { px(ctx, 14, 20 + bob, 4, 12, s.accent); px(ctx, 15, 20 + bob, 2, 12, '#cfd6de'); }
+      else if (idx === 2) { px(ctx, 12, 22 + bob, 2, 2, '#d48ac4'); px(ctx, 18, 25 + bob, 2, 2, '#d48ac4'); px(ctx, 13, 28 + bob, 2, 2, '#f0d090'); }
+      else if (idx === 3) { px(ctx, 13, 27 + bob, 6, 4, s.accent); px(ctx, 14, 21 + bob, 1, 4, '#d9e0dc'); px(ctx, 17, 21 + bob, 1, 4, '#d9e0dc'); }
+      else if (idx === 4) { px(ctx, 10, 22 + bob, 12, 2, s.accent); px(ctx, 15, 20 + bob, 2, 5, '#c93030'); }
+      else if (idx === 5) { px(ctx, 15, 20 + bob, 2, 12, '#3d281b'); px(ctx, 15, 22 + bob, 1, 1, s.accent); px(ctx, 15, 26 + bob, 1, 1, s.accent); }
+      else if (idx === 6) { px(ctx, 10, 25 + bob, 12, 3, s.accent); px(ctx, 10, 26 + bob, 12, 1, '#e8edf2'); }
+      else if (idx === 7) { px(ctx, 10, 32 + bob, 12, 4, s.shirtShade); px(ctx, 11, 19 + bob, 10, 3, s.accent); px(ctx, 18 + (frame % 2), 22 + bob, 3, 7, s.accent); }
+      else if (s.prop === 'wounded') {
+        // Bloodstained torn shirt shoulder & side wound (distinctly human survivor clutching injury!)
+        px(ctx, 11, 21 + bob, 6, 6, '#a6121a'); px(ctx, 12, 25 + bob, 3, 5, '#820b12');
+        px(ctx, 18, 28 + bob, 3, 4, '#9c1018');
+      } else if (s.prop === 'bandaged') {
+        // Crisp white medical gauze wrap across chest & arm sling!
+        px(ctx, 10, 22 + bob, 12, 3, '#edf2f5'); px(ctx, 11, 26 + bob, 10, 3, '#dce4e8');
+        px(ctx, 16, 23 + bob, 3, 1, '#d92828'); px(ctx, 17, 22 + bob, 1, 3, '#d92828'); // tiny medical cross
+      } else if (s.prop === 'cane') {
+        // Elderly cardigan buttons & shawl collar
+        px(ctx, 14, 20 + bob, 4, 12, s.shirtShade); px(ctx, 15, 22 + bob, 2, 1, s.accent); px(ctx, 15, 26 + bob, 2, 1, s.accent); px(ctx, 15, 30 + bob, 2, 1, s.accent);
+      } else if (isChild) {
+        // Bright raincoat buttons & pocket
+        px(ctx, 15, 21 + bob, 2, 10, '#cf9f19'); px(ctx, 11, 27 + bob, 3, 3, s.shirtShade); px(ctx, 18, 27 + bob, 3, 3, s.shirtShade);
+      }
       const lay = 20 + bob + (armSwing < 0 ? -2 : 1), ray = 20 + bob + (armSwing > 0 ? -2 : 1);
-      px(ctx, 6, lay, 4, 10, '#0b0d11'); px(ctx, 7, lay + 1, 3, 7, s.shirtShade); px(ctx, 7, lay + 8, 2, 2, s.skin);
-      px(ctx, 22, ray, 4, 10, '#0b0d11'); px(ctx, 22, ray + 1, 3, 7, s.shirt); px(ctx, 23, ray + 8, 2, 2, s.skin);
+      if (s.prop === 'wounded') {
+        // Left arm clutching wounded shoulder; right arm swinging
+        px(ctx, 7, 21 + bob, 4, 7, '#0b0d11'); px(ctx, 8, 22 + bob, 3, 5, '#b8141c');
+        px(ctx, 9, 24 + bob, 5, 3, s.skin); // clutching wound
+        px(ctx, 22, ray, 4, 10, '#0b0d11'); px(ctx, 22, ray + 1, 3, 7, s.shirt); px(ctx, 23, ray + 8, 2, 2, s.skin);
+      } else if (s.prop === 'bandaged') {
+        // Wrapped white gauze arm sling on left, bandaged forearm on right
+        px(ctx, 6, lay, 4, 10, '#0b0d11'); px(ctx, 7, lay + 1, 3, 8, '#eef3f7'); px(ctx, 7, lay + 4, 3, 1, '#c8d2d9');
+        px(ctx, 22, ray, 4, 10, '#0b0d11'); px(ctx, 22, ray + 1, 3, 5, s.shirt); px(ctx, 22, ray + 6, 3, 3, '#edf2f5');
+      } else {
+        px(ctx, 6, lay, 4, 10, '#0b0d11'); px(ctx, 7, lay + 1, 3, 7, s.shirtShade); px(ctx, 7, lay + 8, 2, 2, s.skin);
+        px(ctx, 22, ray, 4, 10, '#0b0d11'); px(ctx, 22, ray + 1, 3, 7, s.shirt); px(ctx, 23, ray + 8, 2, 2, s.skin);
+      }
       if (s.prop === 'briefcase') { px(ctx, 23, ray + 9, 6, 5, '#2b2019'); px(ctx, 24, ray + 10, 4, 3, '#473429'); }
       else if (s.prop === 'basket') { px(ctx, 3, lay + 8, 6, 6, '#3e6e3c'); px(ctx, 4, lay + 9, 4, 4, '#5fa35b'); px(ctx, 4, lay + 7, 4, 2, '#99d468'); }
-      if (skipHead) return;
+      else if (s.prop === 'cane') {
+        // Classic wooden curved walking cane tapping pavement!
+        const cxCane = 25 + (frame % 2 === 0 ? 0 : 1);
+        px(ctx, cxCane - 1, ray + 7, 4, 2, '#5c3a21');
+        px(ctx, cxCane, ray + 8, 2, 16, '#875835');
+        px(ctx, cxCane, ray + 23, 2, 2, '#241c1a');
+      }
+      if (skipHead) { if (isChild) ctx.restore(); return; }
       px(ctx, 14, 17 + bob, 4, 3, s.skinShade); px(ctx, 10, 6 + bob, 12, 12, '#0b0d11'); px(ctx, 11, 7 + bob, 10, 10, s.skin); px(ctx, 11, 7 + bob, 2, 10, s.skinShade);
       if (s.hairStyle === 'short') { px(ctx, 10, 5 + bob, 12, 4, s.hair); px(ctx, 10, 8 + bob, 2, 3, s.hair); px(ctx, 20, 8 + bob, 2, 2, s.hair); }
       else if (s.hairStyle === 'ponytail') { px(ctx, 10, 5 + bob, 12, 4, s.hair); px(ctx, 21, 7 + bob, 4, 6 + (frame % 2), s.hair); px(ctx, 20, 7 + bob, 2, 2, '#e04f5f'); }
@@ -1880,6 +2162,13 @@
       else if (s.hairStyle === 'cap') { px(ctx, 10, 4 + bob, 12, 5, s.capColor); px(ctx, 12, 8 + bob, 11, 2, '#1e422e'); }
       else if (s.hairStyle === 'bangs') { px(ctx, 10, 5 + bob, 12, 5, s.hair); px(ctx, 10, 9 + bob, 2, 4, s.hair); px(ctx, 20, 9 + bob, 2, 4, s.hair); }
       else if (s.hairStyle === 'elder') { px(ctx, 10, 5 + bob, 12, 3, s.hair); px(ctx, 10, 8 + bob, 2, 3, s.hair); px(ctx, 20, 8 + bob, 2, 3, s.hair); px(ctx, 13, 14 + bob, 6, 3, s.hair); }
+      else if (s.hairStyle === 'elder_bun') { px(ctx, 13, 2 + bob, 6, 4, s.hair); px(ctx, 10, 5 + bob, 12, 4, s.hair); px(ctx, 10, 8 + bob, 2, 4, s.hair); px(ctx, 20, 8 + bob, 2, 4, s.hair); }
+      else if (s.hairStyle === 'bandaged') {
+        // White medical bandage wrapped neatly around forehead (normal scared human eyes fully clear below!)
+        px(ctx, 10, 5 + bob, 12, 4, '#eef3f7'); px(ctx, 10, 7 + bob, 12, 1, '#c4ced6');
+        px(ctx, 18, 6 + bob, 3, 2, '#d44848'); // faint blood seep on medical gauze
+      }
+      else if (s.hairStyle === 'child_hood') { px(ctx, 9, 4 + bob, 14, 5, s.capColor); px(ctx, 9, 8 + bob, 2, 7, s.capColor); px(ctx, 21, 8 + bob, 2, 7, s.capColor); }
       else if (s.hairStyle === 'helmet') { px(ctx, 9, 4 + bob, 14, 6, s.capColor); px(ctx, 11, 8 + bob, 10, 3, '#222b38'); px(ctx, 12, 8 + bob, 3, 1, '#79a2cf'); }
       else if (s.hairStyle === 'bob') { px(ctx, 9, 5 + bob, 14, 4, s.hair); px(ctx, 9, 8 + bob, 3, 9, s.hair); px(ctx, 20, 8 + bob, 3, 9, s.hair); }
       if (s.hairStyle !== 'helmet') {
@@ -1889,6 +2178,7 @@
       } else { px(ctx, 13, 11 + bob, 2, 1, '#14171d'); px(ctx, 17, 11 + bob, 2, 1, '#14171d'); }
       if (panic) { px(ctx, 14, 14 + bob, 4, 2, '#5e1418'); }
       else { px(ctx, 15, 14 + bob, 2, 1, '#7a453f'); }
+      if (isChild) ctx.restore();
     }
 
     // Disguised human-like doppelganger: looks almost like one of the 8 residents,
@@ -2002,6 +2292,67 @@
       px(ctx, 11, 9 + bob, 14, 13, '#08070a'); px(ctx, 12, 10 + bob, 12, 11, '#858d86');
       px(ctx, 14, 13 + bob, 3, 3, '#060305'); px(ctx, 19, 13 + bob, 3, 3, '#060305'); px(ctx, 15, 14 + bob, 1, 1, '#ff3333'); px(ctx, 20, 14 + bob, 1, 1, '#ff3333');
       px(ctx, 16, 17 + bob, 4, 3, '#170406');
+    }
+
+    // NEW HORROR MONSTER: HEADLESS STAGGERING DOPPELGANGER (38x52) — Jagged bleeding neck stump, blind groping bloody arms!
+    function paintHeadlessLocal(ctx, frame) {
+      const bob = frame % 2 === 0 ? 0 : -2, stride = frame === 0 ? -4 : frame === 2 ? 4 : 0;
+      const sway = frame === 0 ? -2 : (frame === 2 ? 2 : 0);
+      px(ctx, 10, 48, 18, 3, 'rgba(65,0,0,0.58)');
+      // Staggering bloody legs
+      px(ctx, 11 + Math.min(0, stride), 34 + bob, 6, 15, '#09080a'); px(ctx, 12 + Math.min(0, stride), 35 + bob, 4, 13, '#33363b'); px(ctx, 12 + Math.min(0, stride), 39 + bob, 3, 6, '#8c0b12');
+      px(ctx, 21 + Math.max(0, stride), 34 + bob, 6, 15, '#09080a'); px(ctx, 22 + Math.max(0, stride), 35 + bob, 4, 13, '#33363b'); px(ctx, 23 + Math.max(0, stride), 41 + bob, 3, 5, '#7a0a10');
+      // Torn blood-drenched suit/coat torso (NO HEAD ABOVE SHOULDERS!)
+      px(ctx, 9 + sway, 17 + bob, 20, 19, '#09080a');
+      px(ctx, 10 + sway, 18 + bob, 18, 17, '#42474c');
+      px(ctx, 13 + sway, 18 + bob, 12, 16, '#8c0a12'); // blood soaked down entire chest from neck!
+      px(ctx, 15 + sway, 22 + bob, 8, 10, '#b50e17');
+      // Jagged severed neck stump + exposed white cervical spine bone + pulsing arterial blood spurt!
+      px(ctx, 14 + sway, 13 + bob, 10, 6, '#0b0304');
+      px(ctx, 15 + sway, 14 + bob, 8, 5, '#9e0c14');
+      px(ctx, 17 + sway, 11 + bob, 4, 5, '#e8e2cc'); // splintered pale spine bone poking out!
+      px(ctx, 18 + sway, 12 + bob, 2, 2, '#5e050a');
+      const spurtH = frame % 2 === 0 ? 5 : 8;
+      px(ctx, 15 + sway, 14 - spurtH + bob, 2, spurtH, '#d9121c');
+      px(ctx, 21 + sway, 15 - Math.floor(spurtH * 0.7) + bob, 2, Math.floor(spurtH * 0.7), '#b30d15');
+      // Blindly outstretched groping bloody arms reaching forward toward the gate!
+      const lArmY = 14 + bob + (frame % 2 === 0 ? -3 : 2);
+      const rArmY = 15 + bob + (frame % 2 === 0 ? 2 : -3);
+      px(ctx, 2 + sway, lArmY, 8, 12, '#09080a'); px(ctx, 3 + sway, lArmY + 1, 6, 9, '#57615a');
+      px(ctx, 1 + sway, lArmY - 3, 6, 6, '#ad0e16'); // groping crimson clawed left hand
+      px(ctx, 28 + sway, rArmY, 8, 12, '#09080a'); px(ctx, 29 + sway, rArmY + 1, 6, 9, '#57615a');
+      px(ctx, 31 + sway, rArmY - 3, 6, 6, '#ad0e16'); // groping crimson clawed right hand
+    }
+
+    // NEW HORROR MONSTER: LEGLESS CRAWLING HALF-BODY DOPPELGANGER (44x32) — Zero legs, dragging bloody entrails by its arms!
+    function paintLeglessLocal(ctx, frame) {
+      const pull = frame === 0 ? -2 : (frame === 2 ? 2 : 0);
+      const lHandY = frame % 2 === 0 ? 19 : 24;
+      const rHandY = frame % 2 === 0 ? 24 : 19;
+      // Wide smeared blood trail behind severed waist!
+      px(ctx, 10, 26, 24, 5, 'rgba(130, 8, 16, 0.75)');
+      px(ctx, 14, 28, 16, 3, 'rgba(175, 14, 22, 0.85)');
+      // Severed bloody waist stump + dangling torn entrails/ribs (NO LEGS AT ALL!)
+      px(ctx, 13, 18, 18, 9, '#090507');
+      px(ctx, 14, 19, 16, 7, '#750911');
+      px(ctx, 16, 23, 3, 6, '#b5141e'); px(ctx, 21, 22, 4, 7, '#990e18'); px(ctx, 26, 23, 3, 5, '#6b3e52');
+      // Hunched crawling torso
+      px(ctx, 12, 11 + (frame % 2), 20, 10, '#09080a');
+      px(ctx, 13, 12 + (frame % 2), 18, 8, '#4e594c');
+      px(ctx, 16, 13 + (frame % 2), 12, 6, '#870b13');
+      // Long heavy arms slapping & hauling the half-body across the wet ground!
+      px(ctx, 3 + pull, 13, 10, 14, '#09080a'); px(ctx, 4 + pull, 14, 8, 11, '#6c7a69');
+      px(ctx, 2 + pull, lHandY, 9, 6, '#a60d15'); // bloody crawling palm left
+      px(ctx, 31 - pull, 13, 10, 14, '#09080a'); px(ctx, 32 - pull, 14, 8, 11, '#6c7a69');
+      px(ctx, 33 - pull, rHandY, 9, 6, '#a60d15'); // bloody crawling palm right
+      // Craned grotesque zombie head staring straight UP at you from ground level!
+      const hy = 3 + (frame % 2);
+      px(ctx, 14, hy, 16, 14, '#09080a'); px(ctx, 15, hy + 1, 14, 12, '#7d8c78');
+      px(ctx, 16, hy + 4, 4, 3, '#0b0304'); px(ctx, 24, hy + 4, 4, 3, '#0b0304');
+      px(ctx, 17, hy + 5, 2, 1, '#ffea70'); px(ctx, 25, hy + 5, 2, 1, '#ffea70');
+      px(ctx, 17, hy + 8, 10, 5, '#1d0205'); // gaping snarling jaw
+      px(ctx, 18, hy + 8, 2, 2, '#e8e2cc'); px(ctx, 22, hy + 8, 2, 2, '#e8e2cc'); px(ctx, 25, hy + 8, 2, 2, '#e8e2cc');
+      px(ctx, 19, hy + 12, 6, 3, '#b80e17');
     }
 
     function drawTallMutated(ctx, centerX, footY, mutateProgress, time) {
@@ -2251,34 +2602,202 @@
       }
     }
 
-    function drawIronGate(ctx, openRatio, shakeX, shakeY, hitFlash, barBloodCount) {
+    function drawIronGate(ctx, leftRatio, rightRatio, shakeX, shakeY, hitFlash, barBloodCount, gateDamage, time, gateWobble, gateFluids) {
       const sx = Math.round(shakeX || 0), sy = Math.round(shakeY || 0);
-      const wingW = 138, travel = Math.round(openRatio * 116);
-      const drawWing = (startX, isRight) => {
+      const dmg = Math.max(0, Math.min(12, gateDamage || 0));
+      const t = time || 0;
+      const wob = gateWobble || 0;
+      const fluids = gateFluids || [];
+      const wingW = 138;
+      const leftTravel = Math.round(leftRatio * 116);
+      const rightTravel = Math.round(rightRatio * 116);
+
+      const drawWing = (startX, isRight, ratio) => {
         ctx.save();
-        ctx.beginPath(); ctx.rect(22 + sx, 14 + sy, W - 44, H - 14); ctx.clip();
+        ctx.beginPath(); ctx.rect(20 + sx, 12 + sy, W - 40, H - 12); ctx.clip();
+
+        // Progressive structural sag & slight crooked lean as monsters batter the gate!
+        const sagY = dmg >= 4 ? Math.min(4, Math.floor((dmg - 2) * 0.45) + (isRight ? 1 : 0)) : 0;
+        const tiltSign = isRight ? 1 : -1;
+        const tiltRad = dmg >= 5 ? tiltSign * Math.min(0.032, (dmg - 4) * 0.0042) + wob * 0.015 * tiltSign : wob * 0.008 * tiltSign;
+        const pivotX = isRight ? startX + wingW : startX;
+        const pivotY = 24 + sy;
+        if (Math.abs(tiltRad) > 0.0005 || sagY > 0) {
+          ctx.translate(pivotX, pivotY + sagY);
+          ctx.rotate(tiltRad);
+          ctx.translate(-pivotX, -pivotY);
+        }
+
         const topY = 20 + sy, botY = H + sy;
-        const barMetal = hitFlash > 0 ? '#733432' : '#23272e', barHi = hitFlash > 0 ? '#ad4c47' : '#404752';
-        [topY + 8, topY + 76, botY - 22].forEach((hy) => { px(ctx, startX, hy - 1, wingW, 7, '#0a0b0f'); px(ctx, startX, hy, wingW, 5, barMetal); px(ctx, startX, hy, wingW, 1, barHi); });
+        // Metal grows progressively darker, grittier, and more oxidized with damage
+        const barMetal = hitFlash > 0 ? '#7a3432' : (dmg >= 8 ? '#1b1d22' : (dmg >= 4 ? '#202329' : '#23272e'));
+        const barHi = hitFlash > 0 ? '#b8504a' : (dmg >= 8 ? '#3b3332' : (dmg >= 4 ? '#3c3e45' : '#404752'));
+        const rustDark = '#4a2416', rustMid = '#6b341c', rustBright = '#874322';
+
+        // Horizontal crossbeams (middle beam cracks & droops when dmg >= 5!)
+        const beams = [topY + 8, topY + 76, botY - 22];
+        beams.forEach((hy, bi) => {
+          if (bi === 1 && dmg >= 5) {
+            const splitX = startX + (isRight ? 46 : 78);
+            const leftW = splitX - startX, rightW = wingW - leftW - 3;
+            const droop = Math.min(5, Math.floor((dmg - 4) * 0.85));
+            // Left half
+            px(ctx, startX, hy - 1, leftW, 7, '#0a0b0f');
+            px(ctx, startX, hy, leftW, 5, barMetal);
+            px(ctx, startX, hy, leftW, 1, barHi);
+            // Jagged snapped gap + drooping right half
+            px(ctx, splitX + 3, hy - 1 + droop, rightW, 7, '#0a0b0f');
+            px(ctx, splitX + 3, hy + droop, rightW, 5, barMetal);
+            px(ctx, splitX + 3, hy + droop, rightW, 1, rustMid);
+            px(ctx, splitX - 1, hy, 2, 5, '#8c949e'); // shiny snapped steel fracture edge
+            px(ctx, splitX + 3, hy + droop, 2, 5, '#8c949e');
+          } else {
+            px(ctx, startX, hy - 1, wingW, 7, '#0a0b0f');
+            px(ctx, startX, hy, wingW, 5, barMetal);
+            px(ctx, startX, hy, wingW, 1, barHi);
+          }
+          // Spreading rust patches along crossbeams
+          if (dmg >= 2) {
+            const patches = Math.min(6, Math.floor(dmg * 0.7));
+            for (let rp = 0; rp < patches; rp++) {
+              const rx = startX + 10 + ((rp * 23 + bi * 17 + (isRight ? 7 : 0)) % (wingW - 18));
+              px(ctx, rx, hy + 1, 7 + (rp % 4), 3, rp % 2 === 0 ? rustMid : rustDark);
+            }
+          }
+        });
+
+        // Vertical iron bars (progressively bent, scarred, rusted, missing spear tips, and snapped/dangling!)
         let idx = 0;
         for (let bx = startX + 6; bx < startX + wingW; bx += 18) {
           idx++;
-          px(ctx, bx + 1, topY, 2, 3, barHi); px(ctx, bx, topY + 3, 4, 5, barMetal);
-          px(ctx, bx - 1, topY + 8, 6, botY - topY, '#0a0b0f'); px(ctx, bx, topY + 8, 4, botY - topY, barMetal); px(ctx, bx, topY + 8, 1, botY - topY, barHi);
-          if (idx % 2 === 0) px(ctx, bx + 1, topY + 46, 2, 6, '#523022');
-          if (barBloodCount > 0 && (idx + (isRight ? 1 : 0)) % 2 === 0) {
-            const drip = Math.min(76, 16 + barBloodCount * 14);
-            px(ctx, bx, topY + 62, 4, drip, '#7d0910');
-            px(ctx, bx + 1, topY + 62 + drip, 2, 8, '#ad0d16');
+          const nearCenter = isRight ? (idx <= 3) : (idx >= 5);
+          const spearBroken = dmg >= 6 && ((idx + (isRight ? 2 : 0)) % 3 === 0);
+          if (!spearBroken) {
+            px(ctx, bx + 1, topY, 2, 3, barHi);
+            px(ctx, bx, topY + 3, 4, 5, barMetal);
+          } else {
+            // Jagged snapped spear stub
+            px(ctx, bx, topY + 5, 3, 3, '#585f69');
+          }
+
+          // Snapped dangling broken bar near center when heavily battered (dmg >= 7)!
+          const isSnappedBar = (dmg >= 7 && !isRight && idx === 6) || (dmg >= 9 && isRight && idx === 2);
+          if (isSnappedBar) {
+            const sway = Math.round(Math.sin(t * 4.5 + (isRight ? 2 : 0)) * (1.6 + Math.abs(wob) * 4));
+            // Upper half still attached to top rail
+            px(ctx, bx - 1, topY + 8, 6, 66, '#0a0b0f');
+            px(ctx, bx, topY + 8, 4, 66, barMetal);
+            px(ctx, bx, topY + 8, 1, 66, barHi);
+            px(ctx, bx, topY + 72, 4, 2, '#9ba3ad'); // jagged metal break glint
+            // Lower broken stub bent outward & swaying loosely!
+            const hangX = bx + (isRight ? 4 : -4) + sway;
+            px(ctx, hangX - 1, topY + 84, 6, botY - (topY + 84), '#0a0b0f');
+            px(ctx, hangX, topY + 84, 4, botY - (topY + 84), rustDark);
+            px(ctx, hangX, topY + 84, 4, 2, '#9ba3ad');
+          } else {
+            // Calculate physical bending / bowing offset for center bars hit repeatedly by monsters!
+            const bendMag = (dmg >= 2 && nearCenter)
+              ? Math.min(6, Math.floor((dmg - 1) * 0.72)) * ((idx % 2 === 0) ? 1 : -1)
+              : ((dmg >= 5 && idx % 3 === 1) ? (idx % 2 === 0 ? 2 : -2) : 0);
+
+            if (bendMag === 0) {
+              px(ctx, bx - 1, topY + 8, 6, botY - topY, '#0a0b0f');
+              px(ctx, bx, topY + 8, 4, botY - topY, barMetal);
+              px(ctx, bx, topY + 8, 1, botY - topY, barHi);
+            } else {
+              // Segmented warped bar (bends sharply in the impact zone y = topY+48..topY+124)
+              const segs = 10;
+              const totalH = botY - (topY + 8);
+              const segH = Math.ceil(totalH / segs);
+              for (let s = 0; s < segs; s++) {
+                const frac = s / (segs - 1);
+                const bow = Math.round(Math.sin(frac * Math.PI) * bendMag);
+                const sy0 = topY + 8 + s * segH;
+                px(ctx, bx + bow - 1, sy0, 6, segH + 1, '#0a0b0f');
+                px(ctx, bx + bow, sy0, 4, segH + 1, barMetal);
+                px(ctx, bx + bow, sy0, 1, segH + 1, barHi);
+              }
+            }
+          }
+
+          // Expanding rust & corrosion patches on vertical bars
+          if (idx % 2 === 0 || dmg >= 4) {
+            const rustLen = 6 + dmg * 4;
+            px(ctx, bx + 1, topY + 42 + (idx % 3) * 14, 2, Math.min(48, rustLen), dmg >= 6 ? rustBright : '#523022');
+            if (dmg >= 3) px(ctx, bx, topY + 104 + (idx % 4) * 10, 3, Math.min(30, 5 + dmg * 2), rustDark);
+          }
+
+          // Deep claw / chainsaw metallic gouge scratches across battered bars (dmg >= 3)
+          if (dmg >= 3 && nearCenter) {
+            const gy = topY + 56 + ((idx * 17) % 44);
+            px(ctx, bx - 1, gy, 5, 1, '#b8bfc7');
+            px(ctx, bx, gy + 2, 4, 1, '#08090c');
+            if (dmg >= 6) {
+              px(ctx, bx - 1, gy + 26, 6, 1, '#c8ced6');
+              px(ctx, bx, gy + 28, 4, 2, '#08090c');
+            }
+          }
+
+          // Accumulating blood streaks & coagulated drips on bars
+          if ((barBloodCount > 0 || dmg >= 4) && (idx + (isRight ? 1 : 0)) % 2 === 0) {
+            const drip = Math.min(92, 16 + barBloodCount * 13 + dmg * 4);
+            px(ctx, bx, topY + 58, 4, drip, '#7d0910');
+            px(ctx, bx + 1, topY + 58 + drip, 2, 8, '#ad0d16');
+          }
+
+          // Dynamic seeping blood & occasional eerie multicolored monster fluids (corpse bile green, necrotic violet, dark tar, pus amber!)
+          const wingTag = isRight ? 'R' : 'L';
+          for (let fi = 0; fi < fluids.length; fi++) {
+            const fl = fluids[fi];
+            if (fl.wing !== wingTag || fl.barIdx !== idx) continue;
+            const fy = topY + fl.startY;
+            const len = Math.max(4, Math.round(fl.curLen));
+            const fw = fl.width || 4;
+            const ox = Math.floor((4 - fw) * 0.5);
+            // Seeping dark base puddle around joint/bar
+            px(ctx, bx + ox - 1, fy - 2, fw + 2, 5, fl.colorDark);
+            // Viscous dripping liquid stream running down iron bar
+            px(ctx, bx + ox, fy, fw, len, fl.colorDark);
+            px(ctx, bx + ox + 1, fy + 1, Math.max(1, fw - 2), Math.max(2, len - 2), fl.colorMid);
+            // Wet glossy tip bead pulsing gently as it oozes downward
+            const beadDrop = Math.round(Math.sin(t * 3.2 + fi) * 1.2);
+            px(ctx, bx + ox, fy + len + beadDrop, fw, 4, fl.colorTip);
+            px(ctx, bx + ox + 1, fy + len + beadDrop + 1, 1, 1, '#fff6e0');
           }
         }
+
+        // Center meeting stile & lock housing (tilts & grows dangling broken chain when heavily damaged!)
         const edgeX = isRight ? startX : startX + wingW - 6;
-        px(ctx, edgeX - 1, topY + 6, 8, botY - topY, '#0a0b0f'); px(ctx, edgeX, topY + 6, 6, botY - topY, '#2c313a');
-        px(ctx, isRight ? startX : startX + wingW - 14, topY + 72, 14, 16, '#121419'); px(ctx, isRight ? startX + 1 : startX + wingW - 13, topY + 73, 12, 14, '#343a44');
+        px(ctx, edgeX - 1, topY + 6, 8, botY - topY, '#0a0b0f');
+        px(ctx, edgeX, topY + 6, 6, botY - topY, dmg >= 7 ? '#25262c' : '#2c313a');
+        if (dmg >= 3) {
+          // Claw dents along the center lock stile
+          px(ctx, edgeX, topY + 46, 5, 2, '#07080a');
+          px(ctx, edgeX + 1, topY + 48, 4, 1, '#9ca4ae');
+          px(ctx, edgeX, topY + 98, 6, 2, '#6e2c1a');
+        }
+        const lockX = isRight ? startX : startX + wingW - 14;
+        const lockDrop = dmg >= 6 ? Math.min(5, dmg - 5) : 0;
+        px(ctx, lockX, topY + 72 + lockDrop, 14, 16, '#121419');
+        px(ctx, lockX + 1, topY + 73 + lockDrop, 12, 14, dmg >= 6 ? '#3a2d2e' : '#343a44');
+        if (dmg >= 5) {
+          // Cracked lock plate & swaying broken chain hanging from latch!
+          px(ctx, lockX + 3, topY + 76 + lockDrop, 8, 1, '#090a0d');
+          px(ctx, lockX + 5, topY + 77 + lockDrop, 2, 6, '#090a0d');
+          const cSway = Math.round(Math.sin(t * 5.2 + (isRight ? 1.5 : 0)) * (1.8 + Math.abs(wob) * 5));
+          for (let cl = 0; cl < Math.min(5, dmg - 3); cl++) {
+            px(ctx, lockX + 6 + Math.round(cSway * (cl / 4)), topY + 89 + lockDrop + cl * 5, 3, 4, cl % 2 === 0 ? '#6e7580' : '#4a3228');
+          }
+        }
+        // Subtle top-rail sparks when a battered gate is actively sliding
+        if (dmg >= 3 && ratio > 0.04 && ratio < 0.96 && Math.random() < 0.45) {
+          const spx = isRight ? startX + 18 : startX + wingW - 22;
+          px(ctx, spx + randInt(-6, 6), topY + 6 + randInt(0, 6), 2, 2, Math.random() > 0.4 ? '#ffec8a' : '#ff7b24');
+        }
         ctx.restore();
       };
-      drawWing(22 - travel + sx, false);
-      drawWing(160 + travel + sx, true);
+      drawWing(22 - leftTravel + sx, false, leftRatio);
+      drawWing(160 + rightTravel + sx, true, rightRatio);
     }
 
     function drawJumpscareFace(ctx, kind, slideProgress, time, jitterStrength) {
@@ -2343,6 +2862,44 @@
           px(ctx, tx + 2, cy + 47, 5, 13, '#d9d1b8');
         }
         drawBloodSplatter(ctx, cx, cy + 56, 18, 15);
+      } else if (kind === 'headless') {
+        // TERRIFYING CLOSE-UP: Gaping bloody severed neck stump with exposed spine bone & two clawed hands slamming the bars!
+        const cx = 160 + ox, cy = 112 + oy;
+        px(ctx, cx - 72, cy + 12, 144, 92, '#0a0405');
+        px(ctx, cx - 64, cy + 16, 128, 86, '#393e44');
+        px(ctx, cx - 36, cy + 16, 72, 84, '#7d080f'); // blood-drenched chest
+        // Raw gaping severed neck hole & white splintered neck vertebra!
+        px(ctx, cx - 36, cy - 16, 72, 42, '#0c0203');
+        px(ctx, cx - 30, cy - 10, 60, 32, '#990b14');
+        px(ctx, cx - 18, cy - 4, 36, 20, '#420307');
+        px(ctx, cx - 10, cy - 26, 20, 30, '#e8e0c8'); // jagged white spinal column sticking straight up!
+        px(ctx, cx - 6, cy - 22, 12, 8, '#8c0a12');
+        // Fountain of arterial blood spurting & splattering from the open neck!
+        drawBloodSplatter(ctx, cx - 26, cy - 36, 18, 5);
+        drawBloodSplatter(ctx, cx + 28, cy - 32, 20, 9);
+        drawBloodSplatter(ctx, cx, cy - 46, 16, 13);
+        // Both massive bloody clawed hands gripping & banging right up against the iron bars!
+        px(ctx, cx - 106, cy - 34, 34, 58, '#090405'); px(ctx, cx - 102, cy - 30, 26, 50, '#6a756c');
+        px(ctx, cx - 104, cy - 36, 30, 24, '#ad0d16');
+        px(ctx, cx + 72, cy - 34, 34, 58, '#090405'); px(ctx, cx + 76, cy - 30, 26, 50, '#6a756c');
+        px(ctx, cx + 74, cy - 36, 30, 24, '#ad0d16');
+      } else if (kind === 'legless') {
+        // TERRIFYING CLOSE-UP: Legless crawler hauling its bloody jaw up from the bottom of the iron bars!
+        const cx = 160 + ox, cy = 110 + oy;
+        // Clawed hands grabbing high on the iron bars pulling itself upward
+        px(ctx, cx - 96, cy - 58, 28, 66, '#090405'); px(ctx, cx - 92, cy - 54, 20, 58, '#697867');
+        px(ctx, cx - 96, cy - 62, 28, 22, '#b00e17');
+        px(ctx, cx + 68, cy - 58, 28, 66, '#090405'); px(ctx, cx + 72, cy - 54, 20, 58, '#697867');
+        px(ctx, cx + 68, cy - 62, 28, 22, '#b00e17');
+        drawOrganicSkull(ctx, cx, cy, 56, 56, '#7a8a74', '#52614d', '#090203');
+        drawBloodSplatter(ctx, cx + 26, cy - 28, 16, 8);
+        px(ctx, cx - 36, cy - 22, 24, 18, '#070102'); px(ctx, cx + 12, cy - 22, 24, 18, '#070102');
+        px(ctx, cx - 28, cy - 16, 10, 8, '#ffeb7a'); px(ctx, cx - 24, cy - 14, 4, 4, '#c40000');
+        px(ctx, cx + 18, cy - 16, 10, 8, '#ffeb7a'); px(ctx, cx + 22, cy - 14, 4, 4, '#c40000');
+        px(ctx, cx - 38, cy + 12, 76, 36, '#140103'); px(ctx, cx - 34, cy + 16, 68, 28, '#4a0409');
+        for (let tx = cx - 32; tx <= cx + 28; tx += 9) { px(ctx, tx, cy + 12, 5, 11, '#ebe4ca'); px(ctx, tx + 2, cy + 38, 5, 10, '#d4ccb0'); }
+        // Greenish-crimson bile drooling down chin
+        px(ctx, cx - 14, cy + 44, 6, 26, '#70a824'); px(ctx, cx + 8, cy + 44, 7, 30, '#b50e17');
       } else {
         const cx = 160 + ox, cy = 96 + oy;
         drawOrganicSkull(ctx, cx, cy, 52, 82, '#879184', '#586157', '#070204');
@@ -2366,9 +2923,48 @@
       ctx.strokeStyle = `rgba(87, 199, 212, ${Math.max(0, 1 - p).toFixed(2)})`; ctx.lineWidth = 4; ctx.strokeRect(2, 2, W - 4, H - 4);
     }
 
+    function drawSpiderDeathFace(ctx, progress, time) {
+      const jx = Math.round((Math.random() - 0.5) * 10), jy = Math.round((Math.random() - 0.5) * 8);
+      const cx = 160 + jx, cy = 96 + jy;
+      ctx.save();
+      ctx.fillStyle = 'rgba(14, 2, 4, 0.92)';
+      ctx.fillRect(0, 0, W, H);
+      // 8 giant hairy spider legs gripping the camera frame from all sides!
+      for (let side = -1; side <= 1; side += 2) {
+        for (let l = 0; l < 4; l++) {
+          const swing = Math.round(Math.sin(time * 24 + l * 1.4 + side) * 6);
+          const bx = cx + side * 42, by = cy - 18 + l * 14;
+          const kx = cx + side * (94 + l * 14), ky = cy - 52 + l * 28 + swing;
+          const fx = cx + side * (144 + l * 6), fy = cy + 4 + l * 30 - swing;
+          for (let s = 0; s <= 12; s++) {
+            const u = s / 12;
+            px(ctx, bx + (kx - bx) * u - 4, by + (ky - by) * u - 4, 9, 9, '#090608');
+            px(ctx, bx + (kx - bx) * u - 2, by + (ky - by) * u - 2, 5, 5, s % 3 === 0 ? '#5c141c' : '#1e161d');
+            px(ctx, kx + (fx - kx) * u - 3, ky + (fy - ky) * u - 3, 7, 7, '#090608');
+            px(ctx, kx + (fx - kx) * u - 1, ky + (fy - ky) * u - 1, 3, 3, '#2b1f27');
+          }
+        }
+      }
+      // Massive bulbous black-crimson cephalothorax & open dripping fangs
+      drawOrganicSkull(ctx, cx, cy - 6, 54, 48, '#1b141a', '#0c080c', '#040203');
+      px(ctx, cx - 18, cy - 42, 36, 12, '#8a0a12'); // crimson dorsal marking
+      // 8 glowing scarlet spider eyes staring straight into your soul!
+      const eyes = [[-22, -12, 10], [-9, -16, 12], [9, -16, 12], [22, -12, 10], [-28, -2, 6], [-14, -2, 7], [14, -2, 7], [28, -2, 6]];
+      eyes.forEach(([ex, ey, sz]) => {
+        px(ctx, cx + ex - Math.round(sz / 2), cy + ey - Math.round(sz / 2), sz, sz, '#ff1620');
+        px(ctx, cx + ex - Math.round(sz / 4), cy + ey - Math.round(sz / 4), Math.max(2, Math.round(sz / 3)), Math.max(2, Math.round(sz / 3)), '#fff0b8');
+      });
+      // Mandibles & wet venomous blood fangs
+      px(ctx, cx - 22, cy + 12, 14, 28, '#120c10'); px(ctx, cx + 8, cy + 12, 14, 28, '#120c10');
+      px(ctx, cx - 16, cy + 36, 6, 18, '#e6e0d2'); px(ctx, cx + 10, cy + 36, 6, 18, '#e6e0d2');
+      px(ctx, cx - 15, cy + 50, 4, 16, '#cc0c16'); px(ctx, cx + 11, cy + 50, 4, 18, '#cc0c16');
+      ctx.restore();
+    }
+
     function drawDeathOverlay(ctx, progress, kind) {
       if (progress < 0.74) {
-        drawJumpscareFace(ctx, kind || 'two_head', 0, progress * 12, 6 + Math.min(1, progress / 0.3) * 5);
+        if (kind === 'spider') drawSpiderDeathFace(ctx, progress, progress * 12);
+        else drawJumpscareFace(ctx, kind || 'two_head', 0, progress * 12, 6 + Math.min(1, progress / 0.3) * 5);
         const strobe = Math.floor(progress * 26) % 2 === 0 ? 0.16 : 0;
         ctx.fillStyle = `rgba(168, 5, 10, ${(Math.min(0.7, progress * 1.25) + strobe).toFixed(2)})`;
         ctx.fillRect(0, 0, W, H);
@@ -2403,9 +2999,12 @@
       if (entity.kind === 'tall_mutate' && entity.mutateProgress > 0) { drawTallMutated(ctx, cx, footY, entity.mutateProgress, time); return; }
       const frame = Math.floor(entity.animTime * (entity.isMonster ? 10.5 : 11.5)) % 4;
       let baseW = 32, baseH = 48;
-      if (entity.type === 'soldier') { baseW = 36; baseH = 50; }
+      if (entity.type === 'resident' && RESIDENT_STYLES[entity.variant % RESIDENT_STYLES.length].prop === 'wheelchair') { baseW = 46; baseH = 48; }
+      else if (entity.type === 'soldier') { baseW = 36; baseH = 50; }
       else if (entity.kind === 'two_head') { baseW = 44; baseH = 56; }
       else if (entity.kind === 'chainsaw') { baseW = 50; baseH = 56; }
+      else if (entity.kind === 'headless') { baseW = 38; baseH = 52; }
+      else if (entity.kind === 'legless') { baseW = 44; baseH = 32; }
       else if (entity.kind === 'tall_mutate') { baseW = 36; baseH = 48; }
       else if (entity.kind === 'mimic') { baseW = 32; baseH = 48; }
       const drawW = Math.max(6, Math.round(baseW * scale)), drawH = Math.max(10, Math.round(baseH * scale));
@@ -2433,6 +3032,8 @@
       else if (entity.kind === 'mimic') paintMimicLocal(ctx, entity.variant, frame, entity.flaw);
       else if (entity.kind === 'two_head') paintTwoHeadLocal(ctx, frame);
       else if (entity.kind === 'chainsaw') paintChainsawLocal(ctx, frame);
+      else if (entity.kind === 'headless') paintHeadlessLocal(ctx, frame);
+      else if (entity.kind === 'legless') paintLeglessLocal(ctx, frame);
       else paintTallHunchedLocal(ctx, frame);
       ctx.restore();
 
@@ -2517,6 +3118,8 @@
         let baseH = 48;
         if (entity.type === 'soldier') baseH = 50;
         else if (entity.kind === 'two_head' || entity.kind === 'chainsaw') baseH = 56;
+        else if (entity.kind === 'headless') baseH = 52;
+        else if (entity.kind === 'legless') baseH = 32;
         const drawH = (entity.kind === 'tall_mutate' && entity.mutateProgress > 0)
           ? Math.round(78 + entity.mutateProgress * 66)
           : Math.max(10, Math.round(baseH * scale));
@@ -2544,9 +3147,275 @@
       }
     }
 
+    // ==================== 2.5 CRAWLING HORROR SPIDERS (PIXEL ART + HITBOX + SPLAT + TAP FEEDBACK) ====================
+    function getSpiderScreenPos(sp) {
+      const z = Math.max(0, Math.min(1.06, sp.z));
+      const curve = Math.pow(z, 1.38);
+      const groundY = Math.round(98 + curve * 93);
+      const y = Math.round(groundY + (sp.dropY || 0));
+      const x = Math.round(160 + (sp.laneX || 0) * (0.34 + curve * 0.96));
+      const scale = 0.48 + curve * 1.16;
+      const hitRadius = Math.max(24, Math.round(15 * scale + 12));
+      return { x, y, groundY, scale, hitRadius };
+    }
+
+    function drawSpiderSplats(ctx, splats) {
+      for (let i = 0; i < splats.length; i++) {
+        const s = splats[i];
+        const alpha = Math.max(0, Math.min(1, s.life / 1.4));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const r = Math.round(s.r);
+        px(ctx, s.x - r, s.y - Math.round(r * 0.45), r * 2, Math.round(r * 0.9), '#36040a');
+        px(ctx, s.x - Math.round(r * 0.7), s.y - Math.round(r * 0.3), Math.round(r * 1.4), Math.round(r * 0.6), '#8f0a16');
+        px(ctx, s.x - Math.round(r * 0.35), s.y - 2, Math.round(r * 0.7), 3, '#c71222');
+        // Curled dead spider leg fragments
+        px(ctx, s.x - r - 3, s.y - 3, 4, 2, '#140e12');
+        px(ctx, s.x + r - 1, s.y - 4, 4, 2, '#140e12');
+        px(ctx, s.x - r + 2, s.y + Math.round(r * 0.4), 3, 2, '#140e12');
+        px(ctx, s.x + r - 4, s.y + Math.round(r * 0.35), 3, 2, '#140e12');
+        ctx.restore();
+      }
+    }
+
+    function drawSpider(ctx, sp, time) {
+      const pos = getSpiderScreenPos(sp);
+      const { x, y, groundY, scale } = pos;
+
+      // Sky-drop glistening spider-silk thread + landing shadow
+      if (sp.state === 'sky_drop' && (sp.dropY || 0) < -3) {
+        px(ctx, x, 12, 1, Math.max(2, y - 12), 'rgba(218, 224, 232, 0.72)');
+        const shw = Math.max(4, Math.round((1 - Math.min(1, Math.abs(sp.dropY) / 140)) * 14 * scale));
+        px(ctx, x - Math.round(shw / 2), groundY - 1, shw, 3, 'rgba(0, 0, 0, 0.68)');
+      } else {
+        // Ground contact shadow
+        const sw = Math.round(16 * scale);
+        px(ctx, x - Math.round(sw / 2), y + Math.round(2 * scale), sw, Math.max(2, Math.round(3 * scale)), 'rgba(0, 0, 0, 0.62)');
+      }
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      const legRate = sp.mode === 'fast' ? 30 : (sp.mode === 'slow' ? 12 : 20);
+      const gait = sp.animTime * legRate;
+
+      // 8 articulated scuttling pixel legs (4 per side)
+      for (let side = -1; side <= 1; side += 2) {
+        for (let l = 0; l < 4; l++) {
+          const phase = Math.sin(gait + l * 1.55 + (side > 0 ? Math.PI : 0));
+          const sx0 = side * 4;
+          const sy0 = -3 + l * 1.8;
+          const kx = side * (8 + (l === 1 || l === 2 ? 2.5 : 1));
+          const ky = sy0 - 4.5 + phase * 1.8;
+          const fx = side * (12.5 + (l === 1 || l === 2 ? 2 : 0)) + phase * 1.4;
+          const fy = sy0 + 2.8 - phase * 1.4;
+          // Draw femur & tibia in crisp pixel steps
+          px(ctx, Math.round((sx0 + kx) * 0.5) - 1, Math.round((sy0 + ky) * 0.5) - 1, 3, 2, '#09070a');
+          px(ctx, Math.round(kx) - 1, Math.round(ky) - 1, 2, 2, '#4f1822');
+          px(ctx, Math.round((kx + fx) * 0.5) - 1, Math.round((ky + fy) * 0.5) - 1, 2, 3, '#171117');
+          px(ctx, Math.round(fx) - 1, Math.round(fy) - 1, 2, 2, '#09070a');
+        }
+      }
+
+      // Bulbous rear abdomen + blood-red hourglass/warning mark
+      px(ctx, -6, -9, 12, 8, '#090609');
+      px(ctx, -5, -8, 10, 6, '#1f161f');
+      px(ctx, -2, -7, 4, 2, '#e61822');
+      px(ctx, -1, -5, 2, 2, '#ff3a42');
+
+      // Front head / cephalothorax
+      px(ctx, -5, -3, 10, 6, '#090609');
+      px(ctx, -4, -2, 8, 4, '#241a22');
+
+      // 6 glowing bright-red spider eyes (high visibility even in dark night rain!)
+      px(ctx, -3, -1, 2, 2, '#ff1a24');
+      px(ctx, 1, -1, 2, 2, '#ff1a24');
+      px(ctx, -4, 0, 1, 1, '#ff5258');
+      px(ctx, 3, 0, 1, 1, '#ff5258');
+      px(ctx, -1, 0, 1, 1, '#ffd9a0');
+      px(ctx, 0, 0, 1, 1, '#ffd9a0');
+
+      // Twitching fangs at front
+      const fangJ = Math.floor(sp.animTime * 14) % 2;
+      px(ctx, -3, 2 + fangJ, 2, 2, '#dfd8cc');
+      px(ctx, 1, 3 - fangJ, 2, 2, '#dfd8cc');
+
+      ctx.restore();
+
+      // Urgent pulsing crimson target box when spider is dangerously close to slipping through the iron bars!
+      if (sp.z >= 0.80 && sp.state !== 'sky_drop') {
+        const pulse = Math.sin(time * 26) > 0;
+        const r = Math.round(11 * scale + 4);
+        ctx.strokeStyle = pulse ? 'rgba(255, 36, 42, 0.95)' : 'rgba(255, 190, 90, 0.72)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x - r, y - r, r * 2, r * 2);
+      }
+    }
+
+    function drawTapMarks(ctx, marks) {
+      for (let i = 0; i < marks.length; i++) {
+        const m = marks[i];
+        const p = 1 - m.life / m.dur;
+        const r = Math.round(5 + p * (m.hit ? 14 : 8));
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - p);
+        ctx.strokeStyle = m.hit ? '#ff383f' : 'rgba(215, 220, 228, 0.65)';
+        ctx.lineWidth = m.hit ? 2 : 1;
+        ctx.strokeRect(m.x - r, m.y - r, r * 2, r * 2);
+        if (m.hit) {
+          px(ctx, m.x - 5, m.y - 1, 11, 2, '#fff0c2');
+          px(ctx, m.x - 1, m.y - 5, 2, 11, '#fff0c2');
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawSpiderAlertHud(ctx, spidersCount, spidersIn, time) {
+      if (spidersCount <= 0 && spidersIn <= 0) return;
+      const blink = Math.floor(time * 6) % 2 === 0;
+      const text = spidersCount > 0 ? `点击消灭蜘蛛! (${spidersIn}/3)` : `钻入蜘蛛 ${spidersIn}/3`;
+      ctx.font = 'bold 7px monospace';
+      const tw = Math.ceil(ctx.measureText(text).width);
+      const bw = tw + 10, bx = W - 26 - bw, by = 16;
+      px(ctx, bx - 1, by - 1, bw + 2, 13, 'rgba(0,0,0,0.85)');
+      px(ctx, bx, by, bw, 11, spidersCount > 0 && blink ? 'rgba(120, 8, 14, 0.96)' : 'rgba(30, 8, 10, 0.92)');
+      px(ctx, bx, by, bw, 1, spidersCount > 0 ? '#ff2a32' : '#9c363c');
+      ctx.fillStyle = spidersCount > 0 ? '#fff2cf' : '#e6a8ac';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, bx + Math.round(bw / 2), by + 8);
+    }
+
+    // ==================== 2.6 NIGHT-VISION + THERMAL FUSION SCANNER OVERLAY ====================
+    function drawNightVisionThermalOverlay(ctx, entities, spiders, time, remainSec, totalSec) {
+      ctx.save();
+      // 1. Military Night-Vision phosphor emerald-green optics tint + phosphor scanlines
+      ctx.fillStyle = 'rgba(6, 48, 22, 0.42)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(42, 235, 115, 0.08)';
+      for (let sy = 14; sy < H; sy += 3) ctx.fillRect(22, sy, W - 44, 1);
+
+      // Subtle animated NVG static grain
+      for (let g = 0; g < 26; g++) {
+        const gx = 24 + Math.floor(hash2(g, Math.floor(time * 24)) * (W - 48));
+        const gy = 16 + Math.floor(hash2(g + 31, Math.floor(time * 24)) * (H - 20));
+        px(ctx, gx, gy, 2, 1, g % 3 === 0 ? 'rgba(130, 255, 175, 0.28)' : 'rgba(15, 90, 42, 0.35)');
+      }
+
+      // 2. Sweeping horizontal thermal radar laser line
+      const sweepY = 14 + Math.floor((time * 138) % (H - 18));
+      ctx.fillStyle = 'rgba(72, 255, 148, 0.36)';
+      ctx.fillRect(22, sweepY, W - 44, 2);
+      ctx.fillStyle = 'rgba(56, 235, 128, 0.12)';
+      ctx.fillRect(22, Math.max(14, sweepY - 8), W - 44, 8);
+
+      // Helper for crisp military thermal corner brackets
+      const drawBrackets = (x, y, w, h, len, color) => {
+        const l = Math.min(len, Math.floor(w * 0.4), Math.floor(h * 0.4));
+        px(ctx, x, y, l, 2, color); px(ctx, x, y, 2, l, color);
+        px(ctx, x + w - l, y, l, 2, color); px(ctx, x + w - 2, y, 2, l, color);
+        px(ctx, x, y + h - 2, l, 2, color); px(ctx, x, y + h - l, 2, l, color);
+        px(ctx, x + w - l, y + h - 2, l, 2, color); px(ctx, x + w - 2, y + h - l, 2, l, color);
+      };
+
+      // 3. Thermal Signatures for EVERY entity: BLAZING RED for ALL Monsters & Disguised Mimics; SAFE GREEN/CYAN for Real Humans!
+      ctx.font = 'bold 7px monospace';
+      ctx.textAlign = 'center';
+      const sorted = entities.slice().sort((a, b) => a.z - b.z);
+      for (let i = 0; i < sorted.length; i++) {
+        const ent = sorted[i];
+        const z = Math.max(0, Math.min(1.08, ent.z)), curve = Math.pow(z, 1.38);
+        const bashLunge = ent.bashPulse > 0 ? Math.sin(ent.bashPulse * Math.PI) : 0;
+        const footY = Math.round(92 + curve * 96 + (ent.dropY || 0) + bashLunge * 8);
+        const scale = 0.28 + curve * 1.48 + bashLunge * 0.24;
+        const cx = Math.round(160 + (ent.laneX || 0) * (0.28 + curve * 0.92));
+
+        let drawW, drawH;
+        if (ent.kind === 'tall_mutate' && ent.mutateProgress > 0) {
+          const ease = 1 - Math.pow(1 - Math.min(1, ent.mutateProgress), 3);
+          drawH = Math.round(84 + ease * 96);
+          drawW = Math.round(48 + ease * 18);
+        } else {
+          let baseW = 32, baseH = 48;
+          if (ent.type === 'resident' && RESIDENT_STYLES[ent.variant % RESIDENT_STYLES.length].prop === 'wheelchair') { baseW = 46; baseH = 48; }
+          else if (ent.type === 'soldier') { baseW = 36; baseH = 50; }
+          else if (ent.kind === 'two_head') { baseW = 44; baseH = 56; }
+          else if (ent.kind === 'chainsaw') { baseW = 50; baseH = 56; }
+          else if (ent.kind === 'headless') { baseW = 38; baseH = 52; }
+          else if (ent.kind === 'legless') { baseW = 44; baseH = 32; }
+          drawW = Math.max(8, Math.round(baseW * scale));
+          drawH = Math.max(12, Math.round(baseH * scale));
+        }
+        const dx = Math.round(cx - drawW / 2), dy = Math.round(footY - drawH);
+
+        if (ent.isMonster) {
+          // BLAZING THERMAL CRIMSON-RED HEAT SIGNATURE (instantly exposes disguised mimics & every monster!)
+          const pulse = 0.56 + Math.sin(time * 22 + i) * 0.14;
+          ctx.fillStyle = `rgba(255, 18, 24, ${(pulse * 0.52).toFixed(2)})`;
+          ctx.fillRect(dx - 3, dy - 3, drawW + 6, drawH + 6);
+          ctx.fillStyle = `rgba(255, 24, 30, ${pulse.toFixed(2)})`;
+          ctx.fillRect(dx + 2, dy + 2, Math.max(4, drawW - 4), Math.max(6, drawH - 4));
+          // Hot thermal core inside torso/head
+          ctx.fillStyle = 'rgba(255, 118, 36, 0.54)';
+          ctx.fillRect(dx + Math.round(drawW * 0.24), dy + Math.round(drawH * 0.16), Math.max(3, Math.round(drawW * 0.52)), Math.max(4, Math.round(drawH * 0.52)));
+          drawBrackets(dx - 4, dy - 4, drawW + 8, drawH + 8, 7, '#ff262e');
+
+          const tag = ent.kind === 'mimic' ? '伪人! 异常' : '怪物! 高危';
+          const tw = Math.ceil(ctx.measureText(tag).width) + 8;
+          const tx = Math.max(24, Math.min(W - 24 - tw, cx - Math.round(tw / 2)));
+          const ty = Math.max(26, dy - 16);
+          px(ctx, tx, ty, tw, 11, 'rgba(130, 4, 8, 0.96)');
+          px(ctx, tx, ty, tw, 1, '#ff474d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(tag, tx + Math.round(tw / 2), ty + 8);
+        } else {
+          // SAFE HUMAN / SPECIAL FORCES EMERALD-CYAN SIGNATURE
+          const isSol = ent.type === 'soldier';
+          ctx.fillStyle = isSol ? 'rgba(62, 232, 255, 0.26)' : 'rgba(54, 245, 138, 0.22)';
+          ctx.fillRect(dx + 2, dy + 2, Math.max(4, drawW - 4), Math.max(6, drawH - 4));
+          drawBrackets(dx - 3, dy - 3, drawW + 6, drawH + 6, 6, isSol ? '#5ef2ff' : '#4eff9c');
+
+          const tag = isSol ? '特种兵' : '人类';
+          const tw = Math.ceil(ctx.measureText(tag).width) + 8;
+          const tx = Math.max(24, Math.min(W - 24 - tw, cx - Math.round(tw / 2)));
+          const ty = Math.max(26, dy - 15);
+          px(ctx, tx, ty, tw, 10, isSol ? 'rgba(6, 48, 58, 0.92)' : 'rgba(6, 44, 22, 0.92)');
+          px(ctx, tx, ty, tw, 1, isSol ? '#62f2ff' : '#4eff9c');
+          ctx.fillStyle = isSol ? '#d4fbff' : '#ccffe0';
+          ctx.fillText(tag, tx + Math.round(tw / 2), ty + 8);
+        }
+      }
+
+      // 4. Crawling Spiders also glow unmistakable thermal RED so none hide in the dark!
+      for (let si = 0; si < spiders.length; si++) {
+        const pos = getSpiderScreenPos(spiders[si]);
+        const r = Math.max(8, Math.round(10 * pos.scale));
+        ctx.fillStyle = 'rgba(255, 22, 28, 0.58)';
+        ctx.fillRect(pos.x - r, pos.y - Math.round(r * 0.7), r * 2, Math.round(r * 1.4));
+        drawBrackets(pos.x - r - 2, pos.y - r - 1, (r + 2) * 2, (r + 1) * 2, 5, '#ff333b');
+      }
+
+      // 5. NVG Viewfinder corner reticles + status badge + bottom countdown bar
+      drawBrackets(24, 16, W - 48, H - 24, 14, 'rgba(78, 255, 152, 0.78)');
+      const low = remainSec <= 1.25;
+      const hudTxt = `NVG-THERMAL ${remainSec.toFixed(1)}s`;
+      ctx.font = 'bold 7px monospace';
+      ctx.textAlign = 'left';
+      px(ctx, 30, 29, 86, 10, 'rgba(4, 28, 14, 0.88)');
+      px(ctx, 30, 29, 86, 1, low ? '#ff5442' : '#4eff9c');
+      ctx.fillStyle = low ? '#ffd0c4' : '#8cffbc';
+      ctx.fillText(hudTxt, 34, 37);
+
+      const ratio = Math.max(0, Math.min(1, remainSec / (totalSec || 5.5)));
+      const barW = W - 56;
+      px(ctx, 28, H - 6, barW, 3, 'rgba(6, 26, 14, 0.85)');
+      px(ctx, 28, H - 6, Math.round(barW * ratio), 3, low ? '#ff4038' : '#4eff9c');
+      ctx.restore();
+    }
+
     // ==================== 3. HIGH-TENSION GAME ENGINE (UPGRADED DIFFICULTY + DISGUISED MIMICS) ====================
     const STORAGE_KEY = 'weiren_gate_soldiers_v1';
-    const TOTAL_LEVELS = 3, RESIDENTS_PER_LEVEL = 15, MAX_MISSED_FAIL = 8;
+    const TOTAL_LEVELS = 3, RESIDENTS_PER_LEVEL = 15, MAX_MISSED_FAIL = 8, MAX_SPIDERS_FAIL = 3, SCANNER_DURATION = 5.5;
     const SHOUTS = ['快开门!', '救命!', '别关门!'];
     const KNOCK_PLEAS = ['咚咚!快开门!', '求你了!开门!', '别把我关外面!', '救救我!开门!'];
     const KNOCK_CHASED_PLEAS = ['它在后面!快开!', '救命!!快开门!!', '我要被追上了!'];
@@ -2556,11 +3425,11 @@
     const MIMIC_BASH_SHOUTS = ['开门!!我是业主!!', '为什么不开门!!', '放我进去!!'];
     const MONSTER_BASH_SHOUTS = ['哐!!哐!!', '撞开它!!', '出来!!'];
     const MIMIC_FLAWS = ['red_smile', 'neck_crack', 'extra_arm', 'hollow_eyes', 'three_eyes'];
-    // Upgraded harder difficulty curve across 3 levels + disguised human-like mimics!
+    // Upgraded harder difficulty curve across 3 levels + disguised mimics + Level 2+ crawling spiders!
     const LEVEL_CONFIGS = [
-      { level: 1, residentSpeed: 0.30, monsterSpeed: 0.34, skySpeed: 0.41, chaserGap: 1.15, wavePause: 0.78, soldierChance: 0.70, mimicCount: 3, desc: '刚才混进人群的“业主”有些不对劲……下一班速度和伪装都会更狠。' },
-      { level: 2, residentSpeed: 0.34, monsterSpeed: 0.39, skySpeed: 0.47, chaserGap: 1.02, wavePause: 0.66, soldierChance: 0.58, mimicCount: 4, desc: '最后一班死守！大量伪装伪人与空降电锯将混杂突袭，看紧每一张脸。' },
-      { level: 3, residentSpeed: 0.38, monsterSpeed: 0.44, skySpeed: 0.53, chaserGap: 0.90, wavePause: 0.56, soldierChance: 0.55, mimicCount: 5, desc: '天亮了！你识破了所有伪装，从血夜里守住了整个小区铁门。' },
+      { level: 1, residentSpeed: 0.30, monsterSpeed: 0.34, skySpeed: 0.41, chaserGap: 1.15, wavePause: 0.78, soldierChance: 0.70, mimicCount: 3, spidersEnabled: false, desc: '刚才混进人群的“业主”有些不对劲……下一关不仅伪装更狠，还会出现走地蜘蛛，必须点击屏幕消灭，钻进 3 只直接失败！' },
+      { level: 2, residentSpeed: 0.34, monsterSpeed: 0.39, skySpeed: 0.47, chaserGap: 1.02, wavePause: 0.66, soldierChance: 0.58, mimicCount: 4, spidersEnabled: true, spiderInterval: [3.3, 5.1], spiderMax: 3, desc: '最后一班死守！大量伪装伪人、空降电锯与走地蜘蛛将同时夹击，且铁门已经千疮百孔。' },
+      { level: 3, residentSpeed: 0.38, monsterSpeed: 0.44, skySpeed: 0.53, chaserGap: 0.90, wavePause: 0.56, soldierChance: 0.55, mimicCount: 5, spidersEnabled: true, spiderInterval: [2.7, 4.3], spiderMax: 3, desc: '天亮了！你拦下了所有伪人与走地蜘蛛，从血夜里守住了整个小区铁门。' },
     ];
 
     function loadSoldiers() { try { const v = parseInt(localStorage.getItem(STORAGE_KEY), 10); return Number.isFinite(v) && v >= 0 ? v : 0; } catch (_) { return 0; } }
@@ -2590,6 +3459,12 @@
           hudSoldiers: document.getElementById('hud-soldiers'),
           hudSoldierBox: document.getElementById('hud-soldier-box'),
           hudGateState: document.getElementById('hud-gate-state'),
+          hudStrip: document.querySelector('.hud-strip'),
+          hudSpiderBox: document.getElementById('hud-spider-box'),
+          hudSpiders: document.getElementById('hud-spiders'),
+          btnScanner: document.getElementById('btn-scanner'),
+          scannerLabel: document.getElementById('scanner-label'),
+          scannerStatus: document.getElementById('scanner-status'),
           btnStart: document.getElementById('btn-start'),
           btnNextLevel: document.getElementById('btn-next-level'),
           btnRestart: document.getElementById('btn-restart'),
@@ -2612,15 +3487,19 @@
         };
         this.phase = 'TITLE'; this.paused = false; this.level = 1; this.savedResidents = 0; this.missedCount = 0;
         this.soldiers = loadSoldiers();
-        this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.lastCloseTime = -99;
+        this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
+        this.gateDamage = 0; this.gateWobble = 0; this.gateStutterTimer = 0; this.lastCloseTime = -99;
         this.waves = []; this.waveIndex = 0; this.spawnQueue = []; this.entities = []; this.wavePauseTimer = 0;
+        this.spiders = []; this.spiderSplats = []; this.tapMarks = [];
+        this.spidersIn = 0; this.spidersKilled = 0; this.spiderSpawnTimer = 2.0;
+        this.scannerCharges = 1; this.scannerTimer = 0;
         this.time = 0; this.lastTimestamp = 0; this.shakeTime = 0; this.shakeAmp = 0; this.hitFlash = 0;
         this.lampPower = 1.0; this.dangerRed = 0; this.bannerTimer = 0; this.stepSoundTimer = 0;
         this.lightning = 0; this.nextLightningTimer = 4.2;
         this.ghostWindowTimer = 0; this.nextGhostTimer = 5.5;
         this.alleyEyesAlpha = 0;
         this.vhsGlitch = 0;
-        this.bloodParticles = []; this.gateBloodStains = []; this.barBloodCount = 0;
+        this.bloodParticles = []; this.gateBloodStains = []; this.barBloodCount = 0; this.gateFluids = [];
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this._bindEvents(); this._syncHUD();
         this.ui.startSoldiers.textContent = String(this.soldiers);
@@ -2629,18 +3508,15 @@
       }
 
       _bindEvents() {
-        this.ui.btnStart.addEventListener('click', () => { audio.unlock(); audio.startBGM(); audio.playGateOpen(); this.startLevel(1); });
-        this.ui.btnNextLevel.addEventListener('click', () => { audio.unlock(); audio.playGateOpen(); this.startLevel(this.level >= TOTAL_LEVELS ? 1 : this.level + 1); });
-        this.ui.btnRestart.addEventListener('click', () => { audio.unlock(); audio.startBGM(); audio.playGateOpen(); this.startLevel(1); });
+        this.ui.btnStart.addEventListener('click', () => { audio.unlock(); audio.startBGM(); audio.playGateOpen(0); this.startLevel(1); });
+        this.ui.btnNextLevel.addEventListener('click', () => { audio.unlock(); audio.playGateOpen(this.gateDamage); this.startLevel(this.level >= TOTAL_LEVELS ? 1 : this.level + 1); });
+        this.ui.btnRestart.addEventListener('click', () => { this.returnToTitle(); });
         this.ui.btnPause.addEventListener('click', () => { this.togglePause(); });
         this.ui.btnResume.addEventListener('click', () => { this.setPaused(false); });
-        this.ui.btnPauseRestart.addEventListener('click', () => { this.setPaused(false); audio.unlock(); audio.startBGM(); audio.playGateOpen(); this.startLevel(1); });
-        this.ui.btnRestartTop.addEventListener('click', () => {
-          this.setPaused(false);
-          audio.unlock(); audio.startBGM(); audio.playGateOpen();
-          this.startLevel(1);
-          this._showBanner(`已重新开始（特种兵保留：${this.soldiers} 名）`, 'amber', 1.7);
-        });
+        this.ui.btnPauseRestart.addEventListener('click', () => { this.returnToTitle(); });
+        this.ui.btnRestartTop.addEventListener('click', () => { this.returnToTitle(); });
+        this.ui.btnScanner.addEventListener('click', () => { audio.unlock(); this.activateScanner(); });
+        this.canvas.addEventListener('pointerdown', (e) => { this._handleCanvasPointerDown(e); });
         const onOpen = (e) => { if (e) e.preventDefault(); audio.unlock(); this.setGateOpen(true); };
         const onClose = (e) => { if (e) e.preventDefault(); audio.unlock(); this.setGateOpen(false); };
         this.ui.btnOpen.addEventListener('pointerdown', onOpen); this.ui.btnOpen.addEventListener('click', onOpen);
@@ -2651,6 +3527,7 @@
           if (this.paused) return;
           if (e.code === 'KeyA' || e.code === 'ArrowLeft' || e.code === 'KeyO') { audio.unlock(); this.setGateOpen(true); }
           else if (e.code === 'KeyD' || e.code === 'ArrowRight' || e.code === 'KeyC') { audio.unlock(); this.setGateOpen(false); }
+          else if (e.code === 'KeyE' || e.code === 'KeyQ' || e.code === 'KeyF') { audio.unlock(); this.activateScanner(); }
           else if (e.code === 'Space' && this.phase === 'PLAYING') { e.preventDefault(); audio.unlock(); this.setGateOpen(!this.gateTargetOpen); }
         });
         this.ui.btnMute.addEventListener('click', () => {
@@ -2718,33 +3595,234 @@
         }
       }
 
+      returnToTitle() {
+        this.setPaused(false);
+        this.phase = 'TITLE';
+        this.level = 1; this.savedResidents = 0; this.missedCount = 0;
+        this.spidersIn = 0; this.spidersKilled = 0;
+        this.scannerCharges = 1; this.scannerTimer = 0;
+        this.gateDamage = 0; this.gateWobble = 0; this.gateStutterTimer = 0;
+        this.barBloodCount = 0; this.gateBloodStains = []; this.gateFluids = [];
+        this.entities = []; this.spawnQueue = []; this.spiders = []; this.spiderSplats = []; this.tapMarks = []; this.bloodParticles = [];
+        this.jumpscare = null; this.soldierDefend = null; this.death = null;
+        this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
+        this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
+        this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
+        this.ui.crtFrame.classList.remove('danger-pulse');
+        this.ui.crtFrame.classList.remove('nvg-active');
+        audio.setTension(0.15);
+        this._hideAllOverlays();
+        if (this.ui.startSoldiers) this.ui.startSoldiers.textContent = String(this.soldiers);
+        this.ui.overlayStart.classList.remove('hidden');
+        this._syncHUD();
+      }
+
+      activateScanner() {
+        if (this.paused || this.phase !== 'PLAYING') return;
+        if (this.scannerCharges <= 0 || this.scannerTimer > 0) return;
+        this.scannerCharges = 0;
+        this.scannerTimer = SCANNER_DURATION;
+        audio.playScannerOn();
+        haptic(22);
+        this.ui.crtFrame.classList.add('nvg-active');
+        this._showBanner(`夜视热成像检测仪已开启（${SCANNER_DURATION.toFixed(1)}秒）· 红色即伪人/怪物！`, 'good', 1.8);
+        this._syncHUD();
+      }
+
+      _addGateFluid(forceSpecial) {
+        // Mostly seeping arterial blood, plus ~35% unsettling multicolored monster liquids (toxic green bile, black-violet ichor, necrotic purple, sickly pus!)
+        const exotic = forceSpecial || Math.random() < 0.36;
+        const palettes = exotic
+          ? [
+              { d: '#2d5712', m: '#63a621', t: '#b6ed4c' }, // corpse-bile toxic green
+              { d: '#160d24', m: '#381e5c', t: '#7242ad' }, // dark oily ichor / black-purple
+              { d: '#4d1052', m: '#8f2496', t: '#d45ad9' }, // necrotic violet slime
+              { d: '#695712', m: '#b39a24', t: '#edd864' }, // sickly yellow pus
+            ]
+          : [
+              { d: '#5e050a', m: '#9e0b14', t: '#e31924' }, // deep seeping blood
+              { d: '#4a0408', m: '#870910', t: '#cc121c' }, // dark coagulated blood
+            ];
+        const pal = pick(palettes);
+        const startY = randInt(16, 118);
+        this.gateFluids.push({
+          wing: Math.random() < 0.5 ? 'L' : 'R',
+          barIdx: randInt(1, 8),
+          startY,
+          curLen: 4,
+          targetLen: randInt(24, 92),
+          oozeSpeed: 5 + Math.random() * 11,
+          width: exotic ? randInt(3, 5) : randInt(3, 4),
+          colorDark: pal.d,
+          colorMid: pal.m,
+          colorTip: pal.t,
+        });
+        if (this.gateFluids.length > 28) this.gateFluids.shift();
+      }
+
+      _damageGate(amount, sparkX, sparkY) {
+        const prevStage = Math.floor(this.gateDamage / 3);
+        this.gateDamage = Math.min(12, this.gateDamage + (amount || 1));
+        this.gateWobble = (Math.random() > 0.5 ? 1 : -1) * Math.min(1.0, 0.35 + this.gateDamage * 0.06);
+        // Every monster impact causes blood (and occasionally strange colored fluids!) to seep onto the iron bars
+        this._addGateFluid(false);
+        if (this.gateDamage >= 4 && Math.random() < 0.6) this._addGateFluid(Math.random() < 0.45);
+        if (this.gateDamage >= 2) {
+          this._spawnSparkBurst(sparkX || 160, sparkY || 112, 4 + Math.min(8, Math.floor(this.gateDamage)));
+        }
+        const nextStage = Math.floor(this.gateDamage / 3);
+        if (nextStage > prevStage && this.phase === 'PLAYING') {
+          if (nextStage === 1) this._showBanner('铁门开始松动，铁栏渗出暗红血迹…', 'amber', 1.4);
+          else if (nextStage === 2) this._showBanner('警告：铁门严重变形裂开，渗出诡异黏液！', 'danger', 1.6);
+          else if (nextStage >= 3) this._showBanner('危急：铁门破败断条、污液横流！', 'danger', 1.8);
+        }
+      }
+
+      _spawnSpider(forcedMode) {
+        const roll = Math.random();
+        const mode = forcedMode || (roll < 0.36 ? 'sky_drop' : (roll < 0.68 ? 'slow' : 'fast'));
+        const lvBoost = this.level >= 3 ? 1.12 : 1.0;
+        let sp;
+        if (mode === 'sky_drop') {
+          sp = {
+            mode: 'sky_drop', state: 'sky_drop',
+            z: 0.40 + Math.random() * 0.22,
+            laneX: randInt(-76, 76),
+            dropY: -135,
+            speed: (0.21 + Math.random() * 0.08) * lvBoost,
+            landPause: 0,
+            weaveAmp: 12 + Math.random() * 14,
+            weaveFreq: 3.4 + Math.random() * 2.0,
+            weavePhase: Math.random() * Math.PI * 2,
+            animTime: Math.random() * 3,
+          };
+          audio.playSpiderDrop();
+        } else if (mode === 'slow') {
+          sp = {
+            mode: 'slow', state: 'crawling',
+            z: 0.06,
+            laneX: randInt(-84, 84),
+            dropY: 0,
+            speed: (0.14 + Math.random() * 0.05) * lvBoost,
+            landPause: 0,
+            weaveAmp: 18 + Math.random() * 16,
+            weaveFreq: 2.2 + Math.random() * 1.4,
+            weavePhase: Math.random() * Math.PI * 2,
+            animTime: Math.random() * 3,
+          };
+          audio.playSpiderCrawl(false);
+        } else {
+          sp = {
+            mode: 'fast', state: 'crawling',
+            z: 0.10,
+            laneX: randInt(-74, 74),
+            dropY: 0,
+            speed: (0.33 + Math.random() * 0.09) * lvBoost,
+            landPause: 0,
+            weaveAmp: 10 + Math.random() * 12,
+            weaveFreq: 5.5 + Math.random() * 2.5,
+            weavePhase: Math.random() * Math.PI * 2,
+            animTime: Math.random() * 3,
+          };
+          audio.playSpiderCrawl(true);
+        }
+        this.spiders.push(sp);
+        return sp;
+      }
+
+      _handleCanvasPointerDown(e) {
+        if (this.paused || this.phase !== 'PLAYING') return;
+        e.preventDefault();
+        audio.unlock();
+        const rect = this.canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const cx = ((e.clientX - rect.left) / rect.width) * W;
+        const cy = ((e.clientY - rect.top) / rect.height) * H;
+
+        // Check closest spider within generous tap radius (favoring spiders closest to breaching!)
+        let hitIdx = -1, bestScore = Infinity;
+        for (let i = 0; i < this.spiders.length; i++) {
+          const sp = this.spiders[i];
+          const pos = getSpiderScreenPos(sp);
+          const dist = Math.hypot(cx - pos.x, cy - pos.y);
+          if (dist <= pos.hitRadius) {
+            const score = dist - sp.z * 8;
+            if (score < bestScore) { bestScore = score; hitIdx = i; }
+          }
+        }
+
+        if (hitIdx >= 0) {
+          const sp = this.spiders.splice(hitIdx, 1)[0];
+          const pos = getSpiderScreenPos(sp);
+          this.spidersKilled += 1;
+          audio.playSpiderSquash();
+          haptic(14);
+          this._triggerShake(0.08, 1.8);
+          this.tapMarks.push({ x: pos.x, y: pos.y, hit: true, life: 0.24, dur: 0.24 });
+          this.spiderSplats.push({ x: pos.x, y: pos.groundY, r: Math.max(7, Math.round(9 * pos.scale)), life: 2.6 });
+          if (this.spiderSplats.length > 14) this.spiderSplats.shift();
+          for (let k = 0; k < 14; k++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 28 + Math.random() * 72;
+            this.bloodParticles.push({
+              x: pos.x, y: pos.y,
+              vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 24,
+              size: k % 3 === 0 ? 3 : 2, life: 0.32 + Math.random() * 0.35,
+              color: k % 3 === 0 ? '#181016' : (k % 2 === 0 ? '#c4101e' : '#6e0812'),
+            });
+          }
+        } else {
+          this.tapMarks.push({ x: Math.round(cx), y: Math.round(cy), hit: false, life: 0.16, dur: 0.16 });
+        }
+      }
+
       startLevel(num) {
         this.paused = false; this.ui.btnPause.textContent = '暂停';
         this.level = num; this.savedResidents = 0; this.missedCount = 0;
+        this.spiders = []; this.spiderSplats = []; this.tapMarks = [];
+        this.spidersIn = 0; this.spidersKilled = 0;
+        this.scannerCharges = 1; this.scannerTimer = 0;
+        this.ui.crtFrame.classList.remove('nvg-active');
+        this.spiderSpawnTimer = num >= 2 ? 1.7 : 999;
+        if (num === 1) {
+          this.gateDamage = 0; this.gateWobble = 0; this.gateStutterTimer = 0;
+          this.gateBloodStains = []; this.barBloodCount = 0; this.gateFluids = [];
+        }
         this.entities = []; this.spawnQueue = []; this.bloodParticles = [];
-        this.gateBloodStains = []; this.barBloodCount = 0;
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
-        this.gateTargetOpen = true; this.gateOpenRatio = 1.0;
+        this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
         this.waves = this._generateWaves(num); this.waveIndex = 0; this.wavePauseTimer = 0.7; this.phase = 'PLAYING';
         this._hideAllOverlays(); this._syncHUD();
-        this._showBanner(`第 ${num} 关开始 · 小心混入人群的伪装伪人！`, 'danger', 2.0);
+        this._showBanner(
+          num >= 2
+            ? `第 ${num} 关开始 · 小心走地蜘蛛！点击屏幕消灭，钻进 3 只即失败！`
+            : `第 ${num} 关开始 · 小心混入人群的伪装伪人！`,
+          'danger', 2.4
+        );
       }
 
       _generateWaves(levelNum) {
         const cfg = LEVEL_CONFIGS[levelNum - 1] || LEVEL_CONFIGS[0];
         const buckets = shuffle([2, 3, 2, 2, 3, 2, 1]); // Strictly 15 real residents!
+        // Build a balanced 15-resident cast deck guaranteeing wounded, bandaged, elder, child, and wheelchair survivors appear every shift!
+        const castDeck = shuffle([8, 9, 10, 11, 12, 8, 9, 11, 0, 1, 2, 3, 4, 5, 6, 7]).slice(0, RESIDENTS_PER_LEVEL);
+        let castCursor = 0;
+        const monsterPool = ['two_head', 'chainsaw', 'tall_mutate', 'headless', 'legless'];
         const waves = [];
         buckets.forEach((count, i) => {
-          if (i < 5) waves.push({ kind: 'chase', residentCount: count, monsterKind: pick(['two_head', 'chainsaw', 'two_head', 'tall_mutate']), mimicCount: 0 });
-          else waves.push({ kind: 'residents_only', residentCount: count, mimicCount: 0 });
+          const variants = castDeck.slice(castCursor, castCursor + count);
+          castCursor += count;
+          if (i < 5) waves.push({ kind: 'chase', residentCount: count, residentVariants: variants, monsterKind: monsterPool[i % monsterPool.length], mimicCount: 0 });
+          else waves.push({ kind: 'residents_only', residentCount: count, residentVariants: variants, mimicCount: 0 });
         });
         waves.push({ kind: 'monsters_only', pattern: 'sky_chainsaw' });
         waves.push({ kind: 'monsters_only', pattern: 'tall_gate' });
+        waves.push({ kind: 'monsters_only', pattern: 'headless_rush' });
+        waves.push({ kind: 'monsters_only', pattern: 'legless_crawl' });
         waves.push({ kind: 'monsters_only', pattern: levelNum >= 2 ? 'double_rush' : 'single_two_head' });
         if (levelNum >= 2) waves.push({ kind: 'monsters_only', pattern: 'sky_chainsaw' });
         if (levelNum >= 3) waves.push({ kind: 'monsters_only', pattern: 'tall_gate' });
-        // Also add a dedicated uncanny solo/duo disguised-mimic wave so players stay paranoid!
         waves.push({ kind: 'monsters_only', pattern: 'mimic_sneak' });
 
         // Randomly inject disguised human-like mimics into human-bearing waves (total = cfg.mimicCount)
@@ -2767,45 +3845,70 @@
       _enqueueWave(wave) {
         const cfg = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
         const q = []; let t = 0;
-        const mkRes = (p, lx, idx) => ({ type: 'resident', isMonster: false, variant: randInt(0, RESIDENT_STYLES.length - 1), panic: p, shoutText: p && idx === 0 ? pick(SHOUTS) : '', z: 0, laneX: lx, speed: cfg.residentSpeed * (0.95 + Math.random() * 0.14), animTime: Math.random() * 2, state: 'running', waitTimer: 0 });
+        const roleShout = (variant, panic) => {
+          const prop = RESIDENT_STYLES[variant % RESIDENT_STYLES.length].prop;
+          if (prop === 'wounded') return panic ? '救命!我受伤了!' : '我受伤了!快开门!';
+          if (prop === 'bandaged') return panic ? '刚包扎完!快开!' : '求你开下门!';
+          if (prop === 'wheelchair') return '快开门!推不动了!';
+          if (prop === 'cane') return '慢点!等等老人家!';
+          if (prop === 'child') return '妈妈!!快开门!!';
+          return panic ? pick(SHOUTS) : '';
+        };
+        const mkRes = (p, lx, idx, fixedVariant) => {
+          const v = fixedVariant != null ? fixedVariant : randInt(0, RESIDENT_STYLES.length - 1);
+          const prop = RESIDENT_STYLES[v % RESIDENT_STYLES.length].prop;
+          const spdMult = prop === 'cane' ? 0.88 : (prop === 'wheelchair' ? 0.92 : (prop === 'child' ? 1.06 : (0.95 + Math.random() * 0.14)));
+          return {
+            type: 'resident', isMonster: false, variant: v, panic: p || prop === 'wounded' || prop === 'child',
+            shoutText: (idx === 0 || prop === 'wheelchair' || prop === 'wounded' || prop === 'child') ? roleShout(v, p) : '',
+            z: 0, laneX: lx, speed: cfg.residentSpeed * spdMult, animTime: Math.random() * 2, state: 'running', waitTimer: 0,
+          };
+        };
         const mkSol = (p, lx) => ({ type: 'soldier', isMonster: false, panic: p, z: 0, laneX: lx, speed: cfg.residentSpeed * 1.05, animTime: Math.random() * 2, state: 'running', waitTimer: 0 });
         const mkMimic = (lx) => ({
           type: 'monster', isMonster: true, kind: 'mimic',
-          variant: randInt(0, RESIDENT_STYLES.length - 1),
+          variant: randInt(0, 7), // mimics disguise as standard residents 0..7 so wounded/bandaged/wheelchair real humans never cause unfair confusion!
           flaw: pick(MIMIC_FLAWS),
           shoutText: Math.random() < 0.65 ? pick(MIMIC_SHOUTS) : '',
-          z: 0, laneX: lx, speed: cfg.residentSpeed * 0.86, // slightly slower so eagle-eyed players can inspect the uncanny flaw!
+          z: 0, laneX: lx, speed: cfg.residentSpeed * 0.86,
           animTime: Math.random() * 2, state: 'running',
           skyDropping: false, dropY: 0, landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0,
         });
-        const mkMon = (kind, o = {}) => ({ type: 'monster', isMonster: true, kind, z: o.startZ != null ? o.startZ : 0, laneX: o.laneX || 0, speed: o.speed || cfg.monsterSpeed, animTime: Math.random() * 2, state: o.skyDrop ? 'sky_drop' : 'running', skyDropping: Boolean(o.skyDrop), dropY: o.skyDrop ? -148 : 0, landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0 });
+        const mkMon = (kind, o = {}) => ({ type: 'monster', isMonster: true, kind, z: o.startZ != null ? o.startZ : 0, laneX: o.laneX || 0, speed: o.speed || (kind === 'legless' ? cfg.monsterSpeed * 0.92 : cfg.monsterSpeed), animTime: Math.random() * 2, state: o.skyDrop ? 'sky_drop' : 'running', skyDropping: Boolean(o.skyDrop), dropY: o.skyDrop ? -148 : 0, landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0 });
         const lanes = [-36, 0, 36, -20, 20];
         if (wave.kind === 'residents_only' || wave.kind === 'chase') {
           const list = [];
-          for (let i = 0; i < wave.residentCount; i++) list.push(mkRes(wave.kind === 'chase', lanes[i % lanes.length] + randInt(-6, 6), i));
+          for (let i = 0; i < wave.residentCount; i++) {
+            const rv = wave.residentVariants && wave.residentVariants[i] != null ? wave.residentVariants[i] : null;
+            list.push(mkRes(wave.kind === 'chase', lanes[i % lanes.length] + randInt(-6, 6), i, rv));
+          }
           if (wave.includeSoldier) list.splice(randInt(0, list.length), 0, mkSol(wave.kind === 'chase', randInt(-18, 18)));
           const mc = wave.mimicCount || 0;
           for (let m = 0; m < mc; m++) {
             list.splice(randInt(0, list.length), 0, mkMimic(randInt(-18, 18)));
           }
           list.forEach((ent, idx) => {
-            // Give clean ~1.05s breathing room before & after any disguised mimic so rapid Open/Close is fair & thrilling!
             const prevIsMimic = idx > 0 && list[idx - 1].kind === 'mimic';
             const curIsMimic = ent.kind === 'mimic';
             if (idx > 0) {
-              t += (prevIsMimic || curIsMimic) ? 1.05 : (0.48 + Math.random() * 0.2);
+              t += (prevIsMimic || curIsMimic) ? 1.05 : (0.52 + Math.random() * 0.2);
             }
             q.push({ delay: t, entity: ent });
           });
-          if (wave.kind === 'chase') { t += cfg.chaserGap; q.push({ delay: t, entity: mkMon(wave.monsterKind, { laneX: randInt(-14, 14), speed: cfg.monsterSpeed * 1.08 }) }); }
+          if (wave.kind === 'chase') { t += cfg.chaserGap; q.push({ delay: t, entity: mkMon(wave.monsterKind, { laneX: randInt(-14, 14), speed: wave.monsterKind === 'legless' ? cfg.monsterSpeed * 0.96 : cfg.monsterSpeed * 1.08 }) }); }
         } else {
           if (wave.pattern === 'sky_chainsaw') q.push({ delay: 0.25, entity: mkMon('chainsaw', { skyDrop: true, startZ: 0.46, laneX: randInt(-10, 10), speed: cfg.skySpeed }) });
           else if (wave.pattern === 'tall_gate') q.push({ delay: 0.2, entity: mkMon('tall_mutate', { laneX: 0, speed: cfg.monsterSpeed * 1.04 }) });
+          else if (wave.pattern === 'headless_rush') q.push({ delay: 0.2, entity: mkMon('headless', { laneX: randInt(-14, 14), speed: cfg.monsterSpeed * 1.06 }) });
+          else if (wave.pattern === 'legless_crawl') q.push({ delay: 0.2, entity: mkMon('legless', { laneX: randInt(-18, 18), speed: cfg.monsterSpeed * 0.92 }) });
           else if (wave.pattern === 'mimic_sneak') {
             q.push({ delay: 0.2, entity: mkMimic(randInt(-14, 14)) });
             if (this.level >= 2) q.push({ delay: 1.35, entity: mkMimic(randInt(-14, 14)) });
           }
-          else if (wave.pattern === 'double_rush') { q.push({ delay: 0.2, entity: mkMon('two_head', { laneX: -22, speed: cfg.monsterSpeed * 1.06 }) }); q.push({ delay: 1.0, entity: mkMon('chainsaw', { skyDrop: true, startZ: 0.48, laneX: 16, speed: cfg.skySpeed }) }); }
+          else if (wave.pattern === 'double_rush') {
+            q.push({ delay: 0.2, entity: mkMon(pick(['two_head', 'headless']), { laneX: -22, speed: cfg.monsterSpeed * 1.06 }) });
+            q.push({ delay: 1.0, entity: mkMon(pick(['chainsaw', 'legless']), { skyDrop: Math.random() < 0.55, startZ: 0.44, laneX: 18, speed: cfg.skySpeed * 0.95 }) });
+          }
           else q.push({ delay: 0.2, entity: mkMon('two_head', { laneX: randInt(-12, 12), speed: cfg.monsterSpeed * 1.08 }) });
         }
         this.spawnQueue = q;
@@ -2817,12 +3920,22 @@
         const next = Boolean(wantOpen);
         if (this.gateTargetOpen === next) return;
         this.gateTargetOpen = next;
-        if (next) { audio.playGateOpen(); }
-        else {
+        const dmg = this.gateDamage;
+        if (next) {
+          audio.playGateOpen(dmg);
+          if (dmg >= 3) {
+            this.gateWobble = (Math.random() > 0.5 ? 1 : -1) * Math.min(0.85, 0.2 + dmg * 0.06);
+            this._spawnSparkBurst(160, 28, 3 + Math.floor(dmg * 0.5));
+          }
+        } else {
           this.lastCloseTime = this.time;
           let near = false;
           this.entities.forEach((ent) => { if (ent.isMonster && (ent.z >= 0.56 || ent.state === 'mutating' || ent.state === 'gate_pause')) { ent.closeCallMarked = true; near = true; } });
-          audio.playGateClose(near); haptic(near ? [28, 20, 48] : 16); this._triggerShake(near ? 0.24 : 0.1, near ? 4.2 : 1.8);
+          audio.playGateClose(near, dmg);
+          haptic(near ? [28, 20, 48] : 16);
+          this._triggerShake(near ? 0.24 : 0.1 + dmg * 0.01, (near ? 4.2 : 1.8) + dmg * 0.14);
+          this.gateWobble = (Math.random() > 0.5 ? 1 : -1) * Math.min(1.0, 0.16 + dmg * 0.08);
+          if (dmg >= 3) this._spawnSparkBurst(160, 88, 4 + Math.floor(dmg * 0.6));
         }
         this._syncHUD();
       }
@@ -2843,6 +3956,28 @@
         this.ui.hudMissedBox.classList.toggle('warn', this.missedCount >= 5);
         this.ui.hudMissed.className = this.missedCount >= 5 ? 'hud-value val-red' : 'hud-value';
         this.ui.hudSoldierBox.classList.toggle('shield-ready', this.soldiers > 0);
+        const showSpiderHud = this.level >= 2 && this.phase !== 'TITLE';
+        if (this.ui.hudStrip) this.ui.hudStrip.classList.toggle('has-spiders', showSpiderHud);
+        if (this.ui.hudSpiderBox) {
+          this.ui.hudSpiderBox.classList.toggle('hidden', !showSpiderHud);
+          this.ui.hudSpiderBox.classList.toggle('warn', this.spidersIn >= 2);
+        }
+        if (this.ui.hudSpiders) {
+          this.ui.hudSpiders.textContent = `${this.spidersIn} / ${MAX_SPIDERS_FAIL}`;
+          this.ui.hudSpiders.className = this.spidersIn >= 2 ? 'hud-value val-red' : (this.spidersIn >= 1 ? 'hud-value val-amber' : 'hud-value');
+        }
+        if (this.ui.btnScanner) {
+          const active = this.scannerTimer > 0;
+          const used = !active && this.scannerCharges <= 0;
+          this.ui.btnScanner.disabled = used || this.phase !== 'PLAYING';
+          this.ui.btnScanner.classList.toggle('scanning', active);
+          this.ui.btnScanner.classList.toggle('used', used);
+          if (this.ui.scannerStatus) {
+            this.ui.scannerStatus.textContent = active
+              ? `扫描中 ${this.scannerTimer.toFixed(1)}s`
+              : (used ? '本关已用' : '1/1 可用');
+          }
+        }
         this.ui.btnOpen.classList.toggle('active', this.gateTargetOpen); this.ui.btnClose.classList.toggle('active', !this.gateTargetOpen);
         if (this.gateOpenRatio > 0.88) { this.ui.hudGateState.textContent = '已开启'; this.ui.hudGateState.className = 'hud-value gate-open'; }
         else if (this.gateOpenRatio < 0.12) { this.ui.hudGateState.textContent = '已关闭'; this.ui.hudGateState.className = 'hud-value gate-closed'; }
@@ -2865,6 +4000,7 @@
         if (this.soldiers > 0) {
           this.soldiers -= 1; saveSoldiers(this.soldiers); audio.playSoldierFire(); haptic([25, 45, 25, 45, 35]); this._triggerShake(0.45, 6.2);
           this._spawnBloodBurst(160, 124, 34, 110); this.barBloodCount += 1; this.vhsGlitch = 0.55;
+          this._damageGate(2, 160, 112);
           this.phase = 'SOLDIER_DEFEND'; this.soldierDefend = { timer: 0, dur: 0.78 };
           this.entities = this.entities.filter((e) => e !== m);
           this._showBanner(`特种兵开火轰碎伪人！剩余特种兵：${this.soldiers}`, 'cyan', 2.0); this._syncHUD();
@@ -2882,6 +4018,7 @@
       _triggerCloseCallJumpscare(m) {
         audio.playJumpscare(m.kind); haptic([55, 25, 95]); this._triggerShake(0.46, 7); this.hitFlash = 0.3;
         this.barBloodCount += 1; this.vhsGlitch = 0.9;
+        this._damageGate(1.5, 160, 112);
         this._spawnBloodBurst(160, 145, 26, 92);
         this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
         this.entities = this.entities.filter((e) => e !== m);
@@ -2889,8 +4026,8 @@
       }
 
       _enterGameOver(reason) {
-        this.phase = 'GAMEOVER'; this._hideAllOverlays();
-        audio.setTension(0.2); this.ui.crtFrame.classList.remove('danger-pulse');
+        this.phase = 'GAMEOVER'; this.scannerTimer = 0; this._hideAllOverlays();
+        audio.setTension(0.2); this.ui.crtFrame.classList.remove('danger-pulse'); this.ui.crtFrame.classList.remove('nvg-active');
         this.ui.gameoverReason.textContent = reason;
         this.ui.gameoverSoldierNote.textContent = `当前特种兵数量：${this.soldiers} 名（重新开始后数量不变）`;
         this.ui.overlayGameover.classList.remove('hidden'); this._syncHUD();
@@ -2898,8 +4035,8 @@
 
       _enterLevelClear() {
         audio.playLevelClear(); audio.setTension(0);
-        this.phase = 'LEVEL_CLEAR'; this._hideAllOverlays();
-        this.ui.crtFrame.classList.remove('danger-pulse');
+        this.phase = 'LEVEL_CLEAR'; this.scannerTimer = 0; this._hideAllOverlays();
+        this.ui.crtFrame.classList.remove('danger-pulse'); this.ui.crtFrame.classList.remove('nvg-active');
         const cfg = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
         this.ui.clearEyebrow.textContent = this.level >= TOTAL_LEVELS ? '血夜熬过去了 · 全关卡存活' : `第 ${this.level} 班次惊险存活`;
         this.ui.clearTitle.textContent = this.level >= TOTAL_LEVELS ? '小区守门通关！' : `第 ${this.level} 关 通过`;
@@ -2917,12 +4054,36 @@
         if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
         if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
         if (this.vhsGlitch > 0) this.vhsGlitch = Math.max(0, this.vhsGlitch - dt * 1.6);
+        if (this.scannerTimer > 0 && this.phase === 'PLAYING') {
+          const prevSec = Math.ceil(this.scannerTimer * 10);
+          this.scannerTimer = Math.max(0, this.scannerTimer - dt);
+          if (this.scannerTimer <= 0) {
+            audio.playScannerOff();
+            this.ui.crtFrame.classList.remove('nvg-active');
+            this._syncHUD();
+          } else if (Math.ceil(this.scannerTimer * 10) !== prevSec && this.ui.scannerStatus) {
+            this.ui.scannerStatus.textContent = `扫描中 ${this.scannerTimer.toFixed(1)}s`;
+          }
+        }
 
         for (let i = this.bloodParticles.length - 1; i >= 0; i--) {
           const p = this.bloodParticles[i];
           p.life -= dt;
           if (p.life <= 0) { this.bloodParticles.splice(i, 1); continue; }
           p.vy += 210 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        }
+
+        for (let i = this.spiderSplats.length - 1; i >= 0; i--) {
+          this.spiderSplats[i].life -= dt;
+          if (this.spiderSplats[i].life <= 0) this.spiderSplats.splice(i, 1);
+        }
+        for (let i = this.tapMarks.length - 1; i >= 0; i--) {
+          this.tapMarks[i].life -= dt;
+          if (this.tapMarks[i].life <= 0) this.tapMarks.splice(i, 1);
+        }
+        for (let i = 0; i < this.gateFluids.length; i++) {
+          const fl = this.gateFluids[i];
+          if (fl.curLen < fl.targetLen) fl.curLen = Math.min(fl.targetLen, fl.curLen + fl.oozeSpeed * dt);
         }
 
         // Lightning + distant thunder + haunted window shadow appearances
@@ -2941,8 +4102,26 @@
           }
         }
 
+        // Progressive rickety iron gate physics: asymmetric wing speed, subtle track hitching & rebound wobble as gateDamage increases!
         const tgt = this.gateTargetOpen ? 1 : 0, prev = this.gateOpenRatio;
-        this.gateOpenRatio = this.gateOpenRatio < tgt ? Math.min(tgt, this.gateOpenRatio + 5.8 * dt) : Math.max(tgt, this.gateOpenRatio - 5.8 * dt);
+        const wear = Math.min(1, this.gateDamage / 12);
+        this.gateWobble *= Math.pow(0.02, dt);
+        if (this.gateStutterTimer > 0) this.gateStutterTimer = Math.max(0, this.gateStutterTimer - dt);
+        // Trigger occasional brief rusty-roller hitch on right wing when heavily damaged (visual stutter, never blocks fast closing!)
+        const rightMoving = Math.abs(this.gateRightRatio - tgt) > 0.08 && Math.abs(this.gateRightRatio - tgt) < 0.78;
+        if (this.gateDamage >= 4 && rightMoving && this.gateStutterTimer <= 0 && Math.random() < dt * (2.5 + wear * 5)) {
+          this.gateStutterTimer = 0.045 + wear * 0.045;
+        }
+        const leftSpeed = 5.9;
+        const rightSpeed = this.gateStutterTimer > 0 ? 1.2 : (5.9 * (1 - wear * 0.24));
+        const moveToward = (cur, target, sp) => cur < target ? Math.min(target, cur + sp * dt) : Math.max(target, cur - sp * dt);
+        this.gateLeftRatio = moveToward(this.gateLeftRatio, tgt, leftSpeed);
+        this.gateRightRatio = moveToward(this.gateRightRatio, tgt, rightSpeed);
+        // Rebound shiver right as battered wings slam together
+        if (tgt === 0 && prev > 0.05 && this.gateLeftRatio <= 0.02 && this.gateDamage >= 3) {
+          this.gateWobble = Math.max(Math.abs(this.gateWobble), 0.28 + wear * 0.55) * (Math.random() > 0.5 ? 1 : -1);
+        }
+        this.gateOpenRatio = (this.gateLeftRatio + this.gateRightRatio) * 0.5;
         if ((prev > 0.12 && this.gateOpenRatio <= 0.12) || (prev < 0.88 && this.gateOpenRatio >= 0.88)) this._syncHUD();
 
         let maxMonsterZ = 0, hasMutating = false, hasMimic = false;
@@ -2954,11 +4133,12 @@
             } else {
               if (e.z > maxMonsterZ) maxMonsterZ = e.z;
               if (e.state === 'mutating' || e.state === 'gate_pause') hasMutating = true;
-              if (e.z > 0.35 && Math.random() < dt * 7.5) {
+              if (e.z > 0.35 && Math.random() < dt * (e.kind === 'legless' || e.kind === 'headless' ? 14.0 : 7.5)) {
                 const curve = Math.pow(e.z, 1.38);
                 const cx = 160 + (e.laneX || 0) * (0.28 + curve * 0.92);
                 const fy = 92 + curve * 96 + (e.dropY || 0);
-                this.bloodParticles.push({ x: cx + randInt(-10, 10), y: fy - randInt(12, 36), vx: randInt(-12, 12), vy: -10, size: 2, life: 0.4, color: '#ad0c14' });
+                const py = e.kind === 'legless' ? fy - randInt(2, 10) : (e.kind === 'headless' ? fy - randInt(26, 44) : fy - randInt(12, 36));
+                this.bloodParticles.push({ x: cx + randInt(-10, 10), y: py, vx: randInt(-14, 14), vy: e.kind === 'headless' ? -24 : -8, size: 2, life: 0.42, color: '#ad0c14' });
               }
             }
           }
@@ -3014,6 +4194,70 @@
           if (this.waveIndex >= this.waves.length) { this._enterLevelClear(); return; }
           this.wavePauseTimer -= dt;
           if (this.wavePauseTimer <= 0) { this._enqueueWave(this.waves[this.waveIndex++]); this.wavePauseTimer = (LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0]).wavePause; }
+        }
+
+        const cfgNow = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
+        // ===== LEVEL 2+ CRAWLING SPIDER SPAWNER & UPDATE (Slips right through iron bar gaps — must tap/click to squash!) =====
+        if (cfgNow.spidersEnabled) {
+          this.spiderSpawnTimer -= dt;
+          if (this.spiderSpawnTimer <= 0 && this.spiders.length < (cfgNow.spiderMax || 3)) {
+            this._spawnSpider();
+            const [mn, mx] = cfgNow.spiderInterval || [3.3, 5.0];
+            this.spiderSpawnTimer = mn + Math.random() * (mx - mn);
+          }
+          const gateClosedNow = this._isGateBlocking();
+          for (let si = this.spiders.length - 1; si >= 0; si--) {
+            const sp = this.spiders[si];
+            sp.animTime += dt;
+            if (sp.state === 'sky_drop') {
+              sp.dropY += 305 * dt;
+              if (sp.dropY >= 0) {
+                sp.dropY = 0;
+                sp.state = 'crawling';
+                sp.landPause = 0.16;
+                const pos = getSpiderScreenPos(sp);
+                for (let d = 0; d < 6; d++) {
+                  this.bloodParticles.push({
+                    x: pos.x + randInt(-6, 6), y: pos.groundY,
+                    vx: randInt(-28, 28), vy: randInt(-24, -6),
+                    size: 2, life: 0.24, color: '#585258',
+                  });
+                }
+              }
+            } else {
+              if (sp.landPause > 0) { sp.landPause -= dt; continue; }
+              // Slight squeeze slowdown right between closed iron bars (gives 1 frantic final click chance, NEVER stops them!)
+              const squeezing = gateClosedNow && sp.z >= 0.87 && sp.z < 0.98;
+              const effSpeed = squeezing ? sp.speed * 0.56 : sp.speed;
+              sp.z += effSpeed * dt;
+              // Organic weaving scuttle toward the doorway
+              const weave = Math.cos(sp.animTime * sp.weaveFreq + sp.weavePhase) * sp.weaveAmp * dt;
+              sp.laneX = Math.max(-92, Math.min(92, sp.laneX + weave));
+              if (sp.z >= 1.0) {
+                this.spiders.splice(si, 1);
+                this.spidersIn += 1;
+                audio.playSpiderBreach(this.spidersIn);
+                haptic([45, 25, 55]);
+                this._triggerShake(0.32, 4.6);
+                this.vhsGlitch = Math.max(this.vhsGlitch, 0.58);
+                this._syncHUD();
+                if (this.spidersIn >= MAX_SPIDERS_FAIL) {
+                  audio.playDeathSplatter();
+                  haptic([110, 35, 190]);
+                  this._triggerShake(0.75, 8.8);
+                  this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
+                  this.phase = 'DEATH';
+                  this.death = {
+                    timer: 0, dur: 1.55, kind: 'spider',
+                    reason: '已有 3 只走地蜘蛛钻进了铁门内',
+                  };
+                  return;
+                } else {
+                  this._showBanner(`警告：走地蜘蛛钻进铁门了！（${this.spidersIn}/3）点击屏幕消灭！`, 'danger', 1.8);
+                }
+              }
+            }
+          }
         }
 
         const rm = this.entities.some((e) => e.isMonster && e.state === 'running'), rh = this.entities.some((e) => !e.isMonster && e.state === 'running');
@@ -3105,6 +4349,7 @@
                   ent.z = 0.88;
                   ent.laneX = (victim.laneX || 0) + (victim.laneX > 0 ? -14 : 14);
                   audio.playOutsideAttack(ent.kind === 'chainsaw');
+                  this._damageGate(1, 160 + (victim.laneX || 0), 135);
                   haptic([45, 25, 65]);
                   this._triggerShake(0.55, 5.0);
                   this.vhsGlitch = Math.max(this.vhsGlitch, 0.75);
@@ -3143,7 +4388,8 @@
                 } else {
                   ent.state = 'bar_press';
                   ent.pressTimer = 0.62;
-                  audio.playGateClose(true); this._triggerShake(0.26, 3.6); this.hitFlash = 0.22;
+                  this._damageGate(1, 160 + (ent.laneX || 0), 118);
+                  audio.playGateClose(true, this.gateDamage); this._triggerShake(0.26, 3.6); this.hitFlash = 0.22;
                 }
               }
             } else if (ent.state === 'attacking_human') {
@@ -3204,6 +4450,7 @@
                   this.hitFlash = 0.22;
                   this.vhsGlitch = Math.max(this.vhsGlitch, 0.55);
                   this.barBloodCount += 1;
+                  this._damageGate(1, 160 + (ent.laneX || 0), 124);
                   if (ent.kind === 'chainsaw') this._spawnSparkBurst(160 + (ent.laneX || 0), 128, 12);
                   else this._spawnBloodBurst(160 + (ent.laneX || 0), 135, 10, 65);
                 } else {
@@ -3219,6 +4466,7 @@
               if (ent.rattleSfxTimer <= 0) {
                 ent.rattleSfxTimer = 0.4;
                 audio.playGateRattle(ent.kind === 'chainsaw');
+                this._damageGate(0.6, 160 + (ent.laneX || 0), 128);
                 this._triggerShake(0.18, 2.8);
                 this.hitFlash = 0.14;
                 if (ent.kind === 'chainsaw') this._spawnSparkBurst(160 + (ent.laneX || 0), 134, 10);
@@ -3248,7 +4496,10 @@
         if (this.shakeTime > 0) ctx.translate(Math.round(sx * 0.55), Math.round(sy * 0.55));
 
         drawBackground(ctx, this.time, this.lampPower, this.dangerRed, this.lightning, this.gateBloodStains, this.ghostWindowTimer > 0, this.alleyEyesAlpha);
+        drawSpiderSplats(ctx, this.spiderSplats);
         this.entities.slice().sort((a, b) => a.z - b.z).forEach((ent) => drawEntity(ctx, ent, this.time));
+        // Spiders outside the iron gate bars (z < 0.90)
+        this.spiders.filter((s) => s.z < 0.90).sort((a, b) => a.z - b.z).forEach((sp) => drawSpider(ctx, sp, this.time));
         this.bloodParticles.forEach((p) => { px(ctx, p.x, p.y, p.size, p.size, p.color); });
         drawNightRain(ctx, this.time, this.lightning);
 
@@ -3256,9 +4507,16 @@
           const j = this.jumpscare, sp = j.timer <= j.freezeDur ? 0 : Math.min(1, (j.timer - j.freezeDur) / j.slideDur);
           drawJumpscareFace(ctx, j.kind, sp, this.time, j.timer <= j.freezeDur ? 5.5 : 1.2);
         }
-        drawIronGate(ctx, this.gateOpenRatio, sx, sy, this.hitFlash, this.barBloodCount);
-        if (this.phase === 'PLAYING') drawEntityShouts(ctx, this.entities);
+        drawIronGate(ctx, this.gateLeftRatio, this.gateRightRatio, sx, sy, this.hitFlash, this.barBloodCount, this.gateDamage, this.time, this.gateWobble, this.gateFluids);
+        // Spiders squeezing straight through the iron gate bar gaps (z >= 0.90)!
+        this.spiders.filter((s) => s.z >= 0.90).sort((a, b) => a.z - b.z).forEach((sp) => drawSpider(ctx, sp, this.time));
+        if (this.scannerTimer > 0 && this.phase === 'PLAYING') {
+          drawNightVisionThermalOverlay(ctx, this.entities, this.spiders, this.time, this.scannerTimer, SCANNER_DURATION);
+        }
+        drawTapMarks(ctx, this.tapMarks);
+        if (this.phase === 'PLAYING' && this.scannerTimer <= 0) drawEntityShouts(ctx, this.entities);
         drawSecurityCamHud(ctx, this.time, this.vhsGlitch);
+        if (this.level >= 2 && this.phase === 'PLAYING') drawSpiderAlertHud(ctx, this.spiders.length, this.spidersIn, this.time);
 
         if (this.dangerRed > 0.25 && this.phase === 'PLAYING') {
           const pulse = (0.16 + Math.sin(this.time * 15) * 0.09) * this.dangerRed;
