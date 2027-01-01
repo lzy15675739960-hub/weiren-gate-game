@@ -156,6 +156,7 @@
     .qa-btn-cyan:hover { background: #163b42; border-color: #62e8f2; color: #ffffff; }
     .qa-btn-gold { border-color: #a67c24; color: #ffe89e; background: #291e0b; }
     .qa-btn-gold:hover { background: #402e0f; border-color: #f7ca54; color: #ffffff; }
+    body.has-local-qa .overlay-clear.is-victory { padding-top: 86px; }
     @media (max-width: 720px) { .local-qa-bar { display: none !important; } }
 
     .pause-actions {
@@ -226,6 +227,87 @@
       image-rendering: -webkit-crisp-edges;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
+    }
+
+    /* High-resolution crisp dialogue bubble overlay (keeps sprites pixel-art while making Chinese dialogue razor-sharp!) */
+    .speech-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      padding: 3px 8px;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: clamp(11px, 1.5vw, 13.5px);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      border: 1.5px solid #e63940;
+      border-top-width: 2px;
+      background: rgba(16, 6, 9, 0.92);
+      color: #ffe6e9;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.85), 0 4px 12px rgba(0, 0, 0, 0.55);
+      will-change: left, top, opacity;
+    }
+    .speech-bubble.hidden { display: none; }
+    .speech-bubble.align-right { transform: translate(-100%, -100%); }
+
+    .speech-bubble.tone-plea {
+      background: rgba(28, 21, 7, 0.95);
+      border-color: #f7c94c;
+      color: #fff7d6;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.88), 0 0 10px rgba(247, 201, 76, 0.25);
+    }
+    .speech-bubble.tone-mauled {
+      background: rgba(110, 6, 12, 0.97);
+      border-color: #ff2b32;
+      color: #ffffff;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.9), 0 0 14px rgba(255, 36, 44, 0.55);
+    }
+    .speech-bubble.tone-monster {
+      background: rgba(36, 4, 9, 0.95);
+      border-color: #ff1e2e;
+      color: #ffbfc6;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.9), 0 0 12px rgba(255, 24, 38, 0.32);
+    }
+    .speech-bubble.tone-mimic {
+      background: rgba(18, 7, 10, 0.93);
+      border-color: #d95256;
+      color: #ffe2e4;
+    }
+    .speech-bubble.tone-soldier {
+      background: rgba(7, 28, 34, 0.96);
+      border-color: #62f2d8;
+      color: #dcfff9;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.88), 0 0 12px rgba(98, 242, 216, 0.35);
+    }
+    .speech-bubble.tone-soldier-ok {
+      background: rgba(8, 38, 28, 0.96);
+      border-color: #4effa0;
+      color: #d2ffe6;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.88), 0 0 14px rgba(78, 255, 160, 0.42);
+    }
+    .speech-bubble.has-tail::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      bottom: -6px;
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid #62f2d8;
+    }
+
+    @media (max-width: 720px) {
+      .speech-bubble { font-size: 11px; padding: 2px 6px; letter-spacing: 0.2px; }
     }
 
     .scanlines {
@@ -521,9 +603,7 @@
     }
 
     .overlay-clear.is-victory {
-      background:
-        radial-gradient(ellipse at 50% 24%, rgba(255, 198, 72, 0.34) 0%, rgba(118, 42, 16, 0.56) 36%, rgba(14, 7, 9, 0.96) 76%),
-        linear-gradient(180deg, #1b0d14 0%, #2a1410 48%, #100809 100%);
+      background: #120a14;
     }
 
     .victory-fx-canvas {
@@ -533,7 +613,10 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
       image-rendering: pixelated;
+      image-rendering: crisp-edges;
       z-index: 0;
     }
     .overlay-clear.is-victory .victory-fx-canvas { display: block; }
@@ -543,165 +626,173 @@
     .v-corner, .victory-crest { display: none; }
 
     .victory-card {
-      max-width: 560px;
-      padding: 26px 26px 24px;
-      border: 3px solid #f7ca54;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 212, 92, 0.32) 0%, rgba(88, 28, 12, 0.35) 38%, rgba(18, 10, 9, 0.96) 78%),
-        linear-gradient(180deg, #24130d 0%, #140b0a 100%);
+      max-width: 556px;
+      padding: 28px 28px 26px;
+      border: 4px solid #f5c342;
+      background-color: #190e0c;
+      background-image:
+        repeating-conic-gradient(#1f110e 0% 25%, #150b09 0% 50%);
+      background-size: 8px 8px;
       box-shadow:
-        inset 0 0 0 3px #170d08,
-        inset 0 0 0 5px rgba(248, 202, 82, 0.42),
-        inset 0 24px 48px rgba(255, 205, 86, 0.14),
-        0 0 0 1px rgba(255, 238, 166, 0.45),
-        0 0 65px rgba(248, 186, 56, 0.45),
-        0 24px 64px rgba(0, 0, 0, 0.96);
-      overflow: hidden;
-      animation: victoryCardRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        inset 4px 4px 0 #ffe98a,
+        inset -4px -4px 0 #8a4b09,
+        inset 0 0 0 8px #120907,
+        inset 0 0 0 11px #c4841c,
+        0 0 0 4px #6b3806,
+        0 0 0 8px #080403,
+        12px 12px 0 4px rgba(0, 0, 0, 0.78);
+      overflow: visible;
+      animation: victoryCardPop 0.36s steps(6, end) both;
     }
 
-    @keyframes victoryCardRise {
-      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+    @keyframes victoryCardPop {
+      0% { opacity: 0; transform: translateY(16px) scale(0.94); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .victory-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(115deg, transparent 30%, rgba(255, 240, 178, 0.14) 48%, rgba(255, 250, 224, 0.24) 50%, transparent 66%);
-      transform: translateX(-120%);
-      animation: goldSheenSweep 4.2s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    @keyframes goldSheenSweep {
-      0%, 56% { transform: translateX(-125%); }
-      82%, 100% { transform: translateX(125%); }
     }
 
     .victory-card .v-corner {
       display: block;
       position: absolute;
-      width: 22px;
-      height: 22px;
+      width: 16px;
+      height: 16px;
+      background: #f5c342;
+      border: 2px solid #080403;
+      box-shadow: inset 2px 2px 0 #fff4b8, inset -2px -2px 0 #8a4b09;
       pointer-events: none;
-      z-index: 3;
+      z-index: 4;
     }
-    .victory-card .v-corner::before,
     .victory-card .v-corner::after {
       content: '';
       position: absolute;
-      background: #ffe48a;
-      box-shadow: 0 0 8px rgba(255, 220, 102, 0.85);
+      inset: 3px;
+      background: #d91c24;
+      box-shadow: inset 1px 1px 0 #ff8c90;
     }
-    .victory-card .v-corner::before { width: 16px; height: 3px; }
-    .victory-card .v-corner::after { width: 3px; height: 16px; }
-    .v-corner.tl { top: 8px; left: 8px; }
-    .v-corner.tl::before { top: 0; left: 0; }
-    .v-corner.tl::after { top: 0; left: 0; }
-    .v-corner.tr { top: 8px; right: 8px; }
-    .v-corner.tr::before { top: 0; right: 0; }
-    .v-corner.tr::after { top: 0; right: 0; }
-    .v-corner.bl { bottom: 8px; left: 8px; }
-    .v-corner.bl::before { bottom: 0; left: 0; }
-    .v-corner.bl::after { bottom: 0; left: 0; }
-    .v-corner.br { bottom: 8px; right: 8px; }
-    .v-corner.br::before { bottom: 0; right: 0; }
-    .v-corner.br::after { bottom: 0; right: 0; }
+    .v-corner.tl { top: -8px; left: -8px; }
+    .v-corner.tr { top: -8px; right: -8px; }
+    .v-corner.bl { bottom: -8px; left: -8px; }
+    .v-corner.br { bottom: -8px; right: -8px; }
 
     .victory-card .victory-crest {
       display: block;
       width: 196px;
       height: 78px;
-      margin: -4px auto 8px;
-      filter: drop-shadow(0 0 14px rgba(255, 206, 72, 0.72));
-      animation: crestFloat 3.2s ease-in-out infinite;
+      margin: -2px auto 10px;
+      image-rendering: pixelated;
+      filter: drop-shadow(4px 4px 0 #260f03);
+      animation: crestPixelBob 1.4s steps(2, end) infinite;
     }
 
-    @keyframes crestFloat {
+    @keyframes crestPixelBob {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-4px); }
     }
 
-    .v-star { animation: vStarPulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    .v-star-2 { animation-delay: 0.25s; }
-    .v-star-3 { animation-delay: 0.5s; }
-    .v-star-4 { animation-delay: 0.75s; }
-    .v-star-5 { animation-delay: 1.0s; }
-    @keyframes vStarPulse {
-      0%, 100% { opacity: 0.85; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.16); }
+    .v-star { animation: vStarBlink 1.2s steps(2, end) infinite; transform-box: fill-box; transform-origin: center; }
+    .v-star-2 { animation-delay: 0.2s; }
+    .v-star-3 { animation-delay: 0.4s; }
+    .v-star-4 { animation-delay: 0.6s; }
+    .v-star-5 { animation-delay: 0.8s; }
+    @keyframes vStarBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
     }
 
     .victory-card .eyebrow {
       display: inline-block;
       padding: 4px 16px;
-      margin-bottom: 10px;
-      background: linear-gradient(90deg, rgba(128, 22, 16, 0.92), rgba(176, 36, 20, 0.96), rgba(128, 22, 16, 0.92));
-      border: 1px solid #f7ca54;
-      box-shadow: 0 0 16px rgba(248, 192, 66, 0.35), inset 0 1px 0 rgba(255, 240, 178, 0.45);
-      color: #ffefc0;
+      margin-bottom: 12px;
+      background: #9e161b;
+      border: 3px solid #f5c342;
+      box-shadow:
+        inset 2px 2px 0 #cf2b31,
+        inset -2px -2px 0 #5c090d,
+        4px 4px 0 #090403;
+      color: #fff2be;
       font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 2.5px;
+      font-weight: 900;
+      letter-spacing: 2px;
     }
 
     .victory-card .clear-title {
-      font-size: clamp(30px, 6.8vw, 42px);
+      font-size: clamp(30px, 6.6vw, 42px);
       letter-spacing: 5px;
-      margin-bottom: 16px;
-      text-shadow: none;
-      background: linear-gradient(180deg, #fffbe2 0%, #ffe47a 42%, #f2a922 76%, #ffeb99 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 3px 0 #5c3305) drop-shadow(0 0 22px rgba(255, 208, 76, 0.78));
+      margin-bottom: 18px;
+      background: none;
+      -webkit-background-clip: initial;
+      background-clip: initial;
+      filter: none;
+      color: #ffe66e;
+      text-shadow:
+        -2px -2px 0 #4d2204,
+         2px -2px 0 #4d2204,
+        -2px  2px 0 #4d2204,
+         2px  2px 0 #4d2204,
+         0px  3px 0 #cc7a0e,
+         0px  6px 0 #6b3404,
+         4px  7px 0 #140702;
     }
 
-    .victory-card .stats-grid { gap: 10px; margin-bottom: 16px; }
+    .victory-card .stats-grid { gap: 10px; margin-bottom: 18px; }
     .victory-card .stat-box {
-      background: linear-gradient(180deg, rgba(46, 28, 14, 0.88) 0%, rgba(16, 10, 9, 0.95) 100%);
-      border: 1px solid rgba(245, 198, 78, 0.65);
-      box-shadow: inset 0 1px 0 rgba(255, 236, 166, 0.32), 0 4px 12px rgba(0, 0, 0, 0.55);
-      padding: 11px 6px;
+      background: #120a09;
+      border: 3px solid #c98e26;
+      box-shadow:
+        inset 2px 2px 0 #ffe482,
+        inset -2px -2px 0 #5c3306,
+        4px 4px 0 #080403;
+      padding: 10px 6px;
     }
-    .victory-card .stat-label { color: #d8c092; font-size: 12px; }
-    .victory-card .stat-val { font-size: 18px; text-shadow: 0 0 10px rgba(255, 224, 130, 0.3); }
+    .victory-card .stat-label { color: #dec48e; font-size: 12px; font-weight: 700; }
+    .victory-card .stat-val { font-size: 18px; text-shadow: 2px 2px 0 #080403; }
 
     .victory-card .clear-desc {
-      color: #fff2d6;
-      font-size: 14.5px;
-      font-weight: 600;
+      color: #fff1cf;
+      font-size: 14px;
+      font-weight: 700;
       line-height: 1.6;
       margin-bottom: 20px;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+      text-shadow: 2px 2px 0 #080403;
     }
 
     .victory-card .primary-btn {
       position: relative;
-      overflow: hidden;
       min-width: 236px;
-      padding: 14px 32px;
-      background: linear-gradient(180deg, #ffe784 0%, #f0b12c 52%, #c97f10 100%);
-      color: #2b1102;
-      border: 2px solid #fff4bd;
-      box-shadow: 0 4px 0 #6b3d04, 0 0 28px rgba(255, 206, 74, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      padding: 13px 30px;
+      background: #f2b52c;
+      color: #240e02;
+      border: 3px solid #120702;
+      box-shadow:
+        inset 4px 4px 0 #fff1a6,
+        inset -4px -4px 0 #a35d0a,
+        0 6px 0 #5e3004,
+        6px 6px 0 #080403;
       font-size: 18px;
       font-weight: 900;
       letter-spacing: 3px;
     }
     .victory-card .primary-btn:hover {
-      background: linear-gradient(180deg, #fff0a8 0%, #f8bf3d 52%, #da8e18 100%);
-      box-shadow: 0 4px 0 #6b3d04, 0 0 38px rgba(255, 220, 102, 0.9);
+      background: #ffca47;
+      box-shadow:
+        inset 4px 4px 0 #fff9cf,
+        inset -4px -4px 0 #b86c0e,
+        0 6px 0 #5e3004,
+        6px 6px 0 #080403;
     }
-    .victory-card .primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #6b3d04; }
+    .victory-card .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 4px 4px 0 #a35d0a,
+        inset -4px -4px 0 #fff1a6,
+        0 3px 0 #5e3004,
+        4px 4px 0 #080403;
+    }
 
     @media (max-width: 520px) {
-      .victory-card { padding: 20px 14px 18px; }
-      .victory-card .victory-crest { width: 162px; height: 64px; margin-bottom: 6px; }
+      .victory-card { padding: 22px 16px 20px; }
+      .victory-card .victory-crest { width: 162px; height: 64px; margin-bottom: 8px; }
       .victory-card .eyebrow { font-size: 11px; padding: 3px 10px; letter-spacing: 1.5px; }
-      .victory-card .clear-title { font-size: 27px; letter-spacing: 3px; margin-bottom: 12px; }
+      .victory-card .clear-title { font-size: 27px; letter-spacing: 3px; margin-bottom: 14px; }
       .victory-card .clear-desc { font-size: 13px; margin-bottom: 16px; }
       .victory-card .primary-btn { min-width: 210px; font-size: 16px; padding: 12px 24px; }
     }
@@ -1022,6 +1113,7 @@
           <canvas id="game-canvas" width="320" height="200" aria-label="小区铁门游戏画面"></canvas>
           <div class="scanlines" aria-hidden="true"></div>
           <div class="vignette" aria-hidden="true"></div>
+          <div id="speech-layer" class="speech-layer" aria-hidden="true"></div>
           <button id="btn-scanner" class="scanner-btn hidden" type="button" title="热成像仪（每关限用 1 次，快捷键 E）">
             <svg class="scanner-icon" viewBox="0 0 26 18" aria-hidden="true">
               <rect x="1" y="4" width="24" height="11" fill="#092114" stroke="#4eff9c" stroke-width="1.6"/>
@@ -3826,29 +3918,7 @@
         ctx.fillText(`×${count}`, bx + 24, by + 38.5);
       }
 
-      // 3) Warm pixel speech bubble right above the Special Forces guard!
-      if (thanking) {
-        const fade = Math.min(1, thankTimer / 0.45);
-        const msg = speechText || '谢谢你，我会保护你的！';
-        ctx.font = 'bold 8px monospace';
-        const tw = Math.ceil(ctx.measureText(msg).width);
-        const bw = tw + 12;
-        const bh = 16;
-        const sx = Math.min(W - bw - 8, Math.max(110, bx - bw + 32));
-        const sy = by - bh - 7;
-        ctx.globalAlpha = fade;
-        ctx.fillStyle = 'rgba(7, 28, 32, 0.96)';
-        ctx.fillRect(sx, sy, bw, bh);
-        ctx.strokeStyle = '#62f2d8';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(sx + 0.5, sy + 0.5, bw - 1, bh - 1);
-        // Little pixel pointer tail aimed down at the soldier's helmet
-        px(ctx, bx + 10, sy + bh, 5, 2, 'rgba(7, 28, 32, 0.96)');
-        px(ctx, bx + 11, sy + bh + 2, 3, 2, '#62f2d8');
-        ctx.fillStyle = '#dcfff9';
-        ctx.textAlign = 'center';
-        ctx.fillText(msg, sx + bw / 2, sy + 11);
-      }
+      // (Speech bubble rendered in crisp high-res #speech-layer!)
       ctx.restore();
     }
 
@@ -3922,18 +3992,6 @@
             px(ctx, hx - 5, hy - 5, 10, 10, `rgba(255, 245, 180, ${(flashAmt * 0.92).toFixed(2)})`);
             px(ctx, hx - 13, hy - 1, 26, 2, 'rgba(255, 232, 140, 0.9)');
             px(ctx, hx - 1, hy - 13, 2, 26, 'rgba(255, 232, 140, 0.9)');
-          }
-
-          if (target.kind === 'mimic') {
-            ctx.fillStyle = 'rgba(135, 8, 14, 0.92)';
-            ctx.fillRect(baseCx - 24, Math.max(22, ty - 42), 48, 12);
-            ctx.strokeStyle = '#ff4a52';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(baseCx - 23.5, Math.max(22, ty - 42) + 0.5, 47, 11);
-            ctx.fillStyle = '#fff0f0';
-            ctx.font = 'bold 7px monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText('伪人暴露!', baseCx, Math.max(22, ty - 42) + 8.5);
           }
         } else {
           // SHOT 3 DETONATION: Massive pixel crimson blood-plasma explosion cloud + shockwave + flooding red floor!
@@ -4088,23 +4146,7 @@
         });
       }
 
-      // Crisp tactical callout bubble above the Special Forces soldier
-      if (t >= 0.06 && t < dur - 0.08) {
-        const confirmed = t >= 0.66;
-        const msg = confirmed ? '怪物已击毙!' : '掩护! 开火!';
-        const bw = confirmed ? 64 : 58;
-        const bx = Math.min(W - bw - 8, Math.max(170, sx - 2));
-        const by = Math.max(18, sy - 20);
-        ctx.fillStyle = confirmed ? 'rgba(9, 36, 28, 0.94)' : 'rgba(10, 24, 34, 0.94)';
-        ctx.fillRect(bx, by, bw, 14);
-        ctx.strokeStyle = confirmed ? '#4effa0' : '#57d7e8';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, 13);
-        ctx.fillStyle = confirmed ? '#c8ffe2' : '#d6fbff';
-        ctx.font = 'bold 8px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(msg, bx + bw / 2, by + 10);
-      }
+      // (Tactical callout bubble rendered cleanly in high-res #speech-layer!)
 
       // Cyan tactical border pulse around viewport
       ctx.strokeStyle = `rgba(87, 199, 212, ${Math.max(0, (1 - p) * 0.9).toFixed(2)})`;
@@ -4407,15 +4449,14 @@
       if (z < 0.34) { ctx.fillStyle = `rgba(8,10,16,${(((0.34 - z) / 0.34) * 0.72).toFixed(2)})`; ctx.fillRect(dx, dy, drawW, drawH); }
     }
 
-    function drawEntityShouts(ctx, entities) {
+    function collectEntitySpeechBubbles(entities) {
+      const bubbles = [];
       const placed = [];
       const ordered = entities.slice().sort((a, b) => {
         const pa = a.state === 'under_attack' ? 3 : (a.state === 'blocked_wait' ? 2 : 1);
         const pb = b.state === 'under_attack' ? 3 : (b.state === 'blocked_wait' ? 2 : 1);
         return pa !== pb ? pb - pa : b.z - a.z;
       });
-      ctx.font = 'bold 7px monospace';
-      ctx.textAlign = 'center';
       for (let i = 0; i < ordered.length; i++) {
         const entity = ordered[i];
         const z = Math.max(0, Math.min(1.08, entity.z)), curve = Math.pow(z, 1.38);
@@ -4446,30 +4487,29 @@
           : Math.max(10, Math.round(baseH * scale));
         const dy = Math.round(footY - drawH);
 
-        const textW = Math.ceil(ctx.measureText(activeShout).width);
-        const bw = Math.max(38, textW + 10);
-        const bx = Math.max(18, Math.min(W - 18 - bw, cx - Math.round(bw / 2)));
-        let by = Math.max(24, Math.min(H - 22, dy - 14));
+        const estW = Math.min(130, Math.max(46, activeShout.length * 8.2 + 12));
+        let anchorX = Math.max(14 + estW * 0.5, Math.min(W - 14 - estW * 0.5, cx));
+        let anchorY = Math.max(26, Math.min(H - 12, dy - 4));
         for (let p = 0; p < placed.length; p++) {
           const other = placed[p];
-          if (Math.abs(by - other.y) < 13 && bx < other.x + other.w + 4 && bx + bw + 4 > other.x) {
-            by = other.y - 14 >= 22 ? other.y - 14 : Math.min(H - 20, other.y + 14);
+          if (Math.abs(anchorY - other.y) < 17 && Math.abs(anchorX - other.x) < (estW + other.w) * 0.5 + 4) {
+            anchorY = anchorY - 18 >= 24 ? anchorY - 18 : Math.min(H - 10, anchorY + 18);
           }
         }
-        placed.push({ x: bx, y: by, w: bw });
+        placed.push({ x: anchorX, y: anchorY, w: estW });
 
         const isHumanPlea = entity.state === 'blocked_wait';
         const isMauled = entity.state === 'under_attack';
         const isTrueMonster = entity.isMonster && entity.kind !== 'mimic';
-        const eerieJx = isTrueMonster ? Math.round((Math.random() - 0.5) * 1.6) : 0;
-        const eerieJy = isTrueMonster ? Math.round((Math.random() - 0.5) * 1.2) : 0;
-        const rbx = bx + eerieJx, rby = by + eerieJy;
-        px(ctx, rbx - 1, rby - 1, bw + 2, 13, 'rgba(0, 0, 0, 0.90)');
-        px(ctx, rbx, rby, bw, 11, isMauled ? 'rgba(98, 5, 10, 0.97)' : (isHumanPlea ? 'rgba(26, 20, 8, 0.96)' : (isTrueMonster ? 'rgba(38, 4, 9, 0.96)' : 'rgba(20, 6, 9, 0.95)')));
-        px(ctx, rbx, rby, bw, 1, isMauled ? '#ff242a' : (isHumanPlea ? '#ffd258' : (isTrueMonster ? '#ff1e2e' : (entity.kind === 'mimic' ? '#dc5252' : '#ff3232'))));
-        ctx.fillStyle = isMauled ? '#ffffff' : (isHumanPlea ? '#fff6d4' : (isTrueMonster ? '#ffb5bc' : '#ffdfe2'));
-        ctx.fillText(activeShout, rbx + Math.round(bw / 2), rby + 8);
+        const tone = isMauled ? 'tone-mauled'
+          : (isHumanPlea ? 'tone-plea'
+            : (isTrueMonster ? 'tone-monster'
+              : (entity.kind === 'mimic' ? 'tone-mimic' : 'tone-human')));
+        const jx = isTrueMonster ? (Math.random() - 0.5) * 1.4 : 0;
+        const jy = isTrueMonster ? (Math.random() - 0.5) * 1.0 : 0;
+        bubbles.push({ text: activeShout, x: anchorX + jx, y: anchorY + jy, tone, opacity: 1, alignRight: false, tail: false });
       }
+      return bubbles;
     }
 
     // ==================== 2.5 CRAWLING HORROR SPIDERS (PIXEL ART + HITBOX + SPLAT + TAP FEEDBACK) ====================
@@ -4984,54 +5024,120 @@
       _resize() {
         if (!this.canvas) return;
         const rect = this.canvas.getBoundingClientRect();
-        const scale = 0.5; // crisp retro pixel resolution scaled cleanly across viewport
-        this.w = Math.max(240, Math.round((rect.width || window.innerWidth) * scale));
-        this.h = Math.max(180, Math.round((rect.height || window.innerHeight) * scale));
+        // True chunky retro pixel grid (4x pixel magnification matching our 320x200 game canvas!)
+        const scale = 0.25;
+        this.w = Math.max(160, Math.round((rect.width || window.innerWidth) * scale));
+        this.h = Math.max(120, Math.round((rect.height || window.innerHeight) * scale));
         this.canvas.width = this.w;
         this.canvas.height = this.h;
         if (this.ctx) this.ctx.imageSmoothingEnabled = false;
+        this._buildPixelBackdrop();
+      }
+
+      _buildPixelBackdrop() {
+        // Pre-render authentic 16-bit dithered pixel dawn sky + rising pixel sun + apartment skyline silhouettes!
+        const off = document.createElement('canvas');
+        off.width = this.w; off.height = this.h;
+        const c = off.getContext('2d');
+        c.imageSmoothingEnabled = false;
+        const w = this.w, h = this.h;
+        const bands = ['#120a16', '#211024', '#3b1826', '#612520', '#8f3e1d', '#bd6422', '#e09630'];
+        const bandH = Math.ceil(h / bands.length);
+        for (let i = 0; i < bands.length; i++) {
+          const y0 = i * bandH;
+          c.fillStyle = bands[i];
+          c.fillRect(0, y0, w, bandH + 1);
+          // 16-bit 2x2 pixel checkerboard dithering transition into next dawn band!
+          if (i < bands.length - 1) {
+            c.fillStyle = bands[i + 1];
+            for (let dy = 0; dy < 4; dy++) {
+              for (let x = (dy % 2); x < w; x += 2) {
+                if (dy >= 2 || (x % 4 === (dy % 2))) c.fillRect(x, y0 + bandH - 4 + dy, 1, 1);
+              }
+            }
+          }
+        }
+        // Stepped pixel-art rising golden dawn sun glowing behind the trophy card!
+        const sx = Math.round(w * 0.5), sy = Math.round(h * 0.72);
+        const sunRings = [
+          [Math.round(Math.min(w, h) * 0.44), '#9e4b1e'],
+          [Math.round(Math.min(w, h) * 0.34), '#cc7424'],
+          [Math.round(Math.min(w, h) * 0.24), '#f0a630'],
+          [Math.round(Math.min(w, h) * 0.15), '#ffd866'],
+        ];
+        sunRings.forEach(([r, col]) => {
+          c.fillStyle = col;
+          for (let dy = -r; dy <= r; dy++) {
+            const hw = Math.round(Math.sqrt(Math.max(0, r * r - dy * dy)));
+            if (hw > 0) c.fillRect(sx - hw, sy + dy, hw * 2, 1);
+          }
+        });
+        // Pixel apartment community skyline silhouettes across bottom edge (with warm morning lights!)
+        const bldgs = [
+          [0.00, 0.13, 0.32], [0.11, 0.12, 0.24], [0.22, 0.14, 0.38],
+          [0.35, 0.11, 0.20], [0.54, 0.11, 0.22], [0.64, 0.14, 0.36],
+          [0.77, 0.12, 0.26], [0.87, 0.14, 0.34],
+        ];
+        bldgs.forEach(([rx, rw, rh], bi) => {
+          const bx = Math.floor(rx * w), bw = Math.ceil(rw * w), bh = Math.round(rh * h);
+          const by = h - bh;
+          c.fillStyle = '#0e070c';
+          c.fillRect(bx, by, bw, bh);
+          c.fillStyle = '#24131a';
+          c.fillRect(bx, by, bw, 2); // sunlit rooftop rim
+          // Cozy lit apartment windows (safe residents waking up to dawn!)
+          for (let wy = by + 5; wy < h - 6; wy += 6) {
+            for (let wx = bx + 3; wx < bx + bw - 4; wx += 5) {
+              if (((wx * 7 + wy * 13 + bi * 5) % 5) < 3) {
+                c.fillStyle = ((wx + wy) % 2 === 0) ? '#ffe478' : '#ffb84d';
+                c.fillRect(wx, wy, 2, 3);
+              }
+            }
+          }
+        });
+        this.backdropCanvas = off;
       }
 
       _seedAmbience() {
-        const colors = ['#ffe478', '#ffad3b', '#ff6478', '#5bf2a8', '#72eaff', '#fff8d6'];
+        const colors = ['#ffe478', '#ffad3b', '#ff596e', '#56f09e', '#6be8ff', '#fff8d6'];
         this.confetti = [];
-        for (let i = 0; i < 64; i++) {
+        for (let i = 0; i < 42; i++) {
           this.confetti.push({
             x: Math.random() * this.w,
             y: Math.random() * this.h,
-            vx: (Math.random() - 0.5) * 18,
-            vy: 14 + Math.random() * 24,
-            w: 2 + Math.floor(Math.random() * 3),
-            h: 2 + Math.floor(Math.random() * 2),
+            vx: (Math.random() - 0.5) * 10,
+            vy: 8 + Math.random() * 14,
+            w: 2,
+            h: i % 2 === 0 ? 2 : 1,
             phase: Math.random() * Math.PI * 2,
             color: colors[i % colors.length],
           });
         }
         this.stars = [];
-        for (let i = 0; i < 34; i++) {
+        for (let i = 0; i < 24; i++) {
           this.stars.push({
             x: Math.round(Math.random() * this.w),
-            y: Math.round(Math.random() * this.h),
+            y: Math.round(Math.random() * this.h * 0.65),
             phase: Math.random() * Math.PI * 2,
-            speed: 2.0 + Math.random() * 3.2,
-            size: Math.random() > 0.55 ? 3 : 2,
+            speed: 2.2 + Math.random() * 2.8,
+            size: Math.random() > 0.55 ? 2 : 1,
           });
         }
       }
 
       _explode(x, y, mainColor) {
         const accents = [mainColor, '#fff8cf', '#ffc745'];
-        const count = 28;
+        const count = 20;
         for (let i = 0; i < count; i++) {
-          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
-          const spd = 28 + Math.random() * 58;
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+          const spd = 16 + Math.random() * 34;
           this.sparks.push({
             x, y,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 8,
+            vy: Math.sin(ang) * spd - 4,
             life: 0.72 + Math.random() * 0.55,
             maxLife: 1.25,
-            size: Math.random() > 0.45 ? 2 : 3,
+            size: i % 3 === 0 ? 2 : 1,
             color: accents[i % accents.length],
           });
         }
@@ -5043,48 +5149,34 @@
         this.lastTs = ts;
         this.t += dt;
         const ctx = this.ctx, w = this.w, h = this.h;
-        ctx.clearRect(0, 0, w, h);
 
-        // 1) Rotating golden dawn sunburst rays radiating from behind the victory card
-        ctx.save();
-        const cx = w * 0.5, cy = h * 0.44;
-        const maxR = Math.hypot(w, h) * 0.78;
-        const rays = 14;
-        for (let i = 0; i < rays; i++) {
-          const a0 = this.t * 0.14 + (i * Math.PI * 2) / rays;
-          const a1 = a0 + Math.PI / (rays * 1.45);
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + Math.cos(a0) * maxR, cy + Math.sin(a0) * maxR);
-          ctx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
-          ctx.closePath();
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 212, 88, 0.075)' : 'rgba(255, 166, 56, 0.045)';
-          ctx.fill();
-        }
-        ctx.restore();
+        // 1) Draw authentic 16-bit dithered pixel dawn sky + rising sun + pixel community skyline!
+        if (this.backdropCanvas) ctx.drawImage(this.backdropCanvas, 0, 0);
+        else ctx.clearRect(0, 0, w, h);
 
-        // 2) Twinkling 4-point pixel stars
+        // 2) Crisp stepped 4-point pixel twinkling stars in the upper dawn sky
         this.stars.forEach((st) => {
-          const alpha = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(this.t * st.speed + st.phase));
-          ctx.fillStyle = `rgba(255, 242, 182, ${alpha.toFixed(2)})`;
+          const on = Math.sin(this.t * st.speed + st.phase) > -0.15;
+          if (!on) return;
+          ctx.fillStyle = Math.sin(this.t * st.speed + st.phase) > 0.5 ? '#fffbe0' : '#ffd878';
           const sz = st.size;
           ctx.fillRect(st.x, st.y - sz, 1, sz * 2 + 1);
           ctx.fillRect(st.x - sz, st.y, sz * 2 + 1, 1);
         });
 
-        // 3) Launch & update flanking pixel fireworks
+        // 3) Launch & update flanking chunky 16-bit pixel fireworks
         this.nextLaunch -= dt;
         if (this.nextLaunch <= 0) {
-          this.nextLaunch = 0.55 + Math.random() * 0.65;
+          this.nextLaunch = 0.52 + Math.random() * 0.62;
           const leftSide = Math.random() < 0.5;
           const fx = leftSide ? w * (0.08 + Math.random() * 0.24) : w * (0.68 + Math.random() * 0.24);
           const pal = ['#ffe26a', '#ff5e78', '#56f09e', '#68e6ff', '#ffad42'];
           this.fireworks.push({
             x: fx,
-            y: h + 6,
-            vx: (Math.random() - 0.5) * 16,
-            vy: -(115 + Math.random() * 55),
-            targetY: h * (0.14 + Math.random() * 0.34),
+            y: h + 4,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -(66 + Math.random() * 34),
+            targetY: h * (0.12 + Math.random() * 0.34),
             color: pal[Math.floor(Math.random() * pal.length)],
           });
         }
@@ -5092,42 +5184,40 @@
           const fw = this.fireworks[i];
           fw.x += fw.vx * dt;
           fw.y += fw.vy * dt;
-          fw.vy += 45 * dt;
-          ctx.fillStyle = '#fff4c2';
-          ctx.fillRect(Math.round(fw.x), Math.round(fw.y), 2, 4);
+          fw.vy += 26 * dt;
+          ctx.fillStyle = '#fff8cf';
+          ctx.fillRect(Math.round(fw.x), Math.round(fw.y), 1, 2);
           ctx.fillStyle = fw.color;
-          ctx.fillRect(Math.round(fw.x), Math.round(fw.y + 4), 2, 5);
-          if (fw.y <= fw.targetY || fw.vy >= -15) {
+          ctx.fillRect(Math.round(fw.x), Math.round(fw.y + 2), 1, 3);
+          if (fw.y <= fw.targetY || fw.vy >= -8) {
             this._explode(fw.x, fw.y, fw.color);
             this.fireworks.splice(i, 1);
           }
         }
 
-        // 4) Firework spark embers
+        // 4) Chunky pixel firework spark bursts (stepped alpha — no smooth blur!)
         for (let i = this.sparks.length - 1; i >= 0; i--) {
           const sp = this.sparks[i];
           sp.x += sp.vx * dt;
           sp.y += sp.vy * dt;
           sp.vx *= Math.pow(0.28, dt);
-          sp.vy += 52 * dt;
+          sp.vy += 28 * dt;
           sp.life -= dt;
           if (sp.life <= 0) { this.sparks.splice(i, 1); continue; }
-          ctx.globalAlpha = Math.max(0, Math.min(1, sp.life / 0.65));
+          if (sp.life < 0.22 && Math.floor(this.t * 16 + i) % 2 === 0) continue; // classic 16-bit pixel blink fade-out!
           ctx.fillStyle = sp.color;
           ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
         }
-        ctx.globalAlpha = 1;
 
-        // 5) Drifting celebratory golden confetti
+        // 5) Drifting pixel confetti blocks
         this.confetti.forEach((c) => {
-          c.x += (c.vx + Math.sin(this.t * 2.6 + c.phase) * 14) * dt;
+          c.x += (c.vx + Math.sin(this.t * 2.6 + c.phase) * 7) * dt;
           c.y += c.vy * dt;
-          if (c.y > h + 6) { c.y = -6; c.x = Math.random() * w; }
-          if (c.x < -6) c.x = w + 6;
-          if (c.x > w + 6) c.x = -6;
-          const flip = Math.abs(Math.cos(this.t * 5 + c.phase));
+          if (c.y > h + 4) { c.y = -4; c.x = Math.random() * w; }
+          if (c.x < -4) c.x = w + 4;
+          if (c.x > w + 4) c.x = -4;
           ctx.fillStyle = c.color;
-          ctx.fillRect(Math.round(c.x), Math.round(c.y), c.w, Math.max(1, Math.round(c.h * flip)));
+          ctx.fillRect(Math.round(c.x), Math.round(c.y), c.w, c.h);
         });
 
         this.rafId = requestAnimationFrame((t2) => this._tick(t2));
@@ -5141,6 +5231,7 @@
         this.ctx.imageSmoothingEnabled = false;
         this.ui = {
           crtFrame: document.getElementById('crt-frame'),
+          speechLayer: document.getElementById('speech-layer'),
           overlayStart: document.getElementById('overlay-start'),
           overlayClear: document.getElementById('overlay-clear'),
           overlayPause: document.getElementById('overlay-pause'),
@@ -5206,6 +5297,7 @@
         this.soldierThankTimer = 0;
         this.soldierSpeechText = '';
         this.dialogue = new DialogueDeck();
+        this._speechNodes = [];
         this.victoryFx = new VictoryFX(document.getElementById('victory-fx-canvas'));
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this._bindEvents(); this._syncHUD();
@@ -5264,6 +5356,7 @@
         // Show desktop level-jump inspection bar ONLY on local preview URL (127.0.0.1 / localhost)
         const isLocalPreview = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
         if (isLocalPreview && this.ui.localQaBar) {
+          document.body.classList.add('has-local-qa');
           this.ui.localQaBar.classList.remove('hidden');
           this.ui.qaLevelBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -6621,6 +6714,85 @@
         }
       }
 
+      _syncSpeechLayer() {
+        const layer = this.ui.speechLayer;
+        if (!layer) return;
+        let bubbles = [];
+        if (this.phase === 'PLAYING') {
+          if (this.scannerTimer <= 0) {
+            bubbles = collectEntitySpeechBubbles(this.entities);
+          }
+          if (this.soldiers > 0 && this.soldierThankTimer > 0) {
+            const nod = Math.abs(Math.sin(this.time * 9.5)) * -2;
+            const breathe = Math.sin(this.time * 2.5) * 0.9;
+            bubbles.push({
+              text: this.soldierSpeechText || '谢谢你，我会保护你的！',
+              x: 298,
+              y: 149 + breathe + nod,
+              tone: 'tone-soldier',
+              opacity: Math.min(1, this.soldierThankTimer / 0.45),
+              alignRight: true,
+              tail: true,
+            });
+          }
+        } else if (this.phase === 'SOLDIER_DEFEND' && this.soldierDefend) {
+          const sd = this.soldierDefend;
+          const t = sd.timer, dur = sd.dur || 1.45;
+          const target = sd.target;
+          if (target && target.kind === 'mimic' && t < 0.50) {
+            const curve = Math.pow(Math.max(0, Math.min(1.08, target.z)), 1.38);
+            const baseCx = 160 + (target.laneX || -14) * (0.28 + curve * 0.92);
+            const baseFootY = 92 + curve * 96;
+            bubbles.push({
+              text: '伪人暴露！',
+              x: baseCx,
+              y: Math.max(24, baseFootY - 96),
+              tone: 'tone-mauled',
+              opacity: 1,
+              alignRight: false,
+              tail: false,
+            });
+          }
+          if (t >= 0.06 && t < dur - 0.08) {
+            const enterP = Math.min(1, t / 0.13);
+            const exitP = t > 1.10 ? Math.min(1, (t - 1.10) / (dur - 1.10)) : 0;
+            const sx = 226 + (1 - enterP) * 78 + exitP * 82;
+            const sy = 112 + (1 - enterP) * 34 + exitP * 38;
+            const confirmed = t >= 0.56;
+            bubbles.push({
+              text: confirmed ? '怪物已击毙！' : '掩护！开火！',
+              x: Math.min(W - 10, Math.max(210, sx + 48)),
+              y: Math.max(24, sy - 6),
+              tone: confirmed ? 'tone-soldier-ok' : 'tone-soldier',
+              opacity: 1,
+              alignRight: true,
+              tail: false,
+            });
+          }
+        }
+
+        while (this._speechNodes.length < bubbles.length) {
+          const el = document.createElement('div');
+          el.className = 'speech-bubble hidden';
+          layer.appendChild(el);
+          this._speechNodes.push(el);
+        }
+        for (let i = 0; i < this._speechNodes.length; i++) {
+          const el = this._speechNodes[i];
+          if (i < bubbles.length) {
+            const b = bubbles[i];
+            if (el.textContent !== b.text) el.textContent = b.text;
+            const cls = `speech-bubble ${b.tone}${b.alignRight ? ' align-right' : ''}${b.tail ? ' has-tail' : ''}`;
+            if (el.className !== cls) el.className = cls;
+            el.style.left = `${(b.x / W) * 100}%`;
+            el.style.top = `${(b.y / H) * 100}%`;
+            el.style.opacity = String(Number(b.opacity.toFixed(2)));
+          } else if (!el.classList.contains('hidden')) {
+            el.className = 'speech-bubble hidden';
+          }
+        }
+      }
+
       _render() {
         const ctx = this.ctx;
         const sx = this.shakeTime > 0 ? (Math.random() - 0.5) * 2 * this.shakeAmp : 0;
@@ -6652,7 +6824,6 @@
           drawNightVisionThermalOverlay(ctx, this.entities, this.spiders, this.time, this.scannerTimer, SCANNER_DURATION);
         }
         drawTapMarks(ctx, this.tapMarks);
-        if (this.phase === 'PLAYING' && this.scannerTimer <= 0) drawEntityShouts(ctx, this.entities);
         drawSecurityCamHud(ctx, this.time, this.vhsGlitch);
         if (this.phase === 'PLAYING' && this.soldiers > 0) {
           drawSoldierGuardStandby(ctx, this.soldiers, this.time, this.soldierThankTimer, this.soldierSpeechText);
@@ -6673,6 +6844,7 @@
         if (this.phase === 'SOLDIER_DEFEND' && this.soldierDefend) drawSoldierDefense(ctx, this.soldierDefend, this.time);
         if (this.phase === 'DEATH' && this.death) drawDeathOverlay(ctx, Math.min(1, this.death.timer / this.death.dur), this.death.kind);
         ctx.restore();
+        this._syncSpeechLayer();
       }
 
       _loop(ts) {
