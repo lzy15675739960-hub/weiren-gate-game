@@ -107,6 +107,57 @@
     .mini-btn-accent { border-color: #6e3b3f; color: #ffd9dc; background: #261418; }
     .brand-short { display: none; }
 
+    /* Localhost-only desktop QA level switcher bar (hidden automatically on public GitHub Pages) */
+    .local-qa-bar {
+      position: relative;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 5px 10px;
+      background: rgba(16, 18, 24, 0.96);
+      border: 1px solid #4a3b22;
+      box-shadow: inset 0 1px 0 rgba(255, 212, 108, 0.14), 0 4px 14px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
+    }
+    .local-qa-bar.hidden { display: none; }
+    .qa-group { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .qa-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f0c259;
+      letter-spacing: 1px;
+      padding: 2px 6px;
+      background: rgba(84, 54, 14, 0.5);
+      border: 1px solid rgba(240, 194, 89, 0.45);
+      white-space: nowrap;
+    }
+    .qa-btn {
+      background: #171a22;
+      color: #d8dee8;
+      border: 1px solid #3d4454;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .qa-btn:hover { background: #262c3a; border-color: #7c89a6; color: #ffffff; }
+    .qa-btn.active {
+      background: #3d2a0d;
+      border-color: #f5c34c;
+      color: #fff2c2;
+      box-shadow: 0 0 10px rgba(245, 195, 76, 0.32);
+    }
+    .qa-btn-cyan { border-color: #2f7d86; color: #9df3f8; background: #0f262a; }
+    .qa-btn-cyan:hover { background: #163b42; border-color: #62e8f2; color: #ffffff; }
+    .qa-btn-gold { border-color: #a67c24; color: #ffe89e; background: #291e0b; }
+    .qa-btn-gold:hover { background: #402e0f; border-color: #f7ca54; color: #ffffff; }
+    @media (max-width: 720px) { .local-qa-bar { display: none !important; } }
+
     .pause-actions {
       display: flex;
       flex-direction: column;
@@ -948,6 +999,22 @@
         <button id="btn-reset-save" class="mini-btn mini-btn-subtle" type="button" title="清零特种兵">清零</button>
       </div>
     </header>
+
+    <nav id="local-qa-bar" class="local-qa-bar hidden" aria-label="本机关卡验收直达">
+      <div class="qa-group">
+        <span class="qa-tag">本地验收选关</span>
+        <button class="qa-btn qa-lv-btn" data-qa-level="1" type="button">第 1 关 (8人)</button>
+        <button class="qa-btn qa-lv-btn" data-qa-level="2" type="button">第 2 关 (11人)</button>
+        <button class="qa-btn qa-lv-btn" data-qa-level="3" type="button">第 3 关 (14人)</button>
+        <button class="qa-btn qa-lv-btn" data-qa-level="4" type="button">第 4 关 (17人)</button>
+        <button class="qa-btn qa-lv-btn" data-qa-level="5" type="button">第 5 关 (20人)</button>
+      </div>
+      <div class="qa-group">
+        <button id="qa-add-soldier" class="qa-btn qa-btn-cyan" type="button">+1 特种兵</button>
+        <button id="qa-show-victory" class="qa-btn qa-btn-gold" type="button">看通关页</button>
+        <button id="qa-go-title" class="qa-btn" type="button">回首页</button>
+      </div>
+    </nav>
 
     <div class="play-shell">
       <main id="stage-wrap">
@@ -5114,6 +5181,11 @@
           clearDesc: document.getElementById('clear-desc'),
           gameoverReason: document.getElementById('gameover-reason'),
           gameoverSoldierNote: document.getElementById('gameover-soldier-note'),
+          localQaBar: document.getElementById('local-qa-bar'),
+          qaLevelBtns: Array.from(document.querySelectorAll('.qa-lv-btn')),
+          qaAddSoldier: document.getElementById('qa-add-soldier'),
+          qaShowVictory: document.getElementById('qa-show-victory'),
+          qaGoTitle: document.getElementById('qa-go-title'),
         };
         this.phase = 'TITLE'; this.paused = false; this.level = 1; this.savedResidents = 0; this.missedCount = 0;
         this.soldiers = loadSoldiers();
@@ -5188,6 +5260,60 @@
           this._syncHUD();
           this._showBanner('已清零特种兵保护记录', 'amber', 1.6);
         });
+
+        // Show desktop level-jump inspection bar ONLY on local preview URL (127.0.0.1 / localhost)
+        const isLocalPreview = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+        if (isLocalPreview && this.ui.localQaBar) {
+          this.ui.localQaBar.classList.remove('hidden');
+          this.ui.qaLevelBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const lv = parseInt(btn.getAttribute('data-qa-level'), 10) || 1;
+              this.jumpToLevelForQA(lv);
+            });
+          });
+          if (this.ui.qaAddSoldier) {
+            this.ui.qaAddSoldier.addEventListener('click', () => {
+              audio.unlock();
+              this.soldiers += 1;
+              saveSoldiers(this.soldiers);
+              this.soldierSpeechText = '谢谢你，我会保护你的！';
+              this.soldierThankTimer = 3.2;
+              audio.playSoldierJoin();
+              this._syncHUD();
+              this._showBanner(`已补充 1 名特种兵（当前保护：${this.soldiers} 次）`, 'cyan', 1.8);
+            });
+          }
+          if (this.ui.qaShowVictory) {
+            this.ui.qaShowVictory.addEventListener('click', () => {
+              audio.unlock();
+              this.level = TOTAL_LEVELS;
+              this.savedResidents = this._targetResidents(TOTAL_LEVELS);
+              this.missedCount = 0;
+              this._enterLevelClear();
+            });
+          }
+          if (this.ui.qaGoTitle) {
+            this.ui.qaGoTitle.addEventListener('click', () => {
+              this.returnToTitle();
+            });
+          }
+        }
+      }
+
+      jumpToLevelForQA(lv) {
+        const target = Math.max(1, Math.min(TOTAL_LEVELS, lv || 1));
+        audio.unlock();
+        audio.startBGM();
+        // Reset gate state to that level's representative destruction tier so inspecting Lv1..Lv5 immediately shows each stage!
+        const stageDmg = [0, 8.5, 14.5, 20.5, 26.8][target - 1] || 0;
+        this.gateDamage = stageDmg;
+        this.gateWobble = 0;
+        this.gateStutterTimer = 0;
+        this.barBloodCount = target === 1 ? 0 : Math.min(8, target * 2 - 1);
+        this.gateBloodStains = [];
+        this.gateFluids = [];
+        this.startLevel(target, false);
+        audio.playGateOpen(this.gateDamage);
       }
 
       togglePause() {
@@ -5751,6 +5877,12 @@
         this.ui.overlayGameover.classList.add('hidden');
       }
       _syncHUD() {
+        if (this.ui.qaLevelBtns && this.ui.qaLevelBtns.length) {
+          this.ui.qaLevelBtns.forEach((btn) => {
+            const lv = parseInt(btn.getAttribute('data-qa-level'), 10);
+            btn.classList.toggle('active', this.phase !== 'TITLE' && lv === this.level);
+          });
+        }
         this.ui.hudLevel.textContent = `第 ${this.level}/${TOTAL_LEVELS} 关`;
         this.ui.hudSaved.textContent = `${this.savedResidents} / ${this._targetResidents()}`;
         this.ui.hudMissed.textContent = `${this.missedCount} / ${MAX_MISSED_FAIL}`;
