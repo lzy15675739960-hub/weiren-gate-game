@@ -577,55 +577,75 @@
     .gate-btn-close.active .btn-led { background: #ff2126; box-shadow: 0 0 8px #ff2126; }
     .gate-btn-close.active .btn-sub { color: #f6a6aa; }
 
-    /* 1-use-per-level Night-Vision / Thermal Scanner button */
+    /* Compact diegetic Night-Vision / Thermal Scanner icon mounted inside the right wall of the CCTV frame */
     .scanner-btn {
-      position: relative;
+      position: absolute;
+      right: 10.5%;
+      top: 35%;
+      z-index: 16;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      height: 36px;
-      padding: 0 14px;
-      border: 2px solid #267a4d;
-      background: linear-gradient(180deg, #0d2b1c 0%, #071910 100%);
+      gap: 3px;
+      width: 66px;
+      padding: 6px 5px 5px;
+      border: 2px solid #2da865;
+      background: rgba(6, 24, 14, 0.86);
       color: #c6ffe0;
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 1px;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: 0 3px 0 #040d08, inset 0 0 14px rgba(56, 235, 135, 0.16);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.78), inset 0 0 12px rgba(56, 235, 135, 0.22);
+      transition: transform 0.08s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
-    .scanner-btn:hover:not(:disabled) { border-color: #46f296; background: linear-gradient(180deg, #133d28 0%, #092416 100%); color: #ffffff; }
-    .scanner-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 #040d08; }
-    .scanner-led { width: 8px; height: 8px; border: 1px solid #000; background: #3ef28f; box-shadow: 0 0 8px #3ef28f; flex-shrink: 0; }
-    .scanner-status { font-size: 12px; color: #7aeab0; font-weight: 700; }
+    .scanner-btn:hover:not(:disabled) {
+      border-color: #54ff9f;
+      background: rgba(12, 44, 26, 0.94);
+      color: #ffffff;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.85), 0 0 16px rgba(64, 245, 142, 0.48);
+    }
+    .scanner-btn:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
+    .scanner-icon {
+      width: 26px;
+      height: 18px;
+      display: block;
+      filter: drop-shadow(0 0 4px rgba(72, 255, 148, 0.6));
+    }
+    .scanner-label { font-size: 11px; font-weight: 700; line-height: 1.1; letter-spacing: 0.5px; white-space: nowrap; }
+    .scanner-status {
+      font-size: 10px;
+      line-height: 1;
+      padding: 1px 4px;
+      background: rgba(20, 74, 44, 0.85);
+      color: #88ffbe;
+      font-weight: 700;
+      white-space: nowrap;
+    }
 
     .scanner-btn.scanning {
-      border-color: #54ff9f;
-      background: linear-gradient(180deg, #155233 0%, #0b2e1c 100%);
+      border-color: #62ffaa;
+      background: rgba(14, 62, 35, 0.94);
       color: #ffffff;
-      box-shadow: 0 3px 0 #04120b, 0 0 22px rgba(72, 255, 148, 0.55);
       animation: scannerPulse 0.9s ease-in-out infinite;
     }
-    .scanner-btn.scanning .scanner-led { background: #ffffff; box-shadow: 0 0 10px #54ff9f; }
-    .scanner-btn.scanning .scanner-status { color: #fff6b8; }
+    .scanner-btn.scanning .scanner-status { background: rgba(168, 22, 28, 0.88); color: #fff6c2; }
 
     .scanner-btn.used, .scanner-btn:disabled {
-      border-color: #2c2529;
-      background: #100e12;
-      color: #6b6469;
+      border-color: rgba(68, 58, 64, 0.72);
+      background: rgba(12, 10, 14, 0.74);
+      color: #70686e;
       cursor: not-allowed;
       box-shadow: none;
       animation: none;
+      opacity: 0.66;
     }
-    .scanner-btn.used .scanner-led, .scanner-btn:disabled .scanner-led { background: #352e33; box-shadow: none; }
-    .scanner-btn.used .scanner-status, .scanner-btn:disabled .scanner-status { color: #635c61; }
+    .scanner-btn.used .scanner-icon, .scanner-btn:disabled .scanner-icon { filter: grayscale(1) brightness(0.6); }
+    .scanner-btn.used .scanner-status, .scanner-btn:disabled .scanner-status { background: rgba(34, 28, 32, 0.85); color: #756d72; }
 
     @keyframes scannerPulse {
-      0%, 100% { box-shadow: 0 3px 0 #04120b, 0 0 16px rgba(72, 255, 148, 0.45); }
-      50% { box-shadow: 0 3px 0 #04120b, 0 0 28px rgba(72, 255, 148, 0.85); }
+      0%, 100% { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.8), 0 0 12px rgba(72, 255, 148, 0.5); }
+      50% { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.8), 0 0 24px rgba(72, 255, 148, 0.95); }
     }
 
     @media (max-width: 720px) and (orientation: portrait) {
@@ -645,8 +665,11 @@
       .hud-strip.has-spiders .hud-cell-gate { grid-column: 1 / 3; padding: 6px 8px; }
       .hud-strip.has-spiders .hud-cell-spider { grid-column: 3 / 5; flex-direction: row; justify-content: space-between; padding: 6px 8px; }
       .hud-value { font-size: 14px; }
-      .scanner-btn { height: 40px; font-size: 14px; }
-      .gate-btn { height: clamp(80px, 13dvh, 110px); flex-direction: column; gap: 4px; }
+      .scanner-btn { right: 9.5%; top: 34%; width: 54px; padding: 4px 3px 4px; gap: 2px; }
+      .scanner-icon { width: 20px; height: 14px; }
+      .scanner-label { font-size: 9.5px; letter-spacing: 0; }
+      .scanner-status { font-size: 8.5px; padding: 1px 3px; }
+      .gate-btn { height: clamp(86px, 14dvh, 118px); flex-direction: column; gap: 4px; }
       .btn-led { position: absolute; top: 10px; right: 12px; width: 11px; height: 11px; }
       .btn-label { font-size: 34px; line-height: 1; }
     }
@@ -663,7 +686,9 @@
       .hud-cell { flex-direction: row; gap: 4px; padding: 2px 6px; background: rgba(9, 10, 14, 0.92); }
       .hud-cell-gate { display: none; }
       .button-deck { display: contents; }
-      .scanner-btn { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 25; height: 32px; padding: 0 12px; font-size: 12px; }
+      .scanner-btn { right: 9.5%; top: 34%; width: 56px; padding: 4px 3px; }
+      .scanner-icon { width: 20px; height: 14px; }
+      .scanner-label { font-size: 9.5px; }
       .gate-btn { width: clamp(84px, 14vw, 118px); height: 100%; flex-direction: column; gap: 6px; flex-shrink: 0; }
       .gate-btn-open { order: 1; }
       .gate-btn-close { order: 3; }
@@ -695,6 +720,19 @@
           <canvas id="game-canvas" width="320" height="200" aria-label="小区铁门游戏画面"></canvas>
           <div class="scanlines" aria-hidden="true"></div>
           <div class="vignette" aria-hidden="true"></div>
+          <button id="btn-scanner" class="scanner-btn hidden" type="button" title="热成像仪（每关限用 1 次，快捷键 E）">
+            <svg class="scanner-icon" viewBox="0 0 26 18" aria-hidden="true">
+              <rect x="1" y="4" width="24" height="11" fill="#092114" stroke="#4eff9c" stroke-width="1.6"/>
+              <rect x="4" y="1" width="6" height="3" fill="#2da865"/>
+              <rect x="16" y="1" width="6" height="3" fill="#2da865"/>
+              <circle cx="8" cy="9.5" r="3.4" fill="#133d25" stroke="#5effaa" stroke-width="1.4"/>
+              <circle cx="18" cy="9.5" r="3.4" fill="#3a0a0e" stroke="#ff4248" stroke-width="1.4"/>
+              <rect x="7" y="8.5" width="2" height="2" fill="#8cffbe"/>
+              <rect x="17" y="8.5" width="2" height="2" fill="#ff5459"/>
+            </svg>
+            <span id="scanner-label" class="scanner-label">热成像仪</span>
+            <span id="scanner-status" class="scanner-status">1/1</span>
+          </button>
           <div id="event-banner" class="event-banner hidden" role="status" aria-live="polite"></div>
         </div>
       </main>
@@ -726,12 +764,6 @@
             <strong id="hud-spiders" class="hud-value">0 / 3</strong>
           </div>
         </div>
-
-        <button id="btn-scanner" class="scanner-btn" type="button" title="夜视热成像检测仪（每关限用 1 次，快捷键 E）">
-          <span class="scanner-led" aria-hidden="true"></span>
-          <span id="scanner-label">夜视热成像检测仪</span>
-          <span id="scanner-status" class="scanner-status">1/1 可用</span>
-        </button>
 
         <div class="button-deck">
           <button id="btn-open" class="gate-btn gate-btn-open active" type="button" aria-pressed="true">
@@ -1700,11 +1732,16 @@
         [152, 318, 690, 1290].forEach((f) => this._metalMode(f, 0.48, 0.22, now, true));
 
         // 2. TERRIFYING VOCAL HORROR SCREAM (pitched per monster type — mimic has piercing shrill shriek!)
-        const pm = kind === 'mimic' ? 1.22 : (kind === 'tall_mutate' ? 0.78 : (kind === 'two_head' ? 1.06 : 0.92));
+        const pm = kind === 'mimic' ? 1.22 : (kind === 'spider' ? 1.34 : (kind === 'tall_mutate' ? 0.78 : (kind === 'two_head' ? 1.06 : 0.92)));
         this._playVocalHorrorScream(now, 1.0, pm);
         if (kind === 'two_head' || kind === 'mimic') {
           // Layered second scream slightly offset for hair-raising horror!
           this._playVocalHorrorScream(now + 0.06, 0.7, pm * 1.28);
+        } else if (kind === 'spider') {
+          // Frantic close-up chitin leg skittering right on your face!
+          for (let s = 0; s < 9; s++) {
+            this._filteredNoise(0.024, 3400 + (s % 4) * 420, 'bandpass', 5.0, 0.34, now + s * 0.045, true);
+          }
         }
 
         // 3. Horror movie bowed-metal/violin dissonant screech stab
@@ -2923,11 +2960,13 @@
       ctx.strokeStyle = `rgba(87, 199, 212, ${Math.max(0, 1 - p).toFixed(2)})`; ctx.lineWidth = 4; ctx.strokeRect(2, 2, W - 4, H - 4);
     }
 
-    function drawSpiderDeathFace(ctx, progress, time) {
-      const jx = Math.round((Math.random() - 0.5) * 10), jy = Math.round((Math.random() - 0.5) * 8);
-      const cx = 160 + jx, cy = 96 + jy;
+    function drawSpiderDeathFace(ctx, progress, time, slideProgress) {
+      const sp = slideProgress || 0;
+      const slideY = Math.round(sp * sp * 235);
+      const jx = Math.round((Math.random() - 0.5) * (sp > 0.1 ? 4 : 10)), jy = Math.round((Math.random() - 0.5) * (sp > 0.1 ? 3 : 8));
+      const cx = 160 + jx, cy = 96 + jy + slideY;
       ctx.save();
-      ctx.fillStyle = 'rgba(14, 2, 4, 0.92)';
+      ctx.fillStyle = `rgba(14, 2, 4, ${Math.max(0, 0.88 * (1 - sp * 0.85)).toFixed(2)})`;
       ctx.fillRect(0, 0, W, H);
       // 8 giant hairy spider legs gripping the camera frame from all sides!
       for (let side = -1; side <= 1; side += 2) {
@@ -3428,8 +3467,8 @@
     // Upgraded harder difficulty curve across 3 levels + disguised mimics + Level 2+ crawling spiders!
     const LEVEL_CONFIGS = [
       { level: 1, residentSpeed: 0.30, monsterSpeed: 0.34, skySpeed: 0.41, chaserGap: 1.15, wavePause: 0.78, soldierChance: 0.70, mimicCount: 3, spidersEnabled: false, desc: '刚才混进人群的“业主”有些不对劲……下一关不仅伪装更狠，还会出现走地蜘蛛，必须点击屏幕消灭，钻进 3 只直接失败！' },
-      { level: 2, residentSpeed: 0.34, monsterSpeed: 0.39, skySpeed: 0.47, chaserGap: 1.02, wavePause: 0.66, soldierChance: 0.58, mimicCount: 4, spidersEnabled: true, spiderInterval: [3.3, 5.1], spiderMax: 3, desc: '最后一班死守！大量伪装伪人、空降电锯与走地蜘蛛将同时夹击，且铁门已经千疮百孔。' },
-      { level: 3, residentSpeed: 0.38, monsterSpeed: 0.44, skySpeed: 0.53, chaserGap: 0.90, wavePause: 0.56, soldierChance: 0.55, mimicCount: 5, spidersEnabled: true, spiderInterval: [2.7, 4.3], spiderMax: 3, desc: '天亮了！你拦下了所有伪人与走地蜘蛛，从血夜里守住了整个小区铁门。' },
+      { level: 2, residentSpeed: 0.34, monsterSpeed: 0.39, skySpeed: 0.47, chaserGap: 1.02, wavePause: 0.66, soldierChance: 0.58, mimicCount: 4, spidersEnabled: true, spiderInterval: [3.8, 5.6], spiderMax: 2, desc: '最后一班死守！大量伪装伪人、空降电锯与走地蜘蛛将轮番夹击，且铁门已经千疮百孔。' },
+      { level: 3, residentSpeed: 0.38, monsterSpeed: 0.44, skySpeed: 0.53, chaserGap: 0.90, wavePause: 0.56, soldierChance: 0.55, mimicCount: 5, spidersEnabled: true, spiderInterval: [3.2, 4.8], spiderMax: 2, desc: '天亮了！你拦下了所有伪人与走地蜘蛛，从血夜里守住了整个小区铁门。' },
     ];
 
     function loadSoldiers() { try { const v = parseInt(localStorage.getItem(STORAGE_KEY), 10); return Number.isFinite(v) && v >= 0 ? v : 0; } catch (_) { return 0; } }
@@ -3515,7 +3554,8 @@
         this.ui.btnResume.addEventListener('click', () => { this.setPaused(false); });
         this.ui.btnPauseRestart.addEventListener('click', () => { this.returnToTitle(); });
         this.ui.btnRestartTop.addEventListener('click', () => { this.returnToTitle(); });
-        this.ui.btnScanner.addEventListener('click', () => { audio.unlock(); this.activateScanner(); });
+        this.ui.btnScanner.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+        this.ui.btnScanner.addEventListener('click', (e) => { e.stopPropagation(); audio.unlock(); this.activateScanner(); });
         this.canvas.addEventListener('pointerdown', (e) => { this._handleCanvasPointerDown(e); });
         const onOpen = (e) => { if (e) e.preventDefault(); audio.unlock(); this.setGateOpen(true); };
         const onClose = (e) => { if (e) e.preventDefault(); audio.unlock(); this.setGateOpen(false); };
@@ -3967,15 +4007,17 @@
           this.ui.hudSpiders.className = this.spidersIn >= 2 ? 'hud-value val-red' : (this.spidersIn >= 1 ? 'hud-value val-amber' : 'hud-value');
         }
         if (this.ui.btnScanner) {
+          const visible = this.phase === 'PLAYING';
           const active = this.scannerTimer > 0;
           const used = !active && this.scannerCharges <= 0;
-          this.ui.btnScanner.disabled = used || this.phase !== 'PLAYING';
+          this.ui.btnScanner.classList.toggle('hidden', !visible);
+          this.ui.btnScanner.disabled = used || !visible;
           this.ui.btnScanner.classList.toggle('scanning', active);
           this.ui.btnScanner.classList.toggle('used', used);
           if (this.ui.scannerStatus) {
             this.ui.scannerStatus.textContent = active
-              ? `扫描中 ${this.scannerTimer.toFixed(1)}s`
-              : (used ? '本关已用' : '1/1 可用');
+              ? `${this.scannerTimer.toFixed(1)}s`
+              : (used ? '已用' : '1/1');
           }
         }
         this.ui.btnOpen.classList.toggle('active', this.gateTargetOpen); this.ui.btnClose.classList.toggle('active', !this.gateTargetOpen);
@@ -4007,7 +4049,7 @@
         } else {
           audio.playDeathSplatter(); haptic([100, 35, 180]); this._triggerShake(0.75, 8.5);
           this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
-          this.phase = 'DEATH';
+          this.phase = 'DEATH'; this._syncHUD();
           this.death = {
             timer: 0, dur: 1.55, kind: m.kind,
             reason: m.kind === 'mimic' ? '被伪装成业主的伪人混进了小区' : '伪人破门撕碎了防线',
@@ -4022,7 +4064,7 @@
         this._spawnBloodBurst(160, 145, 26, 92);
         this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
         this.entities = this.entities.filter((e) => e !== m);
-        this.phase = 'JUMPSCARE_SLIDE'; this.jumpscare = { kind: m.kind, wasMimic: m.kind === 'mimic', timer: 0, freezeDur: 0.42, slideDur: 1.2, scrapePlayed: false };
+        this.phase = 'JUMPSCARE_SLIDE'; this._syncHUD(); this.jumpscare = { kind: m.kind, wasMimic: m.kind === 'mimic', timer: 0, freezeDur: 0.42, slideDur: 1.2, scrapePlayed: false };
       }
 
       _enterGameOver(reason) {
@@ -4062,7 +4104,7 @@
             this.ui.crtFrame.classList.remove('nvg-active');
             this._syncHUD();
           } else if (Math.ceil(this.scannerTimer * 10) !== prevSec && this.ui.scannerStatus) {
-            this.ui.scannerStatus.textContent = `扫描中 ${this.scannerTimer.toFixed(1)}s`;
+            this.ui.scannerStatus.textContent = `${this.scannerTimer.toFixed(1)}s`;
           }
         }
 
@@ -4167,12 +4209,14 @@
           if (j.timer >= j.freezeDur && !j.scrapePlayed) { j.scrapePlayed = true; audio.playSlideScrape(); }
           if (j.timer >= j.freezeDur + j.slideDur) {
             const wasMimic = j.wasMimic;
-            this.jumpscare = null; this.phase = 'PLAYING'; this.wavePauseTimer = Math.max(this.wavePauseTimer, 0.45);
+            const wasSpider = j.kind === 'spider';
+            this.jumpscare = null; this.phase = 'PLAYING'; this._syncHUD(); this.wavePauseTimer = Math.max(this.wavePauseTimer, 0.45);
             if (wasMimic) this._showBanner('识破了伪装成业主的伪人！', 'good', 1.4);
+            else if (wasSpider) this._showBanner(`蜘蛛已钻入铁门！（${this.spidersIn}/3，满 3 只直接失败）`, 'danger', 2.0);
           }
           return;
         }
-        if (this.phase === 'SOLDIER_DEFEND') { this.soldierDefend.timer += dt; if (this.soldierDefend.timer >= this.soldierDefend.dur) { this.soldierDefend = null; this.phase = 'PLAYING'; } return; }
+        if (this.phase === 'SOLDIER_DEFEND') { this.soldierDefend.timer += dt; if (this.soldierDefend.timer >= this.soldierDefend.dur) { this.soldierDefend = null; this.phase = 'PLAYING'; this._syncHUD(); } return; }
         if (this.phase === 'DEATH') { this.death.timer += dt; if (this.death.timer >= this.death.dur) { const r = this.death.reason; this.death = null; this._enterGameOver(r); } return; }
         if (this.phase !== 'PLAYING') return;
 
@@ -4197,13 +4241,20 @@
         }
 
         const cfgNow = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
-        // ===== LEVEL 2+ CRAWLING SPIDER SPAWNER & UPDATE (Slips right through iron bar gaps — must tap/click to squash!) =====
+        // ===== LEVEL 2+ CRAWLING SPIDER SPAWNER & UPDATE (Staggered away from doppelgangers/monsters; breaching spiders directly jumpscare your face!) =====
         if (cfgNow.spidersEnabled) {
           this.spiderSpawnTimer -= dt;
-          if (this.spiderSpawnTimer <= 0 && this.spiders.length < (cfgNow.spiderMax || 3)) {
-            this._spawnSpider();
-            const [mn, mx] = cfgNow.spiderInterval || [3.3, 5.0];
-            this.spiderSpawnTimer = mn + Math.random() * (mx - mn);
+          const monsterActiveNow = this.entities.some((e) => e.isMonster);
+          const monsterImminent = this.spawnQueue.some((it) => it.entity && it.entity.isMonster && it.delay <= 1.85);
+          if (this.spiderSpawnTimer <= 0 && this.spiders.length < (cfgNow.spiderMax || 2)) {
+            if (monsterActiveNow || monsterImminent) {
+              // Stagger spider timing cleanly away from monster/mimic bursts so gameplay stays fair!
+              this.spiderSpawnTimer = 0.85;
+            } else {
+              this._spawnSpider();
+              const [mn, mx] = cfgNow.spiderInterval || [3.8, 5.6];
+              this.spiderSpawnTimer = mn + Math.random() * (mx - mn);
+            }
           }
           const gateClosedNow = this._isGateBlocking();
           for (let si = this.spiders.length - 1; si >= 0; si--) {
@@ -4230,17 +4281,12 @@
               const squeezing = gateClosedNow && sp.z >= 0.87 && sp.z < 0.98;
               const effSpeed = squeezing ? sp.speed * 0.56 : sp.speed;
               sp.z += effSpeed * dt;
-              // Organic weaving scuttle toward the doorway
               const weave = Math.cos(sp.animTime * sp.weaveFreq + sp.weavePhase) * sp.weaveAmp * dt;
               sp.laneX = Math.max(-92, Math.min(92, sp.laneX + weave));
               if (sp.z >= 1.0) {
                 this.spiders.splice(si, 1);
                 this.spidersIn += 1;
-                audio.playSpiderBreach(this.spidersIn);
-                haptic([45, 25, 55]);
-                this._triggerShake(0.32, 4.6);
-                this.vhsGlitch = Math.max(this.vhsGlitch, 0.58);
-                this._syncHUD();
+                this.vhsGlitch = Math.max(this.vhsGlitch, 0.82);
                 if (this.spidersIn >= MAX_SPIDERS_FAIL) {
                   audio.playDeathSplatter();
                   haptic([110, 35, 190]);
@@ -4251,9 +4297,19 @@
                     timer: 0, dur: 1.55, kind: 'spider',
                     reason: '已有 3 只走地蜘蛛钻进了铁门内',
                   };
+                  this._syncHUD();
                   return;
                 } else {
-                  this._showBanner(`警告：走地蜘蛛钻进铁门了！（${this.spidersIn}/3）点击屏幕消灭！`, 'danger', 1.8);
+                  // Spider slipped INSIDE the gate -> immediate terrifying close-up spider JUMPSCARE right on your face!
+                  audio.playJumpscare('spider');
+                  haptic([65, 25, 95]);
+                  this._triggerShake(0.48, 7.2);
+                  this.hitFlash = 0.28;
+                  this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
+                  this.phase = 'JUMPSCARE_SLIDE';
+                  this.jumpscare = { kind: 'spider', wasMimic: false, timer: 0, freezeDur: 0.44, slideDur: 1.02, scrapePlayed: false };
+                  this._syncHUD();
+                  return;
                 }
               }
             }
@@ -4503,13 +4559,18 @@
         this.bloodParticles.forEach((p) => { px(ctx, p.x, p.y, p.size, p.size, p.color); });
         drawNightRain(ctx, this.time, this.lightning);
 
-        if (this.phase === 'JUMPSCARE_SLIDE' && this.jumpscare) {
+        if (this.phase === 'JUMPSCARE_SLIDE' && this.jumpscare && this.jumpscare.kind !== 'spider') {
           const j = this.jumpscare, sp = j.timer <= j.freezeDur ? 0 : Math.min(1, (j.timer - j.freezeDur) / j.slideDur);
           drawJumpscareFace(ctx, j.kind, sp, this.time, j.timer <= j.freezeDur ? 5.5 : 1.2);
         }
         drawIronGate(ctx, this.gateLeftRatio, this.gateRightRatio, sx, sy, this.hitFlash, this.barBloodCount, this.gateDamage, this.time, this.gateWobble, this.gateFluids);
         // Spiders squeezing straight through the iron gate bar gaps (z >= 0.90)!
         this.spiders.filter((s) => s.z >= 0.90).sort((a, b) => a.z - b.z).forEach((sp) => drawSpider(ctx, sp, this.time));
+        // Spider jumpscare happens INSIDE the gate right on your face / camera lens!
+        if (this.phase === 'JUMPSCARE_SLIDE' && this.jumpscare && this.jumpscare.kind === 'spider') {
+          const j = this.jumpscare, sp = j.timer <= j.freezeDur ? 0 : Math.min(1, (j.timer - j.freezeDur) / j.slideDur);
+          drawSpiderDeathFace(ctx, 0.5, this.time, sp);
+        }
         if (this.scannerTimer > 0 && this.phase === 'PLAYING') {
           drawNightVisionThermalOverlay(ctx, this.entities, this.spiders, this.time, this.scannerTimer, SCANNER_DURATION);
         }
