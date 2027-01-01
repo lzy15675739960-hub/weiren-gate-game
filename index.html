@@ -469,18 +469,191 @@
       margin-bottom: 14px;
     }
 
+    .overlay-clear.is-victory {
+      background:
+        radial-gradient(ellipse at 50% 24%, rgba(255, 198, 72, 0.34) 0%, rgba(118, 42, 16, 0.56) 36%, rgba(14, 7, 9, 0.96) 76%),
+        linear-gradient(180deg, #1b0d14 0%, #2a1410 48%, #100809 100%);
+    }
+
+    .victory-fx-canvas {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      image-rendering: pixelated;
+      z-index: 0;
+    }
+    .overlay-clear.is-victory .victory-fx-canvas { display: block; }
+
+    .overlay-clear .overlay-card { position: relative; z-index: 2; }
+
+    .v-corner, .victory-crest { display: none; }
+
     .victory-card {
-      border-color: #e0b043;
-      background: radial-gradient(ellipse at 50% 18%, rgba(230, 174, 58, 0.24) 0%, rgba(16, 12, 10, 0.97) 68%);
-      box-shadow: inset 0 0 0 2px #140f08, 0 0 42px rgba(235, 182, 64, 0.34), 0 18px 50px rgba(0, 0, 0, 0.95);
+      max-width: 560px;
+      padding: 26px 26px 24px;
+      border: 3px solid #f7ca54;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 212, 92, 0.32) 0%, rgba(88, 28, 12, 0.35) 38%, rgba(18, 10, 9, 0.96) 78%),
+        linear-gradient(180deg, #24130d 0%, #140b0a 100%);
+      box-shadow:
+        inset 0 0 0 3px #170d08,
+        inset 0 0 0 5px rgba(248, 202, 82, 0.42),
+        inset 0 24px 48px rgba(255, 205, 86, 0.14),
+        0 0 0 1px rgba(255, 238, 166, 0.45),
+        0 0 65px rgba(248, 186, 56, 0.45),
+        0 24px 64px rgba(0, 0, 0, 0.96);
+      overflow: hidden;
+      animation: victoryCardRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .victory-card .eyebrow { color: #f0c96e; }
+
+    @keyframes victoryCardRise {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .victory-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 240, 178, 0.14) 48%, rgba(255, 250, 224, 0.24) 50%, transparent 66%);
+      transform: translateX(-120%);
+      animation: goldSheenSweep 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes goldSheenSweep {
+      0%, 56% { transform: translateX(-125%); }
+      82%, 100% { transform: translateX(125%); }
+    }
+
+    .victory-card .v-corner {
+      display: block;
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .victory-card .v-corner::before,
+    .victory-card .v-corner::after {
+      content: '';
+      position: absolute;
+      background: #ffe48a;
+      box-shadow: 0 0 8px rgba(255, 220, 102, 0.85);
+    }
+    .victory-card .v-corner::before { width: 16px; height: 3px; }
+    .victory-card .v-corner::after { width: 3px; height: 16px; }
+    .v-corner.tl { top: 8px; left: 8px; }
+    .v-corner.tl::before { top: 0; left: 0; }
+    .v-corner.tl::after { top: 0; left: 0; }
+    .v-corner.tr { top: 8px; right: 8px; }
+    .v-corner.tr::before { top: 0; right: 0; }
+    .v-corner.tr::after { top: 0; right: 0; }
+    .v-corner.bl { bottom: 8px; left: 8px; }
+    .v-corner.bl::before { bottom: 0; left: 0; }
+    .v-corner.bl::after { bottom: 0; left: 0; }
+    .v-corner.br { bottom: 8px; right: 8px; }
+    .v-corner.br::before { bottom: 0; right: 0; }
+    .v-corner.br::after { bottom: 0; right: 0; }
+
+    .victory-card .victory-crest {
+      display: block;
+      width: 196px;
+      height: 78px;
+      margin: -4px auto 8px;
+      filter: drop-shadow(0 0 14px rgba(255, 206, 72, 0.72));
+      animation: crestFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes crestFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .v-star { animation: vStarPulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .v-star-2 { animation-delay: 0.25s; }
+    .v-star-3 { animation-delay: 0.5s; }
+    .v-star-4 { animation-delay: 0.75s; }
+    .v-star-5 { animation-delay: 1.0s; }
+    @keyframes vStarPulse {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+
+    .victory-card .eyebrow {
+      display: inline-block;
+      padding: 4px 16px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, rgba(128, 22, 16, 0.92), rgba(176, 36, 20, 0.96), rgba(128, 22, 16, 0.92));
+      border: 1px solid #f7ca54;
+      box-shadow: 0 0 16px rgba(248, 192, 66, 0.35), inset 0 1px 0 rgba(255, 240, 178, 0.45);
+      color: #ffefc0;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+    }
+
     .victory-card .clear-title {
-      font-size: clamp(28px, 6vw, 36px);
-      color: #ffe285;
-      text-shadow: 0 2px 0 #593b08, 0 0 22px rgba(255, 210, 84, 0.65);
+      font-size: clamp(30px, 6.8vw, 42px);
+      letter-spacing: 5px;
+      margin-bottom: 16px;
+      text-shadow: none;
+      background: linear-gradient(180deg, #fffbe2 0%, #ffe47a 42%, #f2a922 76%, #ffeb99 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 0 #5c3305) drop-shadow(0 0 22px rgba(255, 208, 76, 0.78));
     }
-    .victory-card .clear-desc { color: #f7ebd2; font-size: 14px; font-weight: 600; line-height: 1.55; }
+
+    .victory-card .stats-grid { gap: 10px; margin-bottom: 16px; }
+    .victory-card .stat-box {
+      background: linear-gradient(180deg, rgba(46, 28, 14, 0.88) 0%, rgba(16, 10, 9, 0.95) 100%);
+      border: 1px solid rgba(245, 198, 78, 0.65);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 166, 0.32), 0 4px 12px rgba(0, 0, 0, 0.55);
+      padding: 11px 6px;
+    }
+    .victory-card .stat-label { color: #d8c092; font-size: 12px; }
+    .victory-card .stat-val { font-size: 18px; text-shadow: 0 0 10px rgba(255, 224, 130, 0.3); }
+
+    .victory-card .clear-desc {
+      color: #fff2d6;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .victory-card .primary-btn {
+      position: relative;
+      overflow: hidden;
+      min-width: 236px;
+      padding: 14px 32px;
+      background: linear-gradient(180deg, #ffe784 0%, #f0b12c 52%, #c97f10 100%);
+      color: #2b1102;
+      border: 2px solid #fff4bd;
+      box-shadow: 0 4px 0 #6b3d04, 0 0 28px rgba(255, 206, 74, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+    .victory-card .primary-btn:hover {
+      background: linear-gradient(180deg, #fff0a8 0%, #f8bf3d 52%, #da8e18 100%);
+      box-shadow: 0 4px 0 #6b3d04, 0 0 38px rgba(255, 220, 102, 0.9);
+    }
+    .victory-card .primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #6b3d04; }
+
+    @media (max-width: 520px) {
+      .victory-card { padding: 20px 14px 18px; }
+      .victory-card .victory-crest { width: 162px; height: 64px; margin-bottom: 6px; }
+      .victory-card .eyebrow { font-size: 11px; padding: 3px 10px; letter-spacing: 1.5px; }
+      .victory-card .clear-title { font-size: 27px; letter-spacing: 3px; margin-bottom: 12px; }
+      .victory-card .clear-desc { font-size: 13px; margin-bottom: 16px; }
+      .victory-card .primary-btn { min-width: 210px; font-size: 16px; padding: 12px 24px; }
+    }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .stat-box { background: #09070b; border: 1px solid #302228; padding: 10px 6px; display: flex; flex-direction: column; gap: 4px; }
@@ -967,7 +1140,72 @@
     </section>
 
     <section id="overlay-clear" class="overlay overlay-clear hidden">
+      <canvas id="victory-fx-canvas" class="victory-fx-canvas" aria-hidden="true"></canvas>
       <div class="overlay-card">
+        <span class="v-corner tl" aria-hidden="true"></span>
+        <span class="v-corner tr" aria-hidden="true"></span>
+        <span class="v-corner bl" aria-hidden="true"></span>
+        <span class="v-corner br" aria-hidden="true"></span>
+        <svg id="victory-crest" class="victory-crest" viewBox="0 0 196 78" shape-rendering="crispEdges" aria-hidden="true">
+          <!-- 5 glowing golden stars arched across top (representing all 5 cleared shifts) -->
+          <g class="v-star v-star-1">
+            <rect x="44" y="16" width="4" height="10" fill="#ffe678"/><rect x="41" y="19" width="10" height="4" fill="#ffe678"/>
+            <rect x="45" y="19" width="2" height="4" fill="#fffce0"/>
+          </g>
+          <g class="v-star v-star-2">
+            <rect x="68" y="8" width="4" height="12" fill="#ffe678"/><rect x="64" y="12" width="12" height="4" fill="#ffe678"/>
+            <rect x="69" y="12" width="2" height="4" fill="#fffce0"/>
+          </g>
+          <g class="v-star v-star-3">
+            <rect x="95" y="2" width="6" height="16" fill="#ffdf5c"/><rect x="90" y="7" width="16" height="6" fill="#ffdf5c"/>
+            <rect x="96" y="7" width="4" height="6" fill="#ffffff"/>
+          </g>
+          <g class="v-star v-star-4">
+            <rect x="124" y="8" width="4" height="12" fill="#ffe678"/><rect x="120" y="12" width="12" height="4" fill="#ffe678"/>
+            <rect x="125" y="12" width="2" height="4" fill="#fffce0"/>
+          </g>
+          <g class="v-star v-star-5">
+            <rect x="148" y="16" width="4" height="10" fill="#ffe678"/><rect x="145" y="19" width="10" height="4" fill="#ffe678"/>
+            <rect x="149" y="19" width="2" height="4" fill="#fffce0"/>
+          </g>
+          <!-- Symmetrical Golden Pixel Laurel Branches -->
+          <g fill="#e8ab2e">
+            <rect x="52" y="64" width="14" height="4"/><rect x="42" y="58" width="12" height="4"/><rect x="34" y="50" width="10" height="4"/>
+            <rect x="30" y="40" width="8" height="6"/><rect x="34" y="32" width="8" height="5"/><rect x="42" y="26" width="8" height="4"/>
+            <rect x="130" y="64" width="14" height="4"/><rect x="142" y="58" width="12" height="4"/><rect x="152" y="50" width="10" height="4"/>
+            <rect x="158" y="40" width="8" height="6"/><rect x="154" y="32" width="8" height="5"/><rect x="146" y="26" width="8" height="4"/>
+          </g>
+          <g fill="#ffe98a">
+            <rect x="48" y="60" width="8" height="3"/><rect x="38" y="52" width="8" height="3"/><rect x="32" y="42" width="6" height="3"/>
+            <rect x="36" y="34" width="6" height="3"/><rect x="44" y="28" width="6" height="2"/>
+            <rect x="140" y="60" width="8" height="3"/><rect x="150" y="52" width="8" height="3"/><rect x="158" y="42" width="6" height="3"/>
+            <rect x="154" y="34" width="6" height="3"/><rect x="146" y="28" width="6" height="2"/>
+          </g>
+          <!-- Center Golden Guardian Chalice Trophy -->
+          <!-- Trophy Handles -->
+          <rect x="66" y="28" width="12" height="4" fill="#d99418"/><rect x="64" y="32" width="4" height="12" fill="#f7c848"/>
+          <rect x="66" y="44" width="12" height="4" fill="#b8730c"/>
+          <rect x="118" y="28" width="12" height="4" fill="#d99418"/><rect x="128" y="32" width="4" height="12" fill="#f7c848"/>
+          <rect x="118" y="44" width="12" height="4" fill="#b8730c"/>
+          <!-- Trophy Cup Body -->
+          <rect x="76" y="24" width="44" height="6" fill="#fff2a8"/>
+          <rect x="78" y="30" width="40" height="16" fill="#f5bc38"/>
+          <rect x="82" y="46" width="32" height="8" fill="#d99418"/>
+          <rect x="80" y="30" width="8" height="16" fill="#ffe98a"/>
+          <rect x="82" y="32" width="4" height="10" fill="#fffbe0"/>
+          <rect x="110" y="30" width="6" height="16" fill="#b8730c"/>
+          <!-- Crimson Ruby Emblem in Center of Trophy -->
+          <rect x="94" y="34" width="8" height="10" fill="#9c0e16"/>
+          <rect x="95" y="35" width="6" height="8" fill="#e62028"/>
+          <rect x="96" y="36" width="2" height="3" fill="#ff9e9e"/>
+          <!-- Trophy Stem & Pedestal Base -->
+          <rect x="92" y="54" width="12" height="10" fill="#d99418"/>
+          <rect x="94" y="54" width="4" height="10" fill="#ffe678"/>
+          <rect x="80" y="64" width="36" height="5" fill="#f7c848"/>
+          <rect x="74" y="69" width="48" height="7" fill="#5e2a0c"/>
+          <rect x="76" y="70" width="44" height="2" fill="#d99418"/>
+          <rect x="88" y="71" width="20" height="3" fill="#ffe98a"/>
+        </svg>
         <p id="clear-eyebrow" class="eyebrow">本班次惊险存活</p>
         <h2 id="clear-title" class="clear-title">第 1 关 通过</h2>
         <div class="stats-grid">
@@ -980,8 +1218,8 @@
             <strong id="clear-missed" class="stat-val val-amber">0 / 8</strong>
           </div>
           <div class="stat-box">
-            <span class="stat-label">留存特种兵</span>
-            <strong id="clear-soldiers" class="stat-val val-cyan">0 名</strong>
+            <span class="stat-label">特种兵保护</span>
+            <strong id="clear-soldiers" class="stat-val val-cyan">0 次</strong>
           </div>
         </div>
         <p id="clear-desc" class="clear-desc">雨下得更大了，雾里的脚步声越来越密。</p>
@@ -2224,11 +2462,24 @@
 
       playGrandVictory() {
         if (!this._ready()) return;
-        const notes = [[523.25, 0], [659.25, 160], [783.99, 320], [1046.5, 500]];
-        notes.forEach(([f, ms], idx) => {
+        // Radiant dawn fanfare arpeggio + shimmering high crystal chimes + festive firework crackles!
+        const fanfare = [
+          [523.25, 0, 0.28], [659.25, 130, 0.26], [783.99, 260, 0.28],
+          [1046.5, 420, 0.36], [1318.5, 560, 0.26], [1567.98, 700, 0.30],
+        ];
+        fanfare.forEach(([f, ms, vol]) => {
           setTimeout(() => {
             if (!this._ready()) return;
-            this._playHauntedPianoNote(f, idx === 3 ? 0.34 : 0.26);
+            this._playHauntedPianoNote(f, vol);
+            this._metalMode(f * 2, 0.45, vol * 0.28, this.ctx.currentTime, true);
+          }, ms);
+        });
+        [340, 820, 1280].forEach((ms, i) => {
+          setTimeout(() => {
+            if (!this._ready()) return;
+            const t = this.ctx.currentTime;
+            this._subThump(130 + i * 20, 42, 0.14, 0.26, t);
+            this._filteredNoise(0.22, 2400 + i * 500, 'bandpass', 1.4, 0.18, t + 0.03, true);
           }, ms);
         });
       }
@@ -2483,19 +2734,33 @@
         px(ctx, 12, 13 + bob, 2, 9, '#9e0b13'); px(ctx, 18, 13 + bob, 2, 10, '#9e0b13');
         px(ctx, 14, 15 + bob, 4, 2, '#170204');
       } else if (flaw === 'hidden_cleaver') {
-        // Disguised neighbor carrying a gleaming bloody KITCHEN CLEAVER (菜刀) at their side!
-        const sw = frame % 2 === 0 ? 0 : 1;
-        // Subtle stiff eerie smirk
-        px(ctx, 13, 14 + bob, 6, 2, '#2e0508');
-        // Wooden cleaver handle gripped in right hand
-        px(ctx, 23, 27 + bob + sw, 4, 3, '#0b0809');
-        px(ctx, 24, 28 + bob + sw, 3, 2, '#7a4728');
-        // Wide unmistakable rectangular steel cleaver blade + bright silver edge + blood smear + hanging hole!
-        px(ctx, 26, 22 + bob + sw, 9, 13, '#0a0b0e');
-        px(ctx, 27, 23 + bob + sw, 7, 11, '#a9b8c7');
-        px(ctx, 32, 23 + bob + sw, 2, 11, '#f2f7fc'); // bright steel cutting edge!
-        px(ctx, 30, 25 + bob + sw, 4, 6, '#9c0c14');  // blood smeared on cleaver edge!
-        px(ctx, 28, 24 + bob + sw, 1, 1, '#12151c');  // classic kitchen cleaver hole!
+        // Disguised neighbor visibly raising a wide gleaming bloody CHINESE KITCHEN CLEAVER (菜刀) out to the side!
+        const sw = frame % 2 === 0 ? 0 : -2;
+        // Sinister cold grin & subtle red glint in one eye
+        px(ctx, 13, 14 + bob, 6, 2, '#3a0408');
+        px(ctx, 18, 10 + bob, 1, 1, '#ff2626');
+        // Raised right arm extending outward gripping the cleaver away from body (never looks like an IV bottle!)
+        px(ctx, 23, 17 + bob + sw, 6, 4, '#0b0d11');
+        px(ctx, 24, 18 + bob + sw, 5, 2, s.coat);
+        px(ctx, 27, 17 + bob + sw, 3, 3, s.skin); // fist gripping handle
+        // Thick angled brown wooden handle clearly below-left of blade
+        px(ctx, 26, 18 + bob + sw, 6, 4, '#0a0706');
+        px(ctx, 27, 19 + bob + sw, 4, 2, '#9e5a2b');
+        px(ctx, 28, 19 + bob + sw, 2, 1, '#c77f48');
+        // Wide unmistakable rectangular HORIZONTAL/CHOPPING steel cleaver blade jutting out into open air!
+        px(ctx, 30, 10 + bob + sw, 14, 11, '#090b0f'); // crisp dark blade outline
+        px(ctx, 31, 11 + bob + sw, 12, 2, '#5a6673');  // heavy dark-steel cleaver spine along top
+        px(ctx, 31, 13 + bob + sw, 12, 5, '#b8c8d8');  // broad brushed silver steel blade face
+        px(ctx, 31, 18 + bob + sw, 12, 2, '#ffffff');  // razor-bright gleaming cutting edge along bottom!
+        // Animated diagonal steel glint shimmer so players spot the metal blade immediately!
+        const glintX = 33 + (frame % 2) * 4;
+        px(ctx, glintX, 13 + bob + sw, 2, 5, '#eef8ff');
+        // Classic round kitchen cleaver hanging hole near top-right corner
+        px(ctx, 40, 12 + bob + sw, 2, 2, '#10141c');
+        // Fresh crimson blood smeared along the sharp bottom cutting edge + hanging blood drop!
+        px(ctx, 34, 17 + bob + sw, 8, 3, '#b80c16');
+        px(ctx, 36, 19 + bob + sw, 5, 2, '#e01622');
+        px(ctx, 40, 21 + bob + sw, 2, frame % 2 === 0 ? 3 : 2, '#c70e18');
       } else {
         // 'three_eyes': Uncanny pale face with a staring 3rd vertical eye on forehead + dark grin!
         px(ctx, 11, 7 + bob, 10, 10, '#cfc9bf');
@@ -2601,13 +2866,16 @@
       px(ctx, 1 + sway, lArmY - 3, 6, 6, '#ad0e16');
       px(ctx, 28 + sway, rArmY, 8, 12, '#09080a'); px(ctx, 29 + sway, rArmY + 1, 6, 9, '#57615a');
       px(ctx, 31 + sway, rArmY - 2, 6, 5, '#ad0e16');
-      // Bloody gleaming kitchen cleaver raised in right hand!
-      px(ctx, 32 + sway, rArmY - 6, 3, 6, '#6e3f22'); // wooden handle
-      px(ctx, 29 + sway, rArmY - 19, 10, 14, '#0a0b0e');
-      px(ctx, 30 + sway, rArmY - 18, 8, 12, '#aebcc9');
-      px(ctx, 36 + sway, rArmY - 18, 2, 12, '#f2f7fc'); // gleaming steel blade edge
-      px(ctx, 34 + sway, rArmY - 16, 4, 8, '#a60d15');  // fresh blood on cleaver edge
-      px(ctx, 31 + sway, rArmY - 17, 1, 1, '#14171f');  // cleaver hole
+      // Bloody gleaming Chinese kitchen cleaver (菜刀) raised high in right hand!
+      px(ctx, 31 + sway, rArmY - 6, 5, 5, '#0b0706');
+      px(ctx, 32 + sway, rArmY - 5, 3, 4, '#9c5829'); // clear wooden handle
+      px(ctx, 27 + sway, rArmY - 17, 15, 12, '#090b0f'); // wide unmistakable cleaver silhouette
+      px(ctx, 28 + sway, rArmY - 16, 13, 2, '#5a6673');  // dark spine
+      px(ctx, 28 + sway, rArmY - 14, 13, 6, '#b8c8d8');  // broad silver blade
+      px(ctx, 28 + sway, rArmY - 8, 13, 2, '#ffffff');   // gleaming razor edge
+      px(ctx, 38 + sway, rArmY - 15, 2, 2, '#12151c');   // classic cleaver hanging hole
+      px(ctx, 30 + sway, rArmY - 10, 9, 4, '#b80c16');   // fresh crimson blood along edge
+      px(ctx, 36 + sway, rArmY - 6, 2, 3, '#d9121c');    // blood drop
     }
 
     // NEW HORROR MONSTER: LEGLESS CRAWLING HALF-BODY DOPPELGANGER (44x32) — Zero legs, dragging bloody entrails by its arms!
@@ -3270,9 +3538,10 @@
       ctx.restore();
     }
 
-    function drawSoldierGuardStandby(ctx, count, time) {
+    function drawSoldierGuardStandby(ctx, count, time, thankTimer) {
       if (count <= 0) return;
       const pulse = 0.72 + Math.sin(time * 4.2) * 0.24;
+      const thanking = (thankTimer || 0) > 0;
       // 1) Compact glowing cyan tactical protection badge directly under CAM-01
       ctx.save();
       ctx.fillStyle = 'rgba(7, 26, 28, 0.84)';
@@ -3292,8 +3561,9 @@
       ctx.fillText(`特种兵护卫 ×${count}`, 38, 37.5);
 
       // 2) Subtle foreground Special Forces buddy peeking at the bottom-right corner inside the doorway (clear of lanes & thermal icon)
+      const nod = thanking ? Math.round(Math.abs(Math.sin(time * 9.5)) * -2) : 0;
       const breathe = Math.round(Math.sin(time * 2.4) * 0.8);
-      const bx = 282, by = 171 + breathe;
+      const bx = 282, by = 171 + breathe + nod;
       // Upright rifle barrel & scope silhouette
       px(ctx, bx - 7, by - 9, 3, 28, '#0b0e12');
       px(ctx, bx - 6, by - 8, 1, 24, '#2f3842');
@@ -3312,6 +3582,31 @@
       px(ctx, bx + 9, by + 8, 4, 3, '#102421');
       px(ctx, bx + 5, by + 9, 2, 1, `rgba(89, 242, 194, ${pulse.toFixed(2)})`);
       px(ctx, bx + 10, by + 9, 2, 1, `rgba(89, 242, 194, ${pulse.toFixed(2)})`);
+
+      // 3) Warm pixel speech bubble right above the rescued Special Forces soldier!
+      if (thanking) {
+        const fade = Math.min(1, thankTimer / 0.45);
+        const msg = '谢谢你，我会保护你的！';
+        ctx.font = 'bold 8px monospace';
+        const tw = Math.ceil(ctx.measureText(msg).width);
+        const bw = tw + 12;
+        const bh = 16;
+        const sx = Math.min(W - bw - 8, Math.max(120, bx - bw + 26));
+        const sy = by - bh - 7;
+        ctx.globalAlpha = fade;
+        // Speech box + glowing cyan tactical outline
+        ctx.fillStyle = 'rgba(7, 28, 32, 0.96)';
+        ctx.fillRect(sx, sy, bw, bh);
+        ctx.strokeStyle = '#62f2d8';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx + 0.5, sy + 0.5, bw - 1, bh - 1);
+        // Little pixel pointer tail aimed down at the soldier's helmet
+        px(ctx, bx + 6, sy + bh, 5, 2, 'rgba(7, 28, 32, 0.96)');
+        px(ctx, bx + 7, sy + bh + 2, 3, 2, '#62f2d8');
+        ctx.fillStyle = '#dcfff9';
+        ctx.textAlign = 'center';
+        ctx.fillText(msg, sx + bw / 2, sy + 11);
+      }
       ctx.restore();
     }
 
@@ -3538,42 +3833,167 @@
     }
 
     function drawSpiderDeathFace(ctx, progress, time, slideProgress) {
+      // ALIEN FACEHUGGER-STYLE DORSAL-BACK SPIDER CLAMP:
+      // The spider latches directly onto the player's face with its ARCHED CHITINOUS BACK facing the camera
+      // and all 8 long jointed bony legs splayed outward & hooking tightly around the edges of the face!
       const sp = slideProgress || 0;
-      const slideY = Math.round(sp * sp * 235);
-      const jx = Math.round((Math.random() - 0.5) * (sp > 0.1 ? 4 : 10)), jy = Math.round((Math.random() - 0.5) * (sp > 0.1 ? 3 : 8));
-      const cx = 160 + jx, cy = 96 + jy + slideY;
+      const slideY = Math.round(sp * sp * 245);
+      const jx = Math.round((Math.random() - 0.5) * (sp > 0.1 ? 3 : 7));
+      const jy = Math.round((Math.random() - 0.5) * (sp > 0.1 ? 2 : 6));
+      const heave = Math.sin(time * 15);
+      const cx = 160 + jx;
+      const cy = 92 + jy + slideY + Math.round(heave * 2);
+
       ctx.save();
-      ctx.fillStyle = `rgba(14, 2, 4, ${Math.max(0, 0.88 * (1 - sp * 0.85)).toFixed(2)})`;
+      // Claustrophobic suffocating dark vignette clamping around the edges of your vision
+      const bgAlpha = Math.max(0, 0.88 * (1 - sp * 0.84));
+      ctx.fillStyle = `rgba(9, 4, 6, ${bgAlpha.toFixed(2)})`;
       ctx.fillRect(0, 0, W, H);
-      // 8 giant hairy spider legs gripping the camera frame from all sides!
-      for (let side = -1; side <= 1; side += 2) {
-        for (let l = 0; l < 4; l++) {
-          const swing = Math.round(Math.sin(time * 24 + l * 1.4 + side) * 6);
-          const bx = cx + side * 42, by = cy - 18 + l * 14;
-          const kx = cx + side * (94 + l * 14), ky = cy - 52 + l * 28 + swing;
-          const fx = cx + side * (144 + l * 6), fy = cy + 4 + l * 30 - swing;
-          for (let s = 0; s <= 12; s++) {
-            const u = s / 12;
-            px(ctx, bx + (kx - bx) * u - 4, by + (ky - by) * u - 4, 9, 9, '#090608');
-            px(ctx, bx + (kx - bx) * u - 2, by + (ky - by) * u - 2, 5, 5, s % 3 === 0 ? '#5c141c' : '#1e161d');
-            px(ctx, kx + (fx - kx) * u - 3, ky + (fy - ky) * u - 3, 7, 7, '#090608');
-            px(ctx, kx + (fx - kx) * u - 1, ky + (fy - ky) * u - 1, 3, 3, '#2b1f27');
-          }
+
+      // Subtle wet venom/mucus smear streaks left behind as it clamps/slides down
+      if (sp > 0.04) {
+        const smearA = Math.max(0, (1 - sp) * 0.42);
+        for (let k = -2; k <= 2; k++) {
+          px(ctx, 160 + k * 28, Math.max(0, cy - 110), 4, 95, `rgba(74, 14, 22, ${smearA.toFixed(2)})`);
         }
       }
-      // Massive bulbous black-crimson cephalothorax & open dripping fangs
-      drawOrganicSkull(ctx, cx, cy - 6, 54, 48, '#1b141a', '#0c080c', '#040203');
-      px(ctx, cx - 18, cy - 42, 36, 12, '#8a0a12'); // crimson dorsal marking
-      // 8 glowing scarlet spider eyes staring straight into your soul!
-      const eyes = [[-22, -12, 10], [-9, -16, 12], [9, -16, 12], [22, -12, 10], [-28, -2, 6], [-14, -2, 7], [14, -2, 7], [28, -2, 6]];
-      eyes.forEach(([ex, ey, sz]) => {
-        px(ctx, cx + ex - Math.round(sz / 2), cy + ey - Math.round(sz / 2), sz, sz, '#ff1620');
-        px(ctx, cx + ex - Math.round(sz / 4), cy + ey - Math.round(sz / 4), Math.max(2, Math.round(sz / 3)), Math.max(2, Math.round(sz / 3)), '#fff0b8');
-      });
-      // Mandibles & wet venomous blood fangs
-      px(ctx, cx - 22, cy + 12, 14, 28, '#120c10'); px(ctx, cx + 8, cy + 12, 14, 28, '#120c10');
-      px(ctx, cx - 16, cy + 36, 6, 18, '#e6e0d2'); px(ctx, cx + 10, cy + 36, 6, 18, '#e6e0d2');
-      px(ctx, cx - 15, cy + 50, 4, 16, '#cc0c16'); px(ctx, cx + 11, cy + 50, 4, 18, '#cc0c16');
+
+      // Clean pixel chitin oval helper (glossy dark exoskeleton — no green zombie rot specks!)
+      const drawChitinOval = (ox, oy, rx, ry, cBorder, cFill, cRim) => {
+        for (let dy = -ry; dy <= ry; dy += 2) {
+          const t = dy / ry;
+          const halfW = Math.round(rx * Math.sqrt(Math.max(0, 1 - t * t)));
+          if (halfW <= 0) continue;
+          px(ctx, ox - halfW - 2, oy + dy, (halfW + 2) * 2, 2, cBorder);
+          px(ctx, ox - halfW, oy + dy, halfW * 2, 2, cFill);
+          if (dy < -ry * 0.25 && halfW > 6) {
+            px(ctx, ox - Math.round(halfW * 0.65), oy + dy, Math.round(halfW * 1.3), 2, cRim);
+          }
+        }
+      };
+
+      // Helper to paint thick tapered jointed exoskeleton leg segments with sculpted pale bone-chitin ridge + spines
+      const drawLegSeg = (x1, y1, x2, y2, r1, r2, highlight) => {
+        const steps = 14;
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps;
+          const x = Math.round(x1 + (x2 - x1) * u);
+          const y = Math.round(y1 + (y2 - y1) * u);
+          const r = Math.max(2, Math.round(r1 + (r2 - r1) * u));
+          px(ctx, x - r, y - r, r * 2, r * 2, '#070507');
+          const ir = Math.max(1, r - 2);
+          px(ctx, x - ir, y - ir, ir * 2, ir * 2, s % 3 === 0 ? '#4d3b3f' : '#2d2328');
+          if (highlight) {
+            px(ctx, x - Math.max(1, Math.floor(ir * 0.7)), y - ir, Math.max(2, Math.round(ir * 1.2)), Math.max(1, Math.floor(ir * 0.6)), s % 3 === 0 ? '#b39e92' : '#7a6964');
+          }
+          // Tiny sharp chitin leg bristles sticking off outer joints
+          if (s === 4 || s === 9) {
+            const dir = x2 >= x1 ? 1 : -1;
+            px(ctx, x + dir * r, y - 2, 3 * dir, 1, '#1a1216');
+            px(ctx, x + dir * (r + 1), y + 2, 3 * dir, 1, '#5e4c4a');
+          }
+        }
+      };
+
+      // 1) 8 LONG JOINTED FACEHUGGER-STYLE SPIDER LEGS fanning symmetrically from the back & hooking around your face!
+      // [rootX, rootY, kneeX, kneeY, midX, midY, clawX, clawY] for right side (mirrored cleanly for left side)
+      const legPose = [
+        [24, -22,  82, -68, 128, -56, 152, -24], // Top-front pair wrapping temples
+        [30,  -8, 102, -38, 142, -12, 156,  24], // Upper-mid pair clamping cheekbones
+        [30,   8, 106,   4, 144,  38, 148,  72], // Lower-mid pair gripping cheeks/jaw
+        [24,  22,  84,  48, 120,  86, 112, 112], // Rear pair locking around chin/neck
+      ];
+      const relaxSpread = sp * 22;
+      for (let side = -1; side <= 1; side += 2) {
+        for (let l = 0; l < 4; l++) {
+          const [rx0, ry0, kx0, ky0, mx0, my0, fx0, fy0] = legPose[l];
+          const twitch = Math.round(Math.sin(time * 22 + l * 1.5 + side * 0.8) * (sp > 0.15 ? 2 : 4.5));
+          const gripPull = Math.round(heave * 3.5);
+          const rx = cx + side * rx0, ry = cy + ry0;
+          const kx = cx + side * (kx0 + relaxSpread * 0.5) + side * twitch, ky = cy + ky0 + twitch - Math.round(relaxSpread * 0.25);
+          const mx = cx + side * (mx0 + relaxSpread * 0.7) - side * gripPull, my = cy + my0 - twitch;
+          const fx = cx + side * (fx0 + relaxSpread * 0.4) - side * gripPull * 1.4, fy = cy + fy0 + Math.round(relaxSpread * 0.4);
+
+          // Femur (thick muscular upper leg) -> Patella/Tibia -> Curved gripping Tarsus claw
+          drawLegSeg(rx, ry, kx, ky, 7, 5, true);
+          drawLegSeg(kx, ky, mx, my, 5, 4, true);
+          drawLegSeg(mx, my, fx, fy, 4, 2, false);
+
+          // Crimson-veined bony knuckle joints (signature Facehugger skeletal-chitin look!)
+          px(ctx, kx - 5, ky - 5, 10, 10, '#090608');
+          px(ctx, kx - 3, ky - 3, 6, 6, '#5e141c');
+          px(ctx, kx - 2, ky - 3, 4, 2, '#99847c');
+          px(ctx, mx - 4, my - 4, 8, 8, '#090608');
+          px(ctx, mx - 2, my - 2, 4, 4, '#4c141a');
+          px(ctx, mx - 1, my - 2, 2, 1, '#85736c');
+        }
+      }
+
+      // 2) BULBOUS SEGMENTED DORSAL ABDOMEN (upper/lower rear body clamped onto face, BACK facing viewer!)
+      // Positioned cleanly behind the arched thorax like a latched spider seen from above its back
+      const abdY = cy + 36 + Math.round(heave * 2);
+      const abdW = 42 + Math.round(heave * 2);
+      const abdH = 44;
+      drawChitinOval(ctx, cx, abdY, abdW, abdH, '#060407', '#20171d', '#33262e');
+      // Overlapping segmented chitin armor plates across the spider's back!
+      for (let seg = -2; seg <= 2; seg++) {
+        const sy = abdY + seg * 12;
+        const sw = Math.max(18, Math.round(abdW * (1.35 - Math.abs(seg) * 0.24)));
+        px(ctx, cx - Math.round(sw / 2), sy, sw, 2, '#070508');
+        px(ctx, cx - Math.round(sw / 2) + 3, sy + 2, sw - 6, 2, '#3d3038');
+        px(ctx, cx - Math.round(sw / 2) + 8, sy + 2, Math.max(6, sw - 22), 1, '#756468'); // wet dorsal highlight
+      }
+      // Iconic crimson horror hourglass / warning chevron marking on the spider's dorsal abdomen!
+      px(ctx, cx - 10, abdY - 14, 20, 6, '#7a0a13');
+      px(ctx, cx - 7, abdY - 12, 14, 4, '#b8101c');
+      px(ctx, cx - 4, abdY - 8, 8, 8, '#9c0c16');
+      px(ctx, cx - 11, abdY, 22, 7, '#7a0a13');
+      px(ctx, cx - 8, abdY + 1, 16, 5, '#cc1420');
+      px(ctx, cx - 4, abdY + 7, 8, 5, '#6e0810');
+      // Subtle curling segmented rear tail/spinneret extending from bottom of abdomen (Alien Facehugger silhouette!)
+      const tailSway = Math.round(Math.sin(time * 18) * 6);
+      for (let ts = 0; ts < 9; ts++) {
+        const u = ts / 8;
+        const tx = cx + Math.round(Math.sin(u * 2.4) * 14 + tailSway * u);
+        const ty = abdY + 34 + ts * 6;
+        const tr = Math.max(3, 8 - Math.floor(ts * 0.6));
+        px(ctx, tx - tr, ty - 3, tr * 2, 7, '#080508');
+        px(ctx, tx - tr + 2, ty - 2, tr * 2 - 4, 4, ts % 2 === 0 ? '#32262c' : '#22191e');
+        px(ctx, tx - Math.max(1, tr - 4), ty - 2, Math.max(2, tr - 2), 1, '#786864');
+      }
+
+      // 3) ARCHED DORSAL CEPHALOTHORAX + PULSING BREATHING SACS + BONY SPINAL RIDGE (Center Back Facing Camera!)
+      const thY = cy - 16;
+      const sacInflate = Math.round(heave * 3);
+      // Two pulsing lateral Facehugger-style breathing sacs flanking the arched back
+      drawChitinOval(ctx, cx - 24 - sacInflate, thY + 4, 18 + sacInflate, 22, '#080508', '#2c2126', '#45353a');
+      drawChitinOval(ctx, cx + 24 + sacInflate, thY + 4, 18 + sacInflate, 22, '#080508', '#2c2126', '#45353a');
+      // Faint pulsing crimson veins inside the breathing sacs
+      px(ctx, cx - 30 - sacInflate, thY, 10, 3, '#63141c');
+      px(ctx, cx - 28 - sacInflate, thY + 6, 8, 2, '#7d1822');
+      px(ctx, cx + 20 + sacInflate, thY, 10, 3, '#63141c');
+      px(ctx, cx + 20 + sacInflate, thY + 6, 8, 2, '#7d1822');
+
+      // Central heavily-armored dorsal carapace shell (completely hiding the face/mouth pressed underneath!)
+      drawChitinOval(ctx, cx, thY, 32, 34, '#060407', '#251c22', '#3d2f36');
+      // Segmented bony Facehugger spinal ridge running vertically down the center of the spider's back!
+      for (let v = 0; v < 7; v++) {
+        const vy = thY - 26 + v * 8;
+        const vw = 12 - Math.abs(v - 3);
+        px(ctx, cx - Math.round(vw / 2) - 1, vy, vw + 2, 6, '#090608');
+        px(ctx, cx - Math.round(vw / 2), vy + 1, vw, 4, '#4d3f3d');
+        px(ctx, cx - Math.round(vw / 2) + 2, vy + 1, Math.max(3, vw - 4), 2, '#9c8a80'); // glistening pale chitin spine highlight!
+        px(ctx, cx - 1, vy + 1, 2, 4, '#6b121a'); // narrow dark crimson central suture
+      }
+      // Curved frontal carapace rim pressed flush against the viewer's forehead (zero eyes facing you!)
+      px(ctx, cx - 22, thY - 30, 44, 6, '#0a0709');
+      px(ctx, cx - 18, thY - 28, 36, 3, '#3c2e33');
+      px(ctx, cx - 12, thY - 28, 24, 1, '#806e68');
+
+      // Wet glistening edge shadow around viewport perimeter like fingers squeezing tight
+      ctx.strokeStyle = `rgba(115, 10, 18, ${(Math.max(0, (0.45 + heave * 0.12) * (1 - sp))).toFixed(2)})`;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, W - 10, H - 10);
       ctx.restore();
     }
 
@@ -4082,6 +4502,203 @@
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
     function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
 
+    class VictoryFX {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas ? canvas.getContext('2d') : null;
+        this.running = false;
+        this.rafId = 0;
+        this.lastTs = 0;
+        this.t = 0;
+        this.fireworks = [];
+        this.sparks = [];
+        this.confetti = [];
+        this.stars = [];
+        this.nextLaunch = 0.08;
+      }
+
+      start() {
+        if (!this.canvas || !this.ctx || this.running) return;
+        this.running = true;
+        this.t = 0;
+        this.lastTs = 0;
+        this.fireworks = [];
+        this.sparks = [];
+        this._resize();
+        this._seedAmbience();
+        // Immediate twin celebratory bursts flanking the victory card!
+        this._explode(this.w * 0.18, this.h * 0.28, '#ffe26a');
+        this._explode(this.w * 0.82, this.h * 0.26, '#ff6e7a');
+        this._explode(this.w * 0.24, this.h * 0.72, '#5cf2a4');
+        this._explode(this.w * 0.78, this.h * 0.70, '#6ce8ff');
+        this.nextLaunch = 0.45;
+        this._onResize = () => this._resize();
+        window.addEventListener('resize', this._onResize);
+        this.rafId = requestAnimationFrame((ts) => this._tick(ts));
+      }
+
+      stop() {
+        if (!this.running) return;
+        this.running = false;
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+        if (this._onResize) window.removeEventListener('resize', this._onResize);
+        if (this.ctx && this.canvas) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      }
+
+      _resize() {
+        if (!this.canvas) return;
+        const rect = this.canvas.getBoundingClientRect();
+        const scale = 0.5; // crisp retro pixel resolution scaled cleanly across viewport
+        this.w = Math.max(240, Math.round((rect.width || window.innerWidth) * scale));
+        this.h = Math.max(180, Math.round((rect.height || window.innerHeight) * scale));
+        this.canvas.width = this.w;
+        this.canvas.height = this.h;
+        if (this.ctx) this.ctx.imageSmoothingEnabled = false;
+      }
+
+      _seedAmbience() {
+        const colors = ['#ffe478', '#ffad3b', '#ff6478', '#5bf2a8', '#72eaff', '#fff8d6'];
+        this.confetti = [];
+        for (let i = 0; i < 64; i++) {
+          this.confetti.push({
+            x: Math.random() * this.w,
+            y: Math.random() * this.h,
+            vx: (Math.random() - 0.5) * 18,
+            vy: 14 + Math.random() * 24,
+            w: 2 + Math.floor(Math.random() * 3),
+            h: 2 + Math.floor(Math.random() * 2),
+            phase: Math.random() * Math.PI * 2,
+            color: colors[i % colors.length],
+          });
+        }
+        this.stars = [];
+        for (let i = 0; i < 34; i++) {
+          this.stars.push({
+            x: Math.round(Math.random() * this.w),
+            y: Math.round(Math.random() * this.h),
+            phase: Math.random() * Math.PI * 2,
+            speed: 2.0 + Math.random() * 3.2,
+            size: Math.random() > 0.55 ? 3 : 2,
+          });
+        }
+      }
+
+      _explode(x, y, mainColor) {
+        const accents = [mainColor, '#fff8cf', '#ffc745'];
+        const count = 28;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+          const spd = 28 + Math.random() * 58;
+          this.sparks.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 8,
+            life: 0.72 + Math.random() * 0.55,
+            maxLife: 1.25,
+            size: Math.random() > 0.45 ? 2 : 3,
+            color: accents[i % accents.length],
+          });
+        }
+      }
+
+      _tick(ts) {
+        if (!this.running) return;
+        const dt = this.lastTs ? Math.min(0.05, (ts - this.lastTs) / 1000) : 0.016;
+        this.lastTs = ts;
+        this.t += dt;
+        const ctx = this.ctx, w = this.w, h = this.h;
+        ctx.clearRect(0, 0, w, h);
+
+        // 1) Rotating golden dawn sunburst rays radiating from behind the victory card
+        ctx.save();
+        const cx = w * 0.5, cy = h * 0.44;
+        const maxR = Math.hypot(w, h) * 0.78;
+        const rays = 14;
+        for (let i = 0; i < rays; i++) {
+          const a0 = this.t * 0.14 + (i * Math.PI * 2) / rays;
+          const a1 = a0 + Math.PI / (rays * 1.45);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a0) * maxR, cy + Math.sin(a0) * maxR);
+          ctx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
+          ctx.closePath();
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 212, 88, 0.075)' : 'rgba(255, 166, 56, 0.045)';
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 2) Twinkling 4-point pixel stars
+        this.stars.forEach((st) => {
+          const alpha = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(this.t * st.speed + st.phase));
+          ctx.fillStyle = `rgba(255, 242, 182, ${alpha.toFixed(2)})`;
+          const sz = st.size;
+          ctx.fillRect(st.x, st.y - sz, 1, sz * 2 + 1);
+          ctx.fillRect(st.x - sz, st.y, sz * 2 + 1, 1);
+        });
+
+        // 3) Launch & update flanking pixel fireworks
+        this.nextLaunch -= dt;
+        if (this.nextLaunch <= 0) {
+          this.nextLaunch = 0.55 + Math.random() * 0.65;
+          const leftSide = Math.random() < 0.5;
+          const fx = leftSide ? w * (0.08 + Math.random() * 0.24) : w * (0.68 + Math.random() * 0.24);
+          const pal = ['#ffe26a', '#ff5e78', '#56f09e', '#68e6ff', '#ffad42'];
+          this.fireworks.push({
+            x: fx,
+            y: h + 6,
+            vx: (Math.random() - 0.5) * 16,
+            vy: -(115 + Math.random() * 55),
+            targetY: h * (0.14 + Math.random() * 0.34),
+            color: pal[Math.floor(Math.random() * pal.length)],
+          });
+        }
+        for (let i = this.fireworks.length - 1; i >= 0; i--) {
+          const fw = this.fireworks[i];
+          fw.x += fw.vx * dt;
+          fw.y += fw.vy * dt;
+          fw.vy += 45 * dt;
+          ctx.fillStyle = '#fff4c2';
+          ctx.fillRect(Math.round(fw.x), Math.round(fw.y), 2, 4);
+          ctx.fillStyle = fw.color;
+          ctx.fillRect(Math.round(fw.x), Math.round(fw.y + 4), 2, 5);
+          if (fw.y <= fw.targetY || fw.vy >= -15) {
+            this._explode(fw.x, fw.y, fw.color);
+            this.fireworks.splice(i, 1);
+          }
+        }
+
+        // 4) Firework spark embers
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+          const sp = this.sparks[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= Math.pow(0.28, dt);
+          sp.vy += 52 * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) { this.sparks.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.max(0, Math.min(1, sp.life / 0.65));
+          ctx.fillStyle = sp.color;
+          ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
+        }
+        ctx.globalAlpha = 1;
+
+        // 5) Drifting celebratory golden confetti
+        this.confetti.forEach((c) => {
+          c.x += (c.vx + Math.sin(this.t * 2.6 + c.phase) * 14) * dt;
+          c.y += c.vy * dt;
+          if (c.y > h + 6) { c.y = -6; c.x = Math.random() * w; }
+          if (c.x < -6) c.x = w + 6;
+          if (c.x > w + 6) c.x = -6;
+          const flip = Math.abs(Math.cos(this.t * 5 + c.phase));
+          ctx.fillStyle = c.color;
+          ctx.fillRect(Math.round(c.x), Math.round(c.y), c.w, Math.max(1, Math.round(c.h * flip)));
+        });
+
+        this.rafId = requestAnimationFrame((t2) => this._tick(t2));
+      }
+    }
+
     class GateGame {
       constructor() {
         this.canvas = document.getElementById('game-canvas');
@@ -4146,6 +4763,8 @@
         this.vhsGlitch = 0;
         this.bloodParticles = []; this.gateBloodStains = []; this.barBloodCount = 0; this.gateFluids = [];
         this.levelStartGateSnap = null;
+        this.soldierThankTimer = 0;
+        this.victoryFx = new VictoryFX(document.getElementById('victory-fx-canvas'));
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this._bindEvents(); this._syncHUD();
         if (this.ui.startSoldiers) this.ui.startSoldiers.textContent = String(this.soldiers);
@@ -4292,6 +4911,7 @@
         this.gateDamage = 0; this.gateWobble = 0; this.gateStutterTimer = 0;
         this.barBloodCount = 0; this.gateBloodStains = []; this.gateFluids = [];
         this.levelStartGateSnap = null;
+        this.soldierThankTimer = 0;
         this.entities = []; this.spawnQueue = []; this.spiders = []; this.spiderSplats = []; this.tapMarks = []; this.bloodParticles = [];
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
@@ -4505,6 +5125,7 @@
           this.levelStartGateSnap = this._snapshotGateState();
         }
         this.entities = []; this.spawnQueue = []; this.bloodParticles = [];
+        this.soldierThankTimer = 0;
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
@@ -4674,7 +5295,14 @@
         if (tone === 'good') el.classList.add('tone-good'); else if (tone === 'danger') el.classList.add('tone-danger'); else if (tone === 'cyan') el.classList.add('tone-cyan');
         this.bannerTimer = dur || 1.5;
       }
-      _hideAllOverlays() { this.ui.overlayStart.classList.add('hidden'); this.ui.overlayClear.classList.add('hidden'); this.ui.overlayPause.classList.add('hidden'); this.ui.overlayGameover.classList.add('hidden'); }
+      _hideAllOverlays() {
+        this.ui.overlayStart.classList.add('hidden');
+        this.ui.overlayClear.classList.add('hidden');
+        this.ui.overlayClear.classList.remove('is-victory');
+        if (this.victoryFx) this.victoryFx.stop();
+        this.ui.overlayPause.classList.add('hidden');
+        this.ui.overlayGameover.classList.add('hidden');
+      }
       _syncHUD() {
         this.ui.hudLevel.textContent = `第 ${this.level}/${TOTAL_LEVELS} 关`;
         this.ui.hudSaved.textContent = `${this.savedResidents} / ${RESIDENTS_PER_LEVEL}`;
@@ -4799,21 +5427,25 @@
         const cfg = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
         const card = this.ui.overlayClear.querySelector('.overlay-card');
         if (card) card.classList.toggle('victory-card', isAllClear);
-        this.ui.clearEyebrow.textContent = isAllClear ? '天亮了 · 5 关午夜值班全部通关' : `第 ${this.level} 班次惊险存活`;
+        this.ui.overlayClear.classList.toggle('is-victory', isAllClear);
+        this.ui.clearEyebrow.textContent = isAllClear ? '★ 天亮了 · 5 关午夜值班完美通关 ★' : `第 ${this.level} 班次惊险存活`;
         this.ui.clearTitle.textContent = isAllClear ? '恭喜你完成挑战！' : `第 ${this.level} 关 通过`;
         this.ui.btnNextLevel.textContent = isAllClear ? '返回首页再玩一轮' : `进入第 ${this.level + 1} 关`;
         this.ui.clearSaved.textContent = `${this.savedResidents} / 15`;
         this.ui.clearMissed.textContent = `${this.missedCount} / 8`;
-        this.ui.clearSoldiers.textContent = `${this.soldiers} 名`;
+        this.ui.clearSoldiers.textContent = `${this.soldiers} 次`;
         this.ui.clearDesc.textContent = isAllClear
           ? '你成功熬过了整整 5 关午夜值班，拦下了所有伪人与蜘蛛，守护了所有业主的安全！'
           : cfg.desc;
-        this.ui.overlayClear.classList.remove('hidden'); this._syncHUD();
+        this.ui.overlayClear.classList.remove('hidden');
+        if (isAllClear && this.victoryFx) this.victoryFx.start();
+        this._syncHUD();
       }
 
       _update(dt) {
         this.time += dt;
         if (this.bannerTimer > 0) { this.bannerTimer -= dt; if (this.bannerTimer <= 0) this.ui.eventBanner.classList.add('hidden'); }
+        if (this.soldierThankTimer > 0) this.soldierThankTimer = Math.max(0, this.soldierThankTimer - dt);
         if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
         if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
         if (this.vhsGlitch > 0) this.vhsGlitch = Math.max(0, this.vhsGlitch - dt * 1.6);
@@ -5103,7 +5735,7 @@
               if (ent.z >= 0.95) {
                 if (!blk) {
                   this.entities.splice(i, 1);
-                  if (ent.type === 'soldier') { this.soldiers += 1; saveSoldiers(this.soldiers); audio.playSoldierJoin(); this._showBanner(`救下特种兵！获得 1 次保护，可射杀闯门怪物（${this.soldiers} 次）`, 'cyan', 2.4); }
+                  if (ent.type === 'soldier') { this.soldiers += 1; saveSoldiers(this.soldiers); this.soldierThankTimer = 3.6; audio.playSoldierJoin(); this._showBanner(`特种兵：「谢谢你，我会保护你的！」（保护：${this.soldiers} 次）`, 'cyan', 2.8); }
                   else { this.savedResidents += 1; audio.playResidentSaved(); }
                   this._syncHUD();
                 } else {
@@ -5124,7 +5756,7 @@
             } else if (ent.state === 'blocked_wait') {
               if (!blk) {
                 this.entities.splice(i, 1);
-                if (ent.type === 'soldier') { this.soldiers += 1; saveSoldiers(this.soldiers); audio.playSoldierJoin(); this._showBanner(`及时救下特种兵！获得 1 次保护（现有 ${this.soldiers} 次）`, 'cyan', 2.2); }
+                if (ent.type === 'soldier') { this.soldiers += 1; saveSoldiers(this.soldiers); this.soldierThankTimer = 3.6; audio.playSoldierJoin(); this._showBanner(`特种兵：「谢谢你，我会保护你的！」（保护：${this.soldiers} 次）`, 'cyan', 2.8); }
                 else { this.savedResidents += 1; audio.playResidentSaved(); }
                 this._syncHUD();
               } else {
@@ -5357,7 +5989,7 @@
         if (this.phase === 'PLAYING' && this.scannerTimer <= 0) drawEntityShouts(ctx, this.entities);
         drawSecurityCamHud(ctx, this.time, this.vhsGlitch);
         if (this.phase === 'PLAYING' && this.soldiers > 0 && this.scannerTimer <= 0) {
-          drawSoldierGuardStandby(ctx, this.soldiers, this.time);
+          drawSoldierGuardStandby(ctx, this.soldiers, this.time, this.soldierThankTimer);
         }
         const cfgRen = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
         if (cfgRen.spidersEnabled && this.phase === 'PLAYING') drawSpiderAlertHud(ctx, this.spiders.length, this.spidersIn, cfgRen.maxSpidersFail, this.time);
