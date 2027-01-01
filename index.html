@@ -217,6 +217,63 @@
       box-shadow: 0 0 0 2px #052614, 0 0 36px rgba(54, 232, 130, 0.56);
     }
 
+    /* Progressive 18+ UI Blood-Stain & Claw-Scratch Erosion across Levels 2 -> 5 as gate breaks down */
+    #app.blood-tier-1 .crt-frame:not(.nvg-active) {
+      border-color: #4d1920;
+      box-shadow: 0 0 0 2px #090304, inset 0 0 18px rgba(110, 6, 12, 0.28), 0 12px 44px rgba(0, 0, 0, 0.92);
+    }
+    #app.blood-tier-2 .crt-frame:not(.nvg-active) {
+      border-color: #70141c;
+      box-shadow: 0 0 0 2px #140305, inset 0 0 28px rgba(145, 8, 16, 0.42), 0 12px 44px rgba(0, 0, 0, 0.95);
+    }
+    #app.blood-tier-3 .crt-frame:not(.nvg-active) {
+      border-color: #961018;
+      box-shadow: 0 0 0 2px #1f0306, inset 0 0 42px rgba(175, 10, 18, 0.56), 0 0 26px rgba(165, 10, 18, 0.38);
+    }
+    #app.blood-tier-2 #control-panel {
+      border-color: #4f1a22;
+      box-shadow: inset 0 2px 0 rgba(168, 14, 24, 0.22);
+    }
+    #app.blood-tier-3 #control-panel {
+      border-color: #7a141e;
+      box-shadow: inset 0 3px 0 rgba(205, 16, 26, 0.34), 0 0 18px rgba(135, 8, 14, 0.26);
+    }
+    .gate-btn-close { overflow: hidden; }
+    #app.blood-tier-1 .gate-btn-close::before,
+    #app.blood-tier-2 .gate-btn-close::before,
+    #app.blood-tier-3 .gate-btn-close::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+    #app.blood-tier-1 .gate-btn-close::before {
+      background:
+        linear-gradient(to bottom, rgba(138, 10, 18, 0.55) 0 100%) 8% 0 / 5px 14px no-repeat,
+        linear-gradient(to bottom, rgba(112, 8, 14, 0.50) 0 100%) 14% 0 / 3px 9px no-repeat,
+        linear-gradient(128deg, transparent 46%, rgba(190, 175, 180, 0.22) 48%, rgba(12, 6, 8, 0.7) 51%, transparent 54%) 82% 24% / 26px 22px no-repeat;
+    }
+    #app.blood-tier-2 .gate-btn-close::before {
+      background:
+        linear-gradient(to bottom, rgba(162, 10, 18, 0.72) 0 100%) 7% 0 / 6px 22px no-repeat,
+        linear-gradient(to bottom, rgba(128, 8, 14, 0.65) 0 100%) 13% 0 / 4px 15px no-repeat,
+        linear-gradient(to bottom, rgba(152, 10, 18, 0.66) 0 100%) 88% 0 / 5px 18px no-repeat,
+        linear-gradient(125deg, transparent 42%, rgba(210, 196, 200, 0.28) 45%, rgba(10, 4, 6, 0.85) 48%, transparent 51%) 78% 22% / 34px 28px no-repeat,
+        linear-gradient(125deg, transparent 42%, rgba(210, 196, 200, 0.22) 45%, rgba(10, 4, 6, 0.8) 48%, transparent 51%) 84% 38% / 28px 24px no-repeat;
+    }
+    #app.blood-tier-3 .gate-btn-close::before {
+      background:
+        linear-gradient(to bottom, rgba(188, 12, 22, 0.82) 0 100%) 6% 0 / 7px 30px no-repeat,
+        linear-gradient(to bottom, rgba(145, 8, 16, 0.78) 0 100%) 12% 0 / 4px 22px no-repeat,
+        linear-gradient(to bottom, rgba(165, 10, 18, 0.74) 0 100%) 20% 0 / 3px 14px no-repeat,
+        linear-gradient(to bottom, rgba(178, 12, 20, 0.80) 0 100%) 86% 0 / 6px 26px no-repeat,
+        linear-gradient(to bottom, rgba(132, 8, 14, 0.72) 0 100%) 92% 0 / 4px 19px no-repeat,
+        radial-gradient(circle at 12% 88%, rgba(130, 8, 14, 0.52) 0 14px, transparent 15px),
+        linear-gradient(124deg, transparent 40%, rgba(226, 208, 212, 0.34) 44%, rgba(10, 3, 5, 0.9) 48%, transparent 52%) 76% 18% / 40px 34px no-repeat,
+        linear-gradient(124deg, transparent 40%, rgba(226, 208, 212, 0.28) 44%, rgba(10, 3, 5, 0.86) 48%, transparent 52%) 83% 34% / 36px 30px no-repeat;
+    }
+
     #game-canvas {
       display: block;
       width: 100%;
@@ -2681,18 +2738,39 @@
         }
       }
 
-      // Wet concrete footsteps (human splashy frantic sprint vs heavy dragging monster)
-      playFootstep(isMonster) {
+      // Wet concrete & blood-puddle footsteps (squelchy viscous gore crunch for monsters & soaked roads!)
+      playFootstep(isMonster, bloodyRoad) {
         if (!this._ready()) return;
         const now = this.ctx.currentTime;
         if (isMonster) {
-          this._subThump(85 + Math.random() * 20, 38, 0.09, 0.28, now);
-          this._filteredNoise(0.08, 380 + Math.random() * 140, 'bandpass', 1.5, 0.26, now, true);
+          this._subThump(82 + Math.random() * 20, 36, 0.095, 0.30, now);
+          this._filteredNoise(0.085, 360 + Math.random() * 140, 'bandpass', 1.5, 0.28, now, true);
+          // Sticky wet blood-puddle squelch underfoot
+          const sq = bloodyRoad ? 0.24 : 0.14;
+          this._filteredNoise(0.07, 840 + Math.random() * 420, 'bandpass', 3.4, sq, now + 0.015, true);
+          this._filteredNoise(0.045, 2250 + Math.random() * 550, 'bandpass', 2.8, sq * 0.65, now + 0.025, false);
         } else {
-          // Wet pavement sneaker slap
+          // Wet pavement sneaker slap + subtle bloody puddle splash
           this._filteredNoise(0.045, 950 + Math.random() * 350, 'bandpass', 2.2, 0.16, now, true);
-          this._filteredNoise(0.03, 2800 + Math.random() * 600, 'highpass', 1.0, 0.09, now + 0.01, false);
+          this._filteredNoise(0.032, 2650 + Math.random() * 600, 'highpass', 1.0, bloodyRoad ? 0.14 : 0.09, now + 0.01, false);
         }
+      }
+
+      // Eerie wet blood droplet "plip" echoing occasionally from overhead concrete arch
+      playBloodDrip() {
+        if (!this._ready() || this.victoryMode) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        const f0 = 640 + Math.random() * 260;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 2.15, now + 0.048);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.11, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
+        osc.connect(g); g.connect(this.reverbNode); g.connect(this.dryBus);
+        osc.start(now); osc.stop(now + 0.15);
       }
 
       playResidentSaved() {
@@ -2751,11 +2829,12 @@
           // Brass casing clinking on wet concrete
           this._metalMode(4100 + i * 320, 0.07, 0.10, t + 0.28 + i * 0.03, true);
         });
-        // Monster lethal wet-gore EXPLOSION boom + splashing blood plasma spray right on the 3rd shot (0.50s)!
-        this._filteredNoise(0.32, 660, 'bandpass', 1.9, 0.48, now + 0.36, true);
-        this._subThump(165, 22, 0.34, 0.88, now + 0.50);
-        this._filteredNoise(0.36, 980, 'lowpass', 1.1, 0.72, now + 0.50, true);
-        this._filteredNoise(0.28, 2600, 'bandpass', 1.6, 0.38, now + 0.53, true);
+        // Monster lethal 18+ wet-gore EXPLOSION boom + heavy splashing blood-plasma shower right on the 3rd shot (0.50s)!
+        this._filteredNoise(0.32, 660, 'bandpass', 1.9, 0.52, now + 0.36, true);
+        this._subThump(165, 22, 0.36, 0.92, now + 0.50);
+        this._filteredNoise(0.42, 920, 'lowpass', 1.0, 0.80, now + 0.50, true);
+        this._filteredNoise(0.34, 1850, 'bandpass', 1.8, 0.48, now + 0.52, true);
+        this._filteredNoise(0.46, 3100, 'bandpass', 2.2, 0.28, now + 0.56, true); // wet splattering droplets landing!
       }
 
       playChainsawDrop() {
@@ -3002,30 +3081,32 @@
         }
       }
 
-      // ===== NEW: MONSTER MAULING A TRAPPED HUMAN RIGHT OUTSIDE THE CLOSED BARS =====
+      // ===== 18+ VISCERAL MAULING AUDIO: Choked scream + bone crack + wet tearing flesh squelches! =====
       playOutsideAttack(isChainsaw) {
         if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        // Victim terrified scream right outside the iron bars
-        this._playVocalHorrorScream(now, 0.72, 1.38);
-        // Body slammed against the iron bars ("哐!")
-        this._metalMode(268, 0.28, 0.22, now + 0.04, true);
-        this._metalMode(540, 0.22, 0.16, now + 0.05, true);
-        // Repeated wet flesh tearing / chainsaw shredding bursts
-        [0.06, 0.28, 0.50].forEach((off) => {
-          this._filteredNoise(0.14, 780, 'bandpass', 2.0, 0.56, now + off, true);
-          this._subThump(115, 34, 0.14, 0.45, now + off);
+        // Victim terrified choked shriek
+        this._playVocalHorrorScream(now, 0.76, 1.38);
+        // Bone snap / impact thud
+        this._metalMode(268, 0.26, 0.20, now + 0.04, true);
+        this._filteredNoise(0.035, 2350, 'bandpass', 4.0, 0.46, now + 0.07, true); // sharp snap crunch
+        // Repeated wet meaty tearing + viscous blood squelch & splash bursts
+        [0.06, 0.26, 0.48, 0.66].forEach((off, idx) => {
+          this._filteredNoise(0.15, 720 + idx * 90, 'bandpass', 2.2, 0.62, now + off, true);
+          this._filteredNoise(0.12, 1750 + idx * 180, 'bandpass', 2.6, 0.36, now + off + 0.03, true);
+          this._subThump(120, 32, 0.14, 0.48, now + off);
         });
         if (isChainsaw) {
           const osc = this.ctx.createOscillator();
-          const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1350; bp.Q.value = 2.0;
+          const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
+          const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
           const g = this.ctx.createGain();
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(110, now);
-          osc.frequency.linearRampToValueAtTime(175, now + 0.35);
-          osc.frequency.linearRampToValueAtTime(125, now + 0.72);
-          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.42, now + 0.05); g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
-          osc.connect(bp); bp.connect(g); g.connect(this.dryBus); g.connect(this.reverbNode);
+          osc.frequency.setValueAtTime(112, now);
+          osc.frequency.linearRampToValueAtTime(178, now + 0.35);
+          osc.frequency.linearRampToValueAtTime(126, now + 0.72);
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.28, now + 0.05); g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          osc.connect(hp); hp.connect(lp); lp.connect(g); g.connect(this.dryBus); g.connect(this.reverbNode);
           osc.start(now); osc.stop(now + 0.78);
         }
       }
@@ -3585,9 +3666,13 @@
       px(ctx, 15 + sway, 14 + bob, 8, 5, '#9e0c14');
       px(ctx, 17 + sway, 11 + bob, 4, 5, '#e8e2cc'); // splintered pale spine bone poking out!
       px(ctx, 18 + sway, 12 + bob, 2, 2, '#5e050a');
-      const spurtH = frame % 2 === 0 ? 5 : 8;
-      px(ctx, 15 + sway, 14 - spurtH + bob, 2, spurtH, '#d9121c');
-      px(ctx, 21 + sway, 15 - Math.floor(spurtH * 0.7) + bob, 2, Math.floor(spurtH * 0.7), '#b30d15');
+      const spurtH = frame === 0 ? 5 : (frame === 1 ? 10 : (frame === 2 ? 7 : 12));
+      px(ctx, 15 + sway, 14 - spurtH + bob, 2, spurtH, '#e31422');
+      px(ctx, 18 + sway, 14 - Math.floor(spurtH * 0.85) + bob, 2, Math.floor(spurtH * 0.85), '#ff2b38');
+      px(ctx, 21 + sway, 15 - Math.floor(spurtH * 0.65) + bob, 2, Math.floor(spurtH * 0.65), '#b80d16');
+      // Flying arterial droplets arcing off the severed neck stump!
+      px(ctx, 13 + sway, 12 - spurtH + bob, 2, 2, '#ff3340');
+      px(ctx, 23 + sway, 13 - Math.floor(spurtH * 0.7) + bob, 2, 2, '#c9101a');
       // Left arm blindly groping forward; right arm raising a gleaming BLOODY KITCHEN CLEAVER (菜刀)!
       const lArmY = 14 + bob + (frame % 2 === 0 ? -3 : 2);
       const rArmY = 15 + bob + (frame % 2 === 0 ? 2 : -3);
@@ -3720,62 +3805,172 @@
       }
     }
 
-    function drawBackground(ctx, time, lampPower, dangerRed, lightning, gateBloodStains, ghostWindow, alleyEyesAlpha, cam, lightningX) {
+    // Crisp 1-pixel Bresenham stepped line (authentic natural slender pixel-art lightning — zero thick chunky bars!)
+    function drawPixelLine(ctx, x0, y0, x1, y1, color) {
+      let ix0 = Math.round(x0), iy0 = Math.round(y0);
+      const ix1 = Math.round(x1), iy1 = Math.round(y1);
+      const dx = Math.abs(ix1 - ix0), dy = Math.abs(iy1 - iy0);
+      const sx = ix0 < ix1 ? 1 : -1, sy = iy0 < iy1 ? 1 : -1;
+      let err = dx - dy;
+      ctx.fillStyle = color;
+      while (true) {
+        ctx.fillRect(ix0, iy0, 1, 1);
+        if (ix0 === ix1 && iy0 === iy1) break;
+        const e2 = err * 2;
+        if (e2 > -dy) { err -= dy; ix0 += sx; }
+        if (e2 < dx) { err += dx; iy0 += sy; }
+      }
+    }
+
+    // Procedurally generate a natural jagged 1px branching lightning bolt tree from storm clouds down behind skyline
+    function buildLightningBolt(startX, topY) {
+      const segs = [];
+      let cx = startX, cy = topY;
+      let drift = (Math.random() - 0.5) * 1.4;
+      const maxY = 82;
+      let step = 0;
+      while (cy < maxY && step < 26) {
+        const dy = 3 + Math.floor(Math.random() * 4);
+        const jag = Math.round((Math.random() - 0.5) * 11 + drift);
+        const nx = Math.max(46, Math.min(274, cx + jag));
+        const ny = Math.min(maxY, cy + dy);
+        segs.push({ x1: cx, y1: cy, x2: nx, y2: ny, tier: 0 });
+        // Natural thin spider-vein side branches splitting organically off the main bolt
+        if (step >= 2 && step <= 14 && (step % 3 === 0 || Math.random() < 0.34)) {
+          const dir = Math.random() < 0.5 ? -1 : 1;
+          let bx = nx, by = ny;
+          const bLen = 3 + Math.floor(Math.random() * 4);
+          for (let b = 0; b < bLen; b++) {
+            const bnx = bx + dir * (2 + Math.floor(Math.random() * 5)) + Math.round((Math.random() - 0.5) * 3);
+            const bny = by + 2 + Math.floor(Math.random() * 4);
+            segs.push({ x1: bx, y1: by, x2: bnx, y2: bny, tier: b < 2 ? 1 : 2 });
+            // Occasional tiny tertiary fork twig
+            if (b === 1 && Math.random() < 0.45) {
+              const tdir = Math.random() < 0.5 ? dir : -dir;
+              const tx = bnx + tdir * (3 + Math.floor(Math.random() * 4));
+              const ty = bny + 3 + Math.floor(Math.random() * 3);
+              segs.push({ x1: bnx, y1: bny, x2: tx, y2: ty, tier: 2 });
+            }
+            bx = bnx; by = bny;
+            if (by >= maxY) break;
+          }
+        }
+        cx = nx; cy = ny;
+        step++;
+      }
+      return { startX, topY, segs };
+    }
+
+    function drawCorpseRemains(ctx, remains) {
+      if (!remains || remains.length === 0) return;
+      for (let i = 0; i < remains.length; i++) {
+        const rm = remains[i];
+        const cx = rm.x, cy = rm.y;
+        const spread = Math.min(1, rm.age / 0.9);
+        const rx = Math.round((rm.rx || 16) * (0.45 + spread * 0.55));
+        const ry = Math.round((rm.ry || 6) * (0.45 + spread * 0.55));
+        // Expanding dark coagulated arterial blood pool + glistening fresh crimson core
+        for (let dy = -ry; dy <= ry; dy += 2) {
+          const u = dy / Math.max(1, ry);
+          const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - u * u)));
+          if (hw <= 1) continue;
+          px(ctx, cx - hw, cy + dy, hw * 2, 2, '#52040a');
+          const iw = Math.round(hw * 0.72);
+          if (iw >= 2) px(ctx, cx - iw, cy + dy, iw * 2, 2, '#9c0a14');
+          if (Math.abs(dy) <= Math.max(1, Math.floor(ry * 0.4))) {
+            const coreW = Math.max(2, Math.round(hw * 0.36));
+            px(ctx, cx - coreW, cy + dy, coreW * 2, 2, '#cf1320');
+          }
+        }
+        // Torn bloody clothing scrap & dark pixel viscera flecks left on the wet asphalt
+        px(ctx, cx - 5, cy - 2, 6, 3, rm.clothColor || '#383c44');
+        px(ctx, cx - 3, cy - 2, 4, 3, '#8f0a13');
+        px(ctx, cx + 4, cy - 1, 3, 2, '#400509');
+        px(ctx, cx - 9, cy + 1, 2, 2, '#b80e18');
+        px(ctx, cx + 7, cy + 2, 3, 2, '#75070e');
+        // Wet crimson specular highlight glint
+        px(ctx, cx - Math.round(rx * 0.25), cy - 1, Math.max(3, Math.round(rx * 0.3)), 1, '#f24b56');
+      }
+    }
+
+    function drawLensSplatters(ctx, splatters, cam) {
+      if (!splatters || splatters.length === 0) return;
+      const cx0 = cam ? cam.x : 0, cy0 = cam ? cam.y : 0, cw = cam ? cam.w : W, ch = cam ? cam.h : H;
+      for (let i = 0; i < splatters.length; i++) {
+        const sp = splatters[i];
+        const a = Math.max(0, Math.min(0.88, sp.life / Math.min(1.6, sp.maxLife * 0.55)));
+        const sx = Math.round(cx0 + sp.nx * cw);
+        const sy = Math.round(cy0 + sp.ny * ch + sp.slideY);
+        const r = sp.r || 4;
+        // Irregular pixel arterial splatter blob + downward running wet glass drip
+        px(ctx, sx - r, sy - r + 1, r * 2, r * 2 - 1, `rgba(128, 6, 14, ${a.toFixed(2)})`);
+        px(ctx, sx - r + 1, sy - r, r * 2 - 2, r * 2, `rgba(176, 10, 20, ${a.toFixed(2)})`);
+        px(ctx, sx - Math.max(1, r - 2), sy - Math.max(1, r - 2), Math.max(2, r - 1), Math.max(2, r - 1), `rgba(235, 34, 44, ${(a * 0.85).toFixed(2)})`);
+        if (sp.dripLen > 1) {
+          const dl = Math.round(sp.dripLen);
+          px(ctx, sx - 1, sy + r - 1, 2, dl, `rgba(155, 8, 16, ${(a * 0.9).toFixed(2)})`);
+          px(ctx, sx - 1, sy + r - 1 + dl, 2, 2, `rgba(225, 24, 34, ${a.toFixed(2)})`);
+        }
+        // Tiny satellite spray flecks around the main droplet
+        px(ctx, sx + r + 2, sy - 2, 2, 2, `rgba(162, 10, 18, ${(a * 0.8).toFixed(2)})`);
+        px(ctx, sx - r - 3, sy + 2, 2, 1, `rgba(145, 8, 16, ${(a * 0.72).toFixed(2)})`);
+      }
+    }
+
+    function drawBackground(ctx, time, lampPower, dangerRed, lightning, gateBloodStains, ghostWindow, alleyEyesAlpha, cam, lightningX, lightningBolt) {
       const cx0 = cam ? cam.x : 0, cy0 = cam ? cam.y : 0, cw = cam ? cam.w : W, ch = cam ? cam.h : H;
       const port = Boolean(cam && cam.isPortrait);
       const botY = Math.max(H, cy0 + ch);
+      const boltX = lightningBolt ? lightningBolt.startX : (lightningX != null ? lightningX : 156);
 
-      // ===== OMINOUS BLOOD-RED NIGHT SKY + FORKED CRIMSON-WHITE LIGHTNING =====
-      if (lightning > 0.12) {
-        const bright = lightning > 0.52;
-        px(ctx, cx0, cy0, cw, 88 - cy0, bright ? '#e88b94' : '#6e1620');
-        px(ctx, cx0, 48, cw, 40, bright ? '#ffbdc4' : '#8f1b28');
-        // Jagged branching pixel lightning bolt splitting cleanly down the open blood-red sky!
-        let lx = lightningX != null ? lightningX : (port ? 156 : 148);
-        const startY = cy0 + 12;
-        let segIdx = 0;
-        for (let ly = startY; ly < 76; ly += 5) {
-          const zig = (segIdx % 2 === 0 ? 5 : -4) + ((segIdx + lx) % 3 === 0 ? 2 : -1);
-          const nextX = Math.max(cx0 + 28, Math.min(cx0 + cw - 28, lx + zig));
-          const xMin = Math.min(lx, nextX), spanW = Math.abs(nextX - lx) + 3;
-          // Scarlet electric halo + blinding white jagged pixel core
-          px(ctx, xMin - 1, ly, spanW + 2, 6, 'rgba(255, 62, 82, 0.78)');
-          px(ctx, xMin, ly, spanW, 2, '#fff8f9');
-          px(ctx, nextX, ly + 1, 3, 5, '#ffffff');
-          // Forked side branches
-          if (segIdx === 3 || segIdx === 7) {
-            const dir = segIdx === 3 ? 1 : -1;
-            let bx = nextX, by = ly + 2;
-            for (let b = 0; b < 4; b++) {
-              bx += dir * (4 + (b % 2) * 2);
-              by += 4;
-              px(ctx, bx - 1, by, 4, 4, 'rgba(255, 76, 96, 0.68)');
-              px(ctx, bx, by, 2, 3, '#fff2f4');
+      // ===== OMINOUS BLOOD-RED NIGHT SKY + NATURAL 1PX BRANCHING LIGHTNING =====
+      // Always render the deep blood-red sky base first, then layer realistic lightning sky illumination & 1px forked arcs!
+      const skyBands = [
+        { y0: cy0, y1: 12, c: '#260309', next: '#440611' },
+        { y0: 12, y1: 38, c: '#440611', next: '#6b0a19' },
+        { y0: 38, y1: 64, c: '#6b0a19', next: '#8f1023' },
+        { y0: 64, y1: 88, c: '#8f1023', next: null },
+      ];
+      skyBands.forEach((sb) => {
+        if (sb.y1 <= sb.y0) return;
+        px(ctx, cx0, sb.y0, cw, sb.y1 - sb.y0, sb.c);
+        if (sb.next) {
+          for (let dy = 0; dy < 4; dy += 2) {
+            for (let dx = cx0 + (dy === 2 ? 2 : 0); dx < cx0 + cw; dx += 4) {
+              px(ctx, dx, sb.y1 - 4 + dy, 2, 2, sb.next);
             }
           }
-          lx = nextX;
-          segIdx++;
         }
-      } else {
-        // 4-band pixel-dithered blood-red night sky (deep blood zenith -> glowing scarlet-crimson horizon!)
-        const skyBands = [
-          { y0: cy0, y1: 12, c: '#260309', next: '#440611' },
-          { y0: 12, y1: 38, c: '#440611', next: '#6b0a19' },
-          { y0: 38, y1: 64, c: '#6b0a19', next: '#8f1023' },
-          { y0: 64, y1: 88, c: '#8f1023', next: null },
-        ];
-        skyBands.forEach((sb) => {
-          if (sb.y1 <= sb.y0) return;
-          px(ctx, cx0, sb.y0, cw, sb.y1 - sb.y0, sb.c);
-          if (sb.next) {
-            // Subtle 2x2 retro pixel dithering band transition
-            for (let dy = 0; dy < 4; dy += 2) {
-              for (let dx = cx0 + (dy === 2 ? 2 : 0); dx < cx0 + cw; dx += 4) {
-                px(ctx, dx, sb.y1 - 4 + dy, 2, 2, sb.next);
-              }
-            }
+      });
+
+      if (lightning > 0.12) {
+        // Atmospheric storm-cloud flash radiating brightly around boltX & fading out across the crimson sky
+        const fl = Math.min(1, lightning);
+        ctx.fillStyle = `rgba(255, 168, 178, ${(fl * 0.42).toFixed(3)})`;
+        ctx.fillRect(cx0, cy0, cw, 88 - cy0);
+        // Bright storm-cloud illumination bloom at the origin of the lightning bolt!
+        px(ctx, boltX - 42, cy0 + 8, 84, 34, `rgba(255, 206, 214, ${(fl * 0.34).toFixed(3)})`);
+        px(ctx, boltX - 22, cy0 + 10, 44, 22, `rgba(255, 238, 242, ${(fl * 0.48).toFixed(3)})`);
+
+        const segs = (lightningBolt && lightningBolt.segs) || [];
+        // 1. Subtle 1px-offset crimson-pink electric aura ONLY along the main trunk (keeps bolt razor-slender!)
+        if (fl > 0.35) {
+          const haloCol = `rgba(255, 92, 112, ${(fl * 0.42).toFixed(3)})`;
+          for (let i = 0; i < segs.length; i++) {
+            const s = segs[i];
+            if (s.tier !== 0) continue;
+            drawPixelLine(ctx, s.x1 - 1, s.y1, s.x2 - 1, s.y2, haloCol);
+            drawPixelLine(ctx, s.x1 + 1, s.y1, s.x2 + 1, s.y2, haloCol);
           }
-        });
+        }
+        // 2. Razor-sharp natural 1px spider-vein branches & pure white main core!
+        const c2 = `rgba(255, 176, 190, ${(fl * 0.56).toFixed(3)})`;
+        const c1 = `rgba(255, 226, 232, ${(fl * 0.86).toFixed(3)})`;
+        const c0 = `rgba(255, 252, 254, ${Math.min(1, fl * 1.15).toFixed(3)})`;
+        for (let i = 0; i < segs.length; i++) {
+          const s = segs[i];
+          drawPixelLine(ctx, s.x1, s.y1, s.x2, s.y2, s.tier === 0 ? c0 : (s.tier === 1 ? c1 : c2));
+        }
       }
 
       // Vivid ominous BLOOD MOON pulsing softly in the crimson sky!
@@ -3799,7 +3994,7 @@
         px(ctx, ((90 + cloudShift) % 320) - 20, cy0 + 26, 68, 6, 'rgba(24, 3, 7, 0.82)');
       }
 
-      // Old residential apartment blocks silhouetted sharply against the blood-red sky!
+      // Old residential apartment blocks — DIRECTIONALLY ILLUMINATED on the facade facing the lightning bolt!
       const bLift = port && cy0 < -12 ? Math.min(18, Math.round(-cy0 * 0.45)) : 0;
       const buildings = [
         { x: 18, y: 26 - bLift, w: 48, h: 62 + bLift, c: '#0d0609' }, { x: 64, y: 38 - Math.round(bLift * 0.7), w: 42, h: 50 + Math.round(bLift * 0.7), c: '#13080c' },
@@ -3808,8 +4003,28 @@
       ];
       buildings.forEach((b, bi) => {
         px(ctx, b.x, b.y, b.w, b.h, b.c);
-        // Eerie blood-red rooftop rim light reflecting the crimson sky
-        px(ctx, b.x, b.y, b.w, 1, lightning > 0.25 ? '#ffccd2' : '#6e101c');
+        const bMid = b.x + b.w * 0.5;
+        const litAmt = lightning > 0.14 ? Math.max(0.28, 1 - Math.abs(boltX - bMid) / 185) * Math.min(1, lightning) : 0;
+        const litFromLeft = boltX < bMid;
+
+        if (litAmt > 0.14) {
+          // Directional concrete facade illumination on the half facing the lightning bolt!
+          const faceW = Math.max(6, Math.round(b.w * (0.28 + litAmt * 0.34)));
+          const fx = litFromLeft ? b.x : b.x + b.w - faceW;
+          px(ctx, fx, b.y, faceW, b.h, `rgba(116, 48, 60, ${(litAmt * 0.65).toFixed(3)})`);
+          // Crisp bright lightning edge highlight on the wall & rooftop facing the bolt
+          const edgeX = litFromLeft ? b.x : b.x + b.w - 2;
+          px(ctx, edgeX, b.y, 2, b.h, `rgba(255, 212, 220, ${(litAmt * 0.85).toFixed(3)})`);
+          px(ctx, b.x, b.y, b.w, 2, `rgba(255, 224, 230, ${(litAmt * 0.92).toFixed(3)})`);
+          // Revealed concrete floor ledges along the lit side of the apartment block
+          for (let fy = b.y + 8; fy < 84; fy += 9) {
+            px(ctx, fx, fy, faceW, 1, `rgba(218, 148, 158, ${(litAmt * 0.36).toFixed(3)})`);
+          }
+        } else {
+          // Normal eerie blood-red rooftop rim light reflecting the crimson sky
+          px(ctx, b.x, b.y, b.w, 1, '#6e101c');
+        }
+
         for (let wy = b.y + 6; wy < 82; wy += 9) {
           for (let wx = b.x + 5; wx < b.x + b.w - 6; wx += 9) {
             const r = hash2(wx + bi * 13, Math.abs(wy));
@@ -3820,8 +4035,14 @@
               px(ctx, wx + 1, wy + 2, 1, 1, '#fff'); px(ctx, wx + 3, wy + 2, 1, 1, '#fff');
             } else if (r > 0.85) {
               px(ctx, wx, wy, 4, 5, r > 0.92 ? '#b01620' : (Math.sin(time * 22 + wx) > 0.72 ? '#3b2416' : '#b87b30'));
-            } else if (r > 0.45) {
-              px(ctx, wx, wy, 4, 5, '#1d1016');
+            } else if (r > 0.42) {
+              // Dark glass window flashes bright reflective crimson-silver glint during lightning!
+              if (litAmt > 0.22 && ((litFromLeft && wx < bMid + 4) || (!litFromLeft && wx > bMid - 8))) {
+                px(ctx, wx, wy, 4, 5, `rgba(255, 206, 214, ${(litAmt * 0.62).toFixed(3)})`);
+                px(ctx, wx, wy, 2, 2, `rgba(255, 248, 250, ${(litAmt * 0.78).toFixed(3)})`);
+              } else {
+                px(ctx, wx, wy, 4, 5, '#1d1016');
+              }
             }
           }
         }
@@ -5048,13 +5269,53 @@
       }
     }
 
-    function drawEntity(ctx, entity, time) {
+    // Reusable offscreen sprite lighting buffers (zero GC per frame) for crisp lightning backlit rim-silhouettes!
+    const _entBuf = document.createElement('canvas');
+    _entBuf.width = 112; _entBuf.height = 128;
+    const _entBufCtx = _entBuf.getContext('2d');
+    const _entRimBuf = document.createElement('canvas');
+    _entRimBuf.width = 112; _entRimBuf.height = 128;
+    const _entRimCtx = _entRimBuf.getContext('2d');
+
+    // Cast a crisp directional pixel shadow stretching forward-and-away from the sky lightning bolt!
+    function drawDirectionalLightningShadow(ctx, cx, footY, drawW, drawH, lightning, lightningX, isLegless) {
+      if (lightning <= 0.14) return;
+      const fl = Math.min(1, lightning);
+      const lx = lightningX != null ? lightningX : 160;
+      // Vector pointing AWAY from the lightning horizontally & FORWARD toward the iron gate!
+      const slopeX = Math.max(-1.65, Math.min(1.65, (cx - lx) / 68));
+      const shadLen = Math.max(10, Math.round(drawH * (isLegless ? 0.38 : 0.62)));
+      const baseHalf = Math.max(4, Math.round(drawW * 0.30));
+      const alpha = (0.70 * fl).toFixed(3);
+      ctx.fillStyle = `rgba(6, 1, 3, ${alpha})`;
+      for (let step = 0; step < shadLen; step += 2) {
+        const u = step / shadLen;
+        const sy = footY + step;
+        if (sy < 88 || sy > 236) continue;
+        const sx = Math.round(cx + slopeX * step);
+        // Humanoid shadow silhouette: narrow legs -> wider shoulders -> rounded head tip at the far end
+        let hw;
+        if (isLegless) hw = Math.round(baseHalf * (1.15 - u * 0.55));
+        else if (u < 0.35) hw = Math.round(baseHalf * (0.72 + u * 0.55));
+        else if (u < 0.72) hw = Math.round(baseHalf * 1.15);
+        else hw = Math.max(3, Math.round(baseHalf * (0.85 - (u - 0.72) * 1.8)));
+        ctx.fillRect(sx - hw, sy, hw * 2, 2);
+      }
+    }
+
+    function drawEntity(ctx, entity, time, lightning, lightningX) {
       const z = Math.max(0, Math.min(1.08, entity.z)), curve = Math.pow(z, 1.38);
       const bashLunge = entity.bashPulse > 0 ? Math.sin(entity.bashPulse * Math.PI) : 0;
       const footY = Math.round(92 + curve * 96 + (entity.dropY || 0) + bashLunge * 8);
       const scale = 0.28 + curve * 1.48 + bashLunge * 0.24;
       const cx = Math.round(160 + (entity.laneX || 0) * (0.28 + curve * 0.92));
-      if (entity.kind === 'tall_mutate' && entity.mutateProgress > 0) { drawTallMutated(ctx, cx, footY, entity.mutateProgress, time); return; }
+      const lit = lightning || 0;
+      const lx = lightningX != null ? lightningX : 160;
+      if (entity.kind === 'tall_mutate' && entity.mutateProgress > 0) {
+        if (lit > 0.14) drawDirectionalLightningShadow(ctx, cx, footY, 48, 120, lit, lx, false);
+        drawTallMutated(ctx, cx, footY, entity.mutateProgress, time);
+        return;
+      }
       const frame = Math.floor(entity.animTime * (entity.isMonster ? 10.5 : 11.5)) % 4;
       let baseW = 32, baseH = 48;
       if (entity.type === 'resident' && RESIDENT_STYLES[entity.variant % RESIDENT_STYLES.length].prop === 'wheelchair') { baseW = 46; baseH = 48; }
@@ -5077,37 +5338,101 @@
         const p = 1 - entity.landDustTimer / 0.38, spread = Math.round(12 + p * 34), c = `rgba(185, 65, 60, ${((1 - p) * 0.72).toFixed(2)})`;
         px(ctx, cx - spread - 6, footY - 8, 13, 8, c); px(ctx, cx + spread - 6, footY - 8, 13, 8, c);
       }
+
+      // 1. Directional cast shadow on the wet corridor angled directly AWAY from the sky lightning bolt!
+      if (lit > 0.14 && !entity.skyDropping) {
+        drawDirectionalLightningShadow(ctx, cx, footY, drawW, drawH, lit, lx, entity.kind === 'legless');
+      }
+
       let kj = 0, breathY = 0;
       if (entity.state === 'blocked_wait') kj = Math.round(Math.sin(time * 38) * 2.0);
-      else if (entity.state === 'under_attack') kj = Math.round((Math.random() - 0.5) * 9);
-      else if (entity.state === 'attacking_human' || entity.state === 'road_attack') kj = Math.round(Math.sin(time * 42) * 5.0);
+      else if (entity.state === 'under_attack') {
+        kj = Math.round((Math.random() - 0.5) * 10);
+        breathY = Math.round(Math.min(10, (entity.maulProgress || 0.35) * 12)); // victim visibly buckles/collapses under attack!
+      }
+      else if (entity.state === 'attacking_human' || entity.state === 'road_attack') kj = Math.round(Math.sin(time * 42) * 6.0);
       else if (entity.state === 'attack_recover') breathY = Math.round(Math.sin(time * 6.5) * 1.6);
       else if (entity.state === 'bar_rattle') kj = Math.round(Math.sin(time * 52) * 3.8);
       else if (entity.state === 'bar_bash' && bashLunge > 0.1) kj = Math.round((Math.random() - 0.5) * 5);
 
-      ctx.save(); ctx.translate(dx + kj, dy + breathY); ctx.scale(drawW / baseW, drawH / baseH);
-      if (entity.type === 'resident') paintResidentLocal(ctx, entity.variant, frame, entity.panic || entity.state === 'blocked_wait' || entity.state === 'under_attack');
-      else if (entity.type === 'soldier') paintSoldierLocal(ctx, frame);
-      else if (entity.kind === 'mimic') paintMimicLocal(ctx, entity.variant, frame, entity.flaw);
-      else if (entity.kind === 'two_head') paintTwoHeadLocal(ctx, frame);
-      else if (entity.kind === 'chainsaw') paintChainsawLocal(ctx, frame);
-      else if (entity.kind === 'headless') paintHeadlessLocal(ctx, frame);
-      else if (entity.kind === 'legless') paintLeglessLocal(ctx, frame);
-      else paintTallHunchedLocal(ctx, frame);
-      ctx.restore();
+      const paintSprite = (targetCtx) => {
+        if (entity.type === 'resident') paintResidentLocal(targetCtx, entity.variant, frame, entity.panic || entity.state === 'blocked_wait' || entity.state === 'under_attack');
+        else if (entity.type === 'soldier') paintSoldierLocal(targetCtx, frame);
+        else if (entity.kind === 'mimic') paintMimicLocal(targetCtx, entity.variant, frame, entity.flaw);
+        else if (entity.kind === 'two_head') paintTwoHeadLocal(targetCtx, frame);
+        else if (entity.kind === 'chainsaw') paintChainsawLocal(targetCtx, frame);
+        else if (entity.kind === 'headless') paintHeadlessLocal(targetCtx, frame);
+        else if (entity.kind === 'legless') paintLeglessLocal(targetCtx, frame);
+        else paintTallHunchedLocal(targetCtx, frame);
+      };
 
-      // Victim being actively mauled right outside the closed iron bars: jagged red slash wounds & blood spray!
+      // 2. During lightning flash, render authentic BACKLIT SILHOUETTE + SHARP DIRECTIONAL RIM-LIGHT facing boltX!
+      if (lit > 0.20 && drawW <= 104 && drawH <= 120) {
+        const bw = drawW + 4, bh = drawH + 4;
+        _entBufCtx.clearRect(0, 0, bw, bh);
+        _entBufCtx.save();
+        _entBufCtx.imageSmoothingEnabled = false;
+        _entBufCtx.translate(2, 2);
+        _entBufCtx.scale(drawW / baseW, drawH / baseH);
+        paintSprite(_entBufCtx);
+        _entBufCtx.restore();
+
+        // Build crisp blazing crimson-white silhouette rim shifted 1px TOWARD the sky lightning source!
+        const rimShiftX = cx >= lx ? -1 : 1;
+        _entRimCtx.clearRect(0, 0, bw, bh);
+        _entRimCtx.save();
+        _entRimCtx.globalCompositeOperation = 'source-over';
+        _entRimCtx.drawImage(_entBuf, 0, 0, bw, bh, 0, 0, bw, bh);
+        _entRimCtx.globalCompositeOperation = 'source-in';
+        _entRimCtx.fillStyle = `rgba(255, 224, 232, ${Math.min(0.95, lit * 1.1).toFixed(3)})`;
+        _entRimCtx.fillRect(0, 0, bw, bh);
+        _entRimCtx.restore();
+
+        // Stamp backlit top+side rim halo behind the character
+        ctx.drawImage(_entRimBuf, 0, 0, bw, bh, dx + kj - 2 + rimShiftX, dy + breathY - 2 - 1, bw, bh);
+        ctx.drawImage(_entRimBuf, 0, 0, bw, bh, dx + kj - 2 + rimShiftX, dy + breathY - 2, bw, bh);
+
+        // Darken front face slightly into high-contrast backlit horror silhouette
+        _entBufCtx.save();
+        _entBufCtx.globalCompositeOperation = 'source-atop';
+        _entBufCtx.fillStyle = `rgba(10, 1, 4, ${(0.54 * Math.min(1, lit)).toFixed(3)})`;
+        _entBufCtx.fillRect(0, 0, bw, bh);
+        _entBufCtx.restore();
+        ctx.drawImage(_entBuf, 0, 0, bw, bh, dx + kj - 2, dy + breathY - 2, bw, bh);
+      } else {
+        ctx.save(); ctx.translate(dx + kj, dy + breathY); ctx.scale(drawW / baseW, drawH / baseH);
+        paintSprite(ctx);
+        ctx.restore();
+      }
+
+      // 18+ VISCERAL MAULING VISUALS: sweeping crimson slash/bite arcs & arterial blood fountain spraying outward!
       if (entity.state === 'under_attack') {
-        const sPhase = Math.floor(time * 18) % 3;
+        const sPhase = Math.floor(time * 22) % 3;
         for (let k = 0; k < 3; k++) {
-          const sx = dx + Math.round(drawW * 0.18) + k * 5;
-          const sy = dy + Math.round(drawH * 0.22) + sPhase * 3;
-          for (let d = 0; d < Math.round(drawW * 0.65); d += 3) {
-            px(ctx, sx + d, sy + Math.round(d * 0.8), 3, 3, d % 6 === 0 ? '#ff1e26' : '#8c080e');
+          const sx = dx + Math.round(drawW * 0.12) + k * 5;
+          const sy = dy + breathY + Math.round(drawH * 0.18) + sPhase * 3;
+          for (let d = 0; d < Math.round(drawW * 0.78); d += 2) {
+            px(ctx, sx + d, sy + Math.round(d * 0.75), 3, 3, d % 4 === 0 ? '#ff2430' : '#9c0810');
           }
         }
-        // Desperate bloody hand pressed right up against the iron bar!
-        px(ctx, cx - 16, dy + Math.round(drawH * 0.35), 7, 7, '#a80c14');
+        // Parabolic arterial spray droplets erupting off the victim!
+        for (let sp = 0; sp < 5; sp++) {
+          const ang = (sp - 2) * 0.45 + Math.sin(time * 18 + sp) * 0.25;
+          const dist = 6 + ((Math.floor(time * 24) + sp * 3) % 14);
+          px(ctx, cx + Math.round(Math.sin(ang) * dist), dy + breathY + Math.round(drawH * 0.35) - Math.round(Math.cos(ang) * dist * 0.5), 2, 2, sp % 2 === 0 ? '#e81422' : '#8f0710');
+        }
+        // Desperate bloody hand pressed against air/iron bars
+        px(ctx, cx - 16, dy + breathY + Math.round(drawH * 0.35), 7, 7, '#b50c16');
+      }
+      if (entity.state === 'road_attack' || entity.state === 'attacking_human') {
+        // Sweeping violent slash/chainsaw-tear arc from the attacking monster!
+        const dir = (entity.laneX || 0) <= 0 ? 1 : -1;
+        const arcPhase = (time * 16) % 1;
+        const ax = cx + dir * Math.round(drawW * 0.38);
+        const ay = dy + Math.round(drawH * (0.28 + arcPhase * 0.32));
+        for (let a = 0; a < 7; a++) {
+          px(ctx, ax + dir * (a * 2 - 4), ay + a * 2 - 6, 3, 3, a % 2 === 0 ? '#ff2432' : '#a80912');
+        }
       }
 
       // Trapped HUMAN banging on iron bars: visible raised palms + white knock ripple rings!
@@ -6011,8 +6336,11 @@
         this.scannerCharges = 1; this.scannerTimer = 0;
         this.time = 0; this.lastTimestamp = 0; this.shakeTime = 0; this.shakeAmp = 0; this.hitFlash = 0;
         this.lampPower = 1.0; this.dangerRed = 0; this.bannerTimer = 0; this.stepSoundTimer = 0;
-        this.lightning = 0; this.lightningX = 112; this.lightningRestrikeTimer = 0; this.thunderDelayTimer = 0; this.nextLightningTimer = 3.8;
+        this.lightning = 0; this.lightningX = 156; this.lightningBolt = null; this.lightningRestrikeTimer = 0; this.thunderDelayTimer = 0; this.nextLightningTimer = 3.8;
         this.lensBloodTimer = 0;
+        this.lensSplatters = [];
+        this.corpseRemains = [];
+        this.bloodDripTimer = 3.4;
         this.ghostWindowTimer = 0; this.nextGhostTimer = 5.5;
         this.alleyEyesAlpha = 0;
         this.vhsGlitch = 0;
@@ -6219,13 +6547,57 @@
             color: Math.random() > 0.4 ? '#b80c14' : '#78060c',
           });
         }
-        if (this.gateBloodStains.length < 44) {
+        if (this.gateBloodStains.length < 96) {
           this.gateBloodStains.push({
             x: Math.max(40, Math.min(260, Math.round(x - 10))),
-            y: Math.max(136, Math.min(182, Math.round(y))),
+            y: Math.max(114, Math.min(186, Math.round(y))),
             w: randInt(10, 22), h: randInt(3, 6),
           });
         }
+      }
+
+      _addLensSplatter(count) {
+        const n = Math.max(1, count || 2);
+        for (let i = 0; i < n; i++) {
+          const leftSide = Math.random() < 0.5;
+          const nx = leftSide ? (0.04 + Math.random() * 0.14) : (0.82 + Math.random() * 0.14);
+          const ny = 0.08 + Math.random() * 0.72;
+          const maxLife = 3.2 + Math.random() * 2.4;
+          this.lensSplatters.push({
+            nx, ny,
+            r: randInt(3, 6),
+            slideY: 0,
+            slideSpeed: 3.5 + Math.random() * 6.5,
+            dripLen: 2,
+            maxDrip: randInt(10, 28),
+            life: maxLife,
+            maxLife,
+          });
+        }
+        while (this.lensSplatters.length > 22) this.lensSplatters.shift();
+      }
+
+      _addCorpseRemain(x, y, variant) {
+        const style = variant != null ? RESIDENT_STYLES[variant % RESIDENT_STYLES.length] : null;
+        this.corpseRemains.push({
+          x: Math.max(58, Math.min(262, Math.round(x))),
+          y: Math.max(106, Math.min(186, Math.round(y))),
+          rx: randInt(15, 23),
+          ry: randInt(5, 9),
+          clothColor: style ? style.shirt : '#3a424d',
+          age: 0,
+        });
+        while (this.corpseRemains.length > 14) this.corpseRemains.shift();
+      }
+
+      _syncBloodErosionUI() {
+        const app = document.getElementById('app');
+        if (!app) return;
+        const active = this.phase === 'PLAYING' || this.phase === 'JUMPSCARE_SLIDE' || this.phase === 'SOLDIER_DEFEND' || this.phase === 'DEATH';
+        const score = active ? (this.gateDamage + (this.level - 1) * 3.5 + this.corpseRemains.length * 1.6) : 0;
+        app.classList.toggle('blood-tier-1', active && score >= 5 && score < 13);
+        app.classList.toggle('blood-tier-2', active && score >= 13 && score < 23);
+        app.classList.toggle('blood-tier-3', active && score >= 23);
       }
 
       _snapshotGateState() {
@@ -6271,6 +6643,7 @@
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
         this.lightningRestrikeTimer = 0; this.thunderDelayTimer = 0; this.lensBloodTimer = 0;
+        this.lightningBolt = null; this.lensSplatters = []; this.corpseRemains = [];
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
         this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
         this.ui.crtFrame.classList.remove('danger-pulse');
@@ -6510,6 +6883,7 @@
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
         this.lightningRestrikeTimer = 0; this.thunderDelayTimer = 0; this.lensBloodTimer = 0;
+        this.lightningBolt = null; this.lensSplatters = []; this.corpseRemains = [];
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
         this.waves = this._generateWaves(num); this.waveIndex = 0; this.wavePauseTimer = 0.7; this.phase = 'PLAYING';
         this._hideAllOverlays(); this._syncHUD();
@@ -6805,6 +7179,7 @@
         if (this.gateOpenRatio > 0.88) { this.ui.hudGateState.textContent = '已开启'; this.ui.hudGateState.className = 'hud-value gate-open'; }
         else if (this.gateOpenRatio < 0.12) { this.ui.hudGateState.textContent = '已关闭'; this.ui.hudGateState.className = 'hud-value gate-closed'; }
         else { this.ui.hudGateState.textContent = this.gateTargetOpen ? '开启中' : '关闭中'; this.ui.hudGateState.className = 'hud-value gate-moving'; }
+        this._syncBloodErosionUI();
       }
 
       _onHumanLostOutside(isSol, caughtByMonster, cx) {
@@ -6867,8 +7242,9 @@
         audio.playJumpscare(m.kind); haptic([55, 25, 95]); this._triggerShake(0.46, 7); this.hitFlash = 0.3;
         this.barBloodCount += 1; this.vhsGlitch = 0.9;
         this._damageGate(1.5, 160, 112);
-        this._spawnBloodBurst(160, 145, 34, 102);
+        this._spawnBloodBurst(160, 145, 36, 108);
         this.lensBloodTimer = 2.6;
+        this._addLensSplatter(5);
         this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
         this.entities = this.entities.filter((e) => e !== m);
         this.phase = 'JUMPSCARE_SLIDE'; this._syncHUD(); this.jumpscare = { kind: m.kind, wasMimic: m.kind === 'mimic', timer: 0, freezeDur: 0.42, slideDur: 1.2, scrapePlayed: false };
@@ -6952,13 +7328,23 @@
           if (fl.curLen < fl.targetLen) fl.curLen = Math.min(fl.targetLen, fl.curLen + fl.oozeSpeed * dt);
         }
 
-        // Forked lightning + realistic double-flash + delayed rolling thunderclap + haunted window appearances
+        // Forked 1px lightning + realistic double-flash + delayed rolling thunderclap + wet blood drips + haunted window
         if (this.lightning > 0) this.lightning = Math.max(0, this.lightning - dt * 3.1);
         if (this.lensBloodTimer > 0) this.lensBloodTimer = Math.max(0, this.lensBloodTimer - dt);
+        for (let i = this.lensSplatters.length - 1; i >= 0; i--) {
+          const sp = this.lensSplatters[i];
+          sp.life -= dt;
+          sp.slideY += sp.slideSpeed * dt;
+          if (sp.dripLen < sp.maxDrip) sp.dripLen = Math.min(sp.maxDrip, sp.dripLen + dt * 11);
+          if (sp.life <= 0) this.lensSplatters.splice(i, 1);
+        }
+        for (let i = 0; i < this.corpseRemains.length; i++) {
+          this.corpseRemains[i].age += dt;
+        }
         if (this.lightningRestrikeTimer > 0) {
           this.lightningRestrikeTimer -= dt;
           if (this.lightningRestrikeTimer <= 0) {
-            this.lightning = 0.86;
+            this.lightning = 0.88;
           }
         }
         if (this.thunderDelayTimer > 0) {
@@ -6975,13 +7361,19 @@
           this.nextLightningTimer -= dt;
           if (this.nextLightningTimer <= 0) {
             this.lightning = 1.0;
-            this.lightningX = randInt(122, 206);
+            this.lightningX = randInt(106, 214);
+            this.lightningBolt = buildLightningBolt(this.lightningX, (this.cam ? this.cam.y : 0) + 12);
             this.lightningRestrikeTimer = 0.14 + Math.random() * 0.08;
             // Realistic storm delay: lightning flashes first -> thunder rolls in 0.24-0.46s later!
             this.thunderDelayTimer = 0.24 + Math.random() * 0.22;
-            this.nextLightningTimer = 7.5 + Math.random() * 6.5;
+            this.nextLightningTimer = 7.2 + Math.random() * 6.2;
           }
           if (this.phase === 'PLAYING') {
+            this.bloodDripTimer -= dt;
+            if (this.bloodDripTimer <= 0) {
+              if (this.entities.length === 0 || this.gateDamage >= 6) audio.playBloodDrip();
+              this.bloodDripTimer = 4.2 + Math.random() * 4.5;
+            }
             this.nextGhostTimer -= dt;
             if (this.nextGhostTimer <= 0) {
               this.ghostWindowTimer = 2.6 + Math.random() * 2.0;
@@ -7027,14 +7419,25 @@
                 if (p > chainsawProx) chainsawProx = p;
                 if (e.state === 'bar_bash' || e.state === 'bar_rattle' || e.state === 'attacking_human' || e.state === 'road_attack') chainsawRevving = true;
               }
-              if (e.z > 0.30 && Math.random() < dt * (e.kind === 'legless' || e.kind === 'headless' ? 18.0 : 10.5)) {
+              if (e.z > 0.22 && Math.random() < dt * (e.kind === 'legless' || e.kind === 'headless' ? 22.0 : (e.kind === 'chainsaw' ? 16.0 : 11.0))) {
                 const curve = Math.pow(e.z, 1.38);
                 const cx = 160 + (e.laneX || 0) * (0.28 + curve * 0.92);
                 const fy = 92 + curve * 96 + (e.dropY || 0);
-                const py = e.kind === 'legless' ? fy - randInt(2, 10) : (e.kind === 'headless' ? fy - randInt(26, 44) : fy - randInt(12, 36));
-                this.bloodParticles.push({ x: cx + randInt(-10, 10), y: py, vx: randInt(-16, 16), vy: e.kind === 'headless' ? -26 : -9, size: Math.random() > 0.45 ? 3 : 2, life: 0.48, color: Math.random() > 0.35 ? '#c40f1a' : '#80070e' });
-                if ((e.kind === 'legless' || e.kind === 'headless') && e.z > 0.45 && Math.random() < 0.09 && this.gateBloodStains.length < 46) {
-                  this.gateBloodStains.push({ x: Math.max(66, Math.min(246, Math.round(cx - 5))), y: Math.max(122, Math.min(184, Math.round(fy - 2))), w: randInt(7, 13), h: randInt(3, 5) });
+                const py = e.kind === 'legless' ? fy - randInt(2, 10) : (e.kind === 'headless' ? fy - randInt(28, 48) : fy - randInt(12, 36));
+                const vx = e.kind === 'chainsaw' ? randInt(14, 42) * (Math.random() < 0.5 ? 1 : -1) : randInt(-18, 18);
+                const vy = e.kind === 'headless' ? -36 - randInt(0, 14) : (e.kind === 'chainsaw' ? -24 : -10);
+                this.bloodParticles.push({ x: cx + randInt(-10, 10), y: py, vx, vy, size: Math.random() > 0.42 ? 3 : 2, life: 0.52, color: Math.random() > 0.35 ? '#d4101e' : '#80070e' });
+              }
+              // Continuous wet blood drag-trail left directly along the road behind crawling legless monsters!
+              if (e.kind === 'legless' && e.state === 'running' && e.z > 0.16) {
+                if (e._lastTrailZ == null || e.z - e._lastTrailZ >= 0.032) {
+                  e._lastTrailZ = e.z;
+                  const curve = Math.pow(e.z, 1.38);
+                  const cx = Math.round(160 + (e.laneX || 0) * (0.28 + curve * 0.92));
+                  const fy = Math.round(92 + curve * 96);
+                  const tw = Math.max(8, Math.round(10 + curve * 18));
+                  this.gateBloodStains.push({ x: Math.max(52, Math.min(264, cx - Math.round(tw / 2))), y: Math.max(102, Math.min(186, fy - 3)), w: tw, h: Math.max(3, Math.round(3 + curve * 4)) });
+                  while (this.gateBloodStains.length > 96) this.gateBloodStains.shift();
                 }
               }
             }
@@ -7138,8 +7541,9 @@
                   h: randInt(4, 8),
                 });
               }
-              while (this.gateBloodStains.length > 48) this.gateBloodStains.shift();
+              while (this.gateBloodStains.length > 96) this.gateBloodStains.shift();
               this.barBloodCount = Math.min(10, this.barBloodCount + 2);
+              this._addLensSplatter(6);
             }
           }
           if (sd.gibs && sd.gibs.length > 0) {
@@ -7283,7 +7687,13 @@
         }
 
         const rm = this.entities.some((e) => e.isMonster && e.state === 'running'), rh = this.entities.some((e) => !e.isMonster && e.state === 'running');
-        if (rm || rh) { this.stepSoundTimer -= dt; if (this.stepSoundTimer <= 0) { audio.playFootstep(rm); this.stepSoundTimer = rm ? 0.21 : 0.26; } }
+        if (rm || rh) {
+          this.stepSoundTimer -= dt;
+          if (this.stepSoundTimer <= 0) {
+            audio.playFootstep(rm, this.corpseRemains.length > 0 || this.gateBloodStains.length >= 6);
+            this.stepSoundTimer = rm ? 0.21 : 0.26;
+          }
+        }
 
         const blk = this._isGateBlocking();
         const chaserZ = this.entities.reduce((mx, e) => (e.isMonster && e.z > mx ? e.z : mx), -1);
@@ -7375,9 +7785,9 @@
                 }
               }
             } else if (ent.state === 'under_attack') {
-              // Being actively mauled right outside the closed bars by a monster!
-              // Even if the player panics and opens the gate now, the monster breaches immediately.
+              // Being actively mauled — visibly slumps & convulses under assault!
               ent.animTime += dt * 1.6;
+              ent.maulProgress = Math.min(1, (ent.maulProgress || 0) + dt * 1.35);
             }
           } else {
             if (ent.state === 'sky_drop') {
@@ -7517,10 +7927,13 @@
                   const curveAt = Math.pow(Math.max(0, Math.min(1, v.z)), 1.38);
                   const vx = Math.round(160 + (v.laneX || 0) * (0.28 + curveAt * 0.92));
                   const vy = Math.round(92 + curveAt * 96);
-                  this._spawnBloodBurst(vx, vy - 12, 18, 82);
+                  this._spawnBloodBurst(vx, vy - 12, 26, 94);
+                  this._addCorpseRemain(vx, vy, v.variant);
+                  if (v.z >= 0.55) this._addLensSplatter(2);
                   const vi = this.entities.indexOf(v);
                   if (vi >= 0) this.entities.splice(vi, 1);
                   audio.playMissed(true);
+                  this._syncBloodErosionUI();
                 }
                 // After mauling the nearby human, monster pauses briefly to catch its breath ("缓一缓") before resuming!
                 ent.midAttackCooldown = 99;
@@ -7563,9 +7976,12 @@
                 const v = ent.attackTarget;
                 ent.attackTarget = null;
                 if (v) {
+                  const vx = Math.round(160 + (v.laneX || 0));
+                  this._addCorpseRemain(vx, 178, v.variant);
+                  this._addLensSplatter(3);
                   const vi = this.entities.indexOf(v);
                   if (vi >= 0) this.entities.splice(vi, 1);
-                  this._onHumanLostOutside(v.type === 'soldier', true, 160 + (v.laneX || 0));
+                  this._onHumanLostOutside(v.type === 'soldier', true, vx);
                   if (this.phase !== 'PLAYING') return;
                 }
                 // After finishing outside gate mauling, also catch breath briefly ("缓一缓") before turning onto the gate!
@@ -7597,8 +8013,11 @@
                   this.vhsGlitch = Math.max(this.vhsGlitch, 0.55);
                   this.barBloodCount += 1;
                   this._damageGate(1, 160 + (ent.laneX || 0), 124);
-                  if (ent.kind === 'chainsaw') this._spawnSparkBurst(160 + (ent.laneX || 0), 128, 12);
-                  else this._spawnBloodBurst(160 + (ent.laneX || 0), 135, 10, 65);
+                  this._addLensSplatter(2);
+                  if (ent.kind === 'chainsaw') {
+                    this._spawnSparkBurst(160 + (ent.laneX || 0), 128, 12);
+                    this._spawnBloodBurst(160 + (ent.laneX || 0), 132, 10, 82);
+                  } else this._spawnBloodBurst(160 + (ent.laneX || 0), 135, 16, 78);
                 } else {
                   // Finished bashing -> screams pressed on bars & slides down!
                   this._triggerCloseCallJumpscare(ent);
@@ -7615,7 +8034,11 @@
                 this._damageGate(0.6, 160 + (ent.laneX || 0), 128);
                 this._triggerShake(0.18, 2.8);
                 this.hitFlash = 0.14;
-                if (ent.kind === 'chainsaw') this._spawnSparkBurst(160 + (ent.laneX || 0), 134, 10);
+                if (ent.kind === 'chainsaw') {
+                  this._spawnSparkBurst(160 + (ent.laneX || 0), 134, 10);
+                  this._spawnBloodBurst(160 + (ent.laneX || 0), 136, 8, 72);
+                }
+                if (Math.random() < 0.5) this._addLensSplatter(1);
               }
               if (ent.rattleTimer <= 0) {
                 this._triggerCloseCallJumpscare(ent);
@@ -7732,9 +8155,10 @@
         ctx.translate(-cam.x, -cam.y);
         if (this.shakeTime > 0) ctx.translate(Math.round(sx * 0.55), Math.round(sy * 0.55));
 
-        drawBackground(ctx, this.time, this.lampPower, this.dangerRed, this.lightning, this.gateBloodStains, this.ghostWindowTimer > 0, this.alleyEyesAlpha, cam, this.lightningX);
+        drawBackground(ctx, this.time, this.lampPower, this.dangerRed, this.lightning, this.gateBloodStains, this.ghostWindowTimer > 0, this.alleyEyesAlpha, cam, this.lightningX, this.lightningBolt);
+        drawCorpseRemains(ctx, this.corpseRemains);
         drawSpiderSplats(ctx, this.spiderSplats);
-        this.entities.slice().sort((a, b) => a.z - b.z).forEach((ent) => drawEntity(ctx, ent, this.time));
+        this.entities.slice().sort((a, b) => a.z - b.z).forEach((ent) => drawEntity(ctx, ent, this.time, this.lightning, this.lightningX));
         // Spiders outside the iron gate bars (z < 0.90)
         this.spiders.filter((s) => s.z < 0.90).sort((a, b) => a.z - b.z).forEach((sp) => drawSpider(ctx, sp, this.time));
         this.bloodParticles.forEach((p) => { px(ctx, p.x, p.y, p.size, p.size, p.color); });
@@ -7756,6 +8180,7 @@
           drawNightVisionThermalOverlay(ctx, this.entities, this.spiders, this.time, this.scannerTimer, SCANNER_DURATION, cam);
         }
         drawTapMarks(ctx, this.tapMarks);
+        drawLensSplatters(ctx, this.lensSplatters, cam);
         drawSecurityCamHud(ctx, this.time, this.vhsGlitch, cam);
         if (this.phase === 'PLAYING' && this.soldiers > 0) {
           drawSoldierGuardStandby(ctx, this.soldiers, this.time, this.soldierThankTimer, this.soldierSpeechText, cam);
