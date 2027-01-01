@@ -3859,15 +3859,15 @@
       }
 
       // Clean pixel chitin oval helper (glossy dark exoskeleton — no green zombie rot specks!)
-      const drawChitinOval = (ox, oy, rx, ry, cBorder, cFill, cRim) => {
+      const drawChitinOval = (_ctx, ox, oy, rx, ry, cBorder, cFill, cRim) => {
         for (let dy = -ry; dy <= ry; dy += 2) {
           const t = dy / ry;
           const halfW = Math.round(rx * Math.sqrt(Math.max(0, 1 - t * t)));
           if (halfW <= 0) continue;
-          px(ctx, ox - halfW - 2, oy + dy, (halfW + 2) * 2, 2, cBorder);
-          px(ctx, ox - halfW, oy + dy, halfW * 2, 2, cFill);
+          px(_ctx, ox - halfW - 2, oy + dy, (halfW + 2) * 2, 2, cBorder);
+          px(_ctx, ox - halfW, oy + dy, halfW * 2, 2, cFill);
           if (dy < -ry * 0.25 && halfW > 6) {
-            px(ctx, ox - Math.round(halfW * 0.65), oy + dy, Math.round(halfW * 1.3), 2, cRim);
+            px(_ctx, ox - Math.round(halfW * 0.65), oy + dy, Math.round(halfW * 1.3), 2, cRim);
           }
         }
       };
@@ -4142,9 +4142,13 @@
           ? (entity.attackShout || '啊——救命!!')
           : entity.state === 'blocked_wait'
             ? (entity.knockShout || '咚咚!快开门!')
-            : (entity.state === 'bar_bash' || entity.state === 'bar_rattle')
+            : (entity.state === 'bar_bash' || entity.state === 'bar_rattle' || entity.state === 'bar_press')
               ? (entity.bashShout || '')
-              : ((entity.type === 'resident' || entity.kind === 'mimic') && z > 0.35 ? entity.shoutText : '');
+              : (entity.state === 'mutating' || entity.state === 'gate_pause')
+                ? (entity.mutateShout || '还我命来!!')
+                : (entity.isMonster && entity.kind !== 'mimic' && z > 0.26)
+                  ? (entity.shoutText || '')
+                  : ((entity.type === 'resident' || entity.kind === 'mimic') && z > 0.35 ? entity.shoutText : '');
         if (!activeShout) continue;
 
         const bashLunge = entity.bashPulse > 0 ? Math.sin(entity.bashPulse * Math.PI) : 0;
@@ -4175,11 +4179,15 @@
 
         const isHumanPlea = entity.state === 'blocked_wait';
         const isMauled = entity.state === 'under_attack';
-        px(ctx, bx - 1, by - 1, bw + 2, 13, 'rgba(0, 0, 0, 0.88)');
-        px(ctx, bx, by, bw, 11, isMauled ? 'rgba(98, 5, 10, 0.97)' : (isHumanPlea ? 'rgba(26, 20, 8, 0.96)' : 'rgba(20, 6, 9, 0.95)'));
-        px(ctx, bx, by, bw, 1, isMauled ? '#ff242a' : (isHumanPlea ? '#ffd258' : (entity.kind === 'mimic' ? '#dc5252' : '#ff3232')));
-        ctx.fillStyle = isMauled ? '#ffffff' : (isHumanPlea ? '#fff6d4' : '#ffdfe2');
-        ctx.fillText(activeShout, bx + Math.round(bw / 2), by + 8);
+        const isTrueMonster = entity.isMonster && entity.kind !== 'mimic';
+        const eerieJx = isTrueMonster ? Math.round((Math.random() - 0.5) * 1.6) : 0;
+        const eerieJy = isTrueMonster ? Math.round((Math.random() - 0.5) * 1.2) : 0;
+        const rbx = bx + eerieJx, rby = by + eerieJy;
+        px(ctx, rbx - 1, rby - 1, bw + 2, 13, 'rgba(0, 0, 0, 0.90)');
+        px(ctx, rbx, rby, bw, 11, isMauled ? 'rgba(98, 5, 10, 0.97)' : (isHumanPlea ? 'rgba(26, 20, 8, 0.96)' : (isTrueMonster ? 'rgba(38, 4, 9, 0.96)' : 'rgba(20, 6, 9, 0.95)')));
+        px(ctx, rbx, rby, bw, 1, isMauled ? '#ff242a' : (isHumanPlea ? '#ffd258' : (isTrueMonster ? '#ff1e2e' : (entity.kind === 'mimic' ? '#dc5252' : '#ff3232'))));
+        ctx.fillStyle = isMauled ? '#ffffff' : (isHumanPlea ? '#fff6d4' : (isTrueMonster ? '#ffb5bc' : '#ffdfe2'));
+        ctx.fillText(activeShout, rbx + Math.round(bw / 2), rby + 8);
       }
     }
 
@@ -4482,8 +4490,17 @@
     const ATTACKED_SCREAMS = ['啊——救命!!', '不要啊!!救我!!', '好痛!!快开门!!'];
     const SOLDIER_PLEAS = ['我是特种兵!开门!', '快放我进门支援!'];
     const MIMIC_SHOUTS = ['我是业主', '放我进去', '快开门...', '3栋的!'];
-    const MIMIC_BASH_SHOUTS = ['开门!!我是业主!!', '为什么不开门!!', '放我进去!!'];
-    const MONSTER_BASH_SHOUTS = ['哐!!哐!!', '撞开它!!', '出来!!'];
+    const MIMIC_BASH_SHOUTS = ['开门!!我是业主!!', '为什么不开门!!', '还我命来!!', '放我进去!!'];
+    const MONSTER_BASH_SHOUTS = ['还我命来!!', '哐!!快开门!!', '撞开它!!', '出来!!还我命来!!', '别躲在里面!!'];
+    const MONSTER_PRESS_SHOUTS = ['还我命来...', '我看到你了...', '快开门吧...'];
+    const MONSTER_MUTATE_SHOUTS = ['还我命来!!', '这门拦不住我!!', '我看见你了!!'];
+    const MONSTER_APPROACH_SHOUTS = {
+      headless: ['还我命来!!', '我的头呢?!', '把头还给我!!', '还我命来...'],
+      two_head: ['还我命来!!', '让我们进去!!', '看到你了!!', '别想关门!!'],
+      chainsaw: ['还我命来!!', '锯开这扇门!!', '谁也跑不掉!!', '快开门!!'],
+      legless: ['还我命来!!', '拉我进去...', '还我命来...', '别躲了!!'],
+      tall_mutate: ['还我命来...', '让我看看你...', '开门吧...'],
+    };
     const MIMIC_FLAWS = ['hidden_cleaver', 'hidden_cleaver', 'red_smile', 'neck_crack', 'extra_arm', 'hollow_eyes', 'three_eyes'];
     // Kid-friendly 5-level escalating curve (for 8-10 year olds): gentle pace stepping slightly faster each level!
     // Spiders start from Level 3 (fail limits: Lv3=5, Lv4=4, Lv5=3), always starting far away!
@@ -5212,7 +5229,19 @@
           animTime: Math.random() * 2, state: 'running',
           skyDropping: false, dropY: 0, landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0,
         });
-        const mkMon = (kind, o = {}) => ({ type: 'monster', isMonster: true, kind, z: o.startZ != null ? o.startZ : 0, laneX: o.laneX || 0, speed: o.speed || (kind === 'legless' ? cfg.monsterSpeed * 0.92 : cfg.monsterSpeed), animTime: Math.random() * 2, state: o.skyDrop ? 'sky_drop' : 'running', skyDropping: Boolean(o.skyDrop), dropY: o.skyDrop ? -148 : 0, landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0 });
+        const mkMon = (kind, o = {}) => {
+          const pool = MONSTER_APPROACH_SHOUTS[kind] || ['还我命来!!'];
+          return {
+            type: 'monster', isMonster: true, kind,
+            shoutText: Math.random() < 0.82 ? pick(pool) : '',
+            mutateShout: pick(MONSTER_MUTATE_SHOUTS),
+            z: o.startZ != null ? o.startZ : 0, laneX: o.laneX || 0,
+            speed: o.speed || (kind === 'legless' ? cfg.monsterSpeed * 0.92 : cfg.monsterSpeed),
+            animTime: Math.random() * 2, state: o.skyDrop ? 'sky_drop' : 'running',
+            skyDropping: Boolean(o.skyDrop), dropY: o.skyDrop ? -148 : 0,
+            landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0,
+          };
+        };
         const lanes = [-36, 0, 36, -20, 20];
         if (wave.kind === 'residents_only' || wave.kind === 'chase') {
           const list = [];
@@ -5851,10 +5880,11 @@
                   ent.state = 'bar_rattle';
                   ent.rattleTimer = 1.25;
                   ent.rattleSfxTimer = 0.02;
-                  ent.bashShout = ent.kind === 'mimic' ? pick(MIMIC_BASH_SHOUTS) : '';
+                  ent.bashShout = ent.kind === 'mimic' ? pick(MIMIC_BASH_SHOUTS) : pick(MONSTER_BASH_SHOUTS);
                 } else {
                   ent.state = 'bar_press';
                   ent.pressTimer = 0.62;
+                  ent.bashShout = ent.kind === 'mimic' ? '让我进去...' : pick(MONSTER_PRESS_SHOUTS);
                   this._damageGate(1, 160 + (ent.laneX || 0), 118);
                   audio.playGateClose(true, this.gateDamage); this._triggerShake(0.26, 3.6); this.hitFlash = 0.22;
                 }
