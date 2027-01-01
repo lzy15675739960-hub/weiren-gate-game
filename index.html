@@ -847,7 +847,7 @@
       .victory-card .primary-btn { min-width: 210px; font-size: 16px; padding: 12px 24px; }
     }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 360px; margin: 0 auto 14px; }
     .stat-box { background: #09070b; border: 1px solid #302228; padding: 10px 6px; display: flex; flex-direction: column; gap: 4px; }
     .stat-label { font-size: 12px; color: #8c8287; }
     .stat-val { font-size: 16px; }
@@ -1060,8 +1060,8 @@
       gap: 8px;
     }
 
-    .hud-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-    .hud-strip.has-spiders { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .hud-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .hud-strip.has-spiders { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .hud-cell {
       background: #07080b;
       border: 1px solid #282024;
@@ -1214,11 +1214,13 @@
       .event-banner { top: 76px; font-size: 11.5px; padding: 4px 8px; max-width: 92%; line-height: 1.3; }
       .speech-bubble { font-size: 12.5px; padding: 3px 8px; letter-spacing: 0.3px; }
       #control-panel { padding: 7px 8px 8px; gap: 7px; }
-      .hud-strip, .hud-strip.has-spiders { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+      .hud-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .hud-strip.has-spiders { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+      .hud-strip.has-spiders .hud-cell { grid-column: span 2; }
       .hud-cell { padding: 5px 4px; }
       .hud-cell-gate { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding: 5px 10px; }
-      .hud-strip.has-spiders .hud-cell-gate { grid-column: 1 / 3; padding: 5px 8px; }
-      .hud-strip.has-spiders .hud-cell-spider { grid-column: 3 / 5; flex-direction: row; justify-content: space-between; padding: 5px 8px; }
+      .hud-strip.has-spiders .hud-cell-gate { grid-column: 1 / 4; padding: 5px 8px; }
+      .hud-strip.has-spiders .hud-cell-spider { grid-column: 4 / 7; flex-direction: row; justify-content: space-between; padding: 5px 8px; }
       .hud-label { font-size: 11px; }
       .hud-value { font-size: 14px; }
       .scanner-btn { right: 2.8%; top: 23%; width: 56px; padding: 4px 3px 4px; gap: 2px; }
@@ -1331,10 +1333,6 @@
           <div class="hud-cell">
             <span class="hud-label">已进门业主</span>
             <strong id="hud-saved" class="hud-value val-green">0 / 8</strong>
-          </div>
-          <div class="hud-cell" id="hud-missed-box">
-            <span class="hud-label">未救到</span>
-            <strong id="hud-missed" class="hud-value">0 / 8</strong>
           </div>
           <div class="hud-cell" id="hud-soldier-box">
             <span class="hud-label">特种兵保护</span>
@@ -1562,10 +1560,6 @@
           <div class="stat-box">
             <span class="stat-label">已进门业主</span>
             <strong id="clear-saved" class="stat-val val-green">8 / 8</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">本关未救到</span>
-            <strong id="clear-missed" class="stat-val val-amber">0 / 8</strong>
           </div>
           <div class="stat-box">
             <span class="stat-label">特种兵保护</span>
@@ -5423,7 +5417,7 @@
     // ==================== 3. HIGH-TENSION GAME ENGINE (UPGRADED DIFFICULTY + DISGUISED MIMICS) ====================
     const STORAGE_KEY = 'weiren_gate_soldiers_v2';
     const INITIAL_SOLDIERS = 1, MAX_SOLDIERS = 3;
-    const TOTAL_LEVELS = 5, BASE_RESIDENTS_GOAL = 8, RESIDENTS_GOAL_STEP = 3, MAX_MISSED_FAIL = 8, SCANNER_DURATION = 6.5;
+    const TOTAL_LEVELS = 5, BASE_RESIDENTS_GOAL = 8, RESIDENTS_GOAL_STEP = 3, SCANNER_DURATION = 6.5;
     // ==================== GLOBALLY DEDUPLICATED DIALOGUE POOLS (>320 UNIQUE LINES) ====================
     // Every human, mimic, and monster draws from a session-wide non-repeating shuffle-bag (DialogueDeck)
     // so lines NEVER repeat across an entire 5-level playthrough!
@@ -5872,8 +5866,6 @@
           titleAudioHint: document.getElementById('title-audio-hint'),
           hudLevel: document.getElementById('hud-level'),
           hudSaved: document.getElementById('hud-saved'),
-          hudMissed: document.getElementById('hud-missed'),
-          hudMissedBox: document.getElementById('hud-missed-box'),
           hudSoldiers: document.getElementById('hud-soldiers'),
           hudSoldierBox: document.getElementById('hud-soldier-box'),
           soldierHudBadge: document.getElementById('soldier-hud-badge'),
@@ -5900,7 +5892,6 @@
           clearEyebrow: document.getElementById('clear-eyebrow'),
           clearTitle: document.getElementById('clear-title'),
           clearSaved: document.getElementById('clear-saved'),
-          clearMissed: document.getElementById('clear-missed'),
           clearSoldiers: document.getElementById('clear-soldiers'),
           clearDesc: document.getElementById('clear-desc'),
           gameoverReason: document.getElementById('gameover-reason'),
@@ -5913,7 +5904,7 @@
           qaGoTitle: document.getElementById('qa-go-title'),
         };
         this.cam = { x: 0, y: 0, w: W, h: H, isPortrait: false };
-        this.phase = 'TITLE'; this.paused = false; this.level = 1; this.savedResidents = 0; this.missedCount = 0;
+        this.phase = 'TITLE'; this.paused = false; this.level = 1; this.savedResidents = 0;
         this.soldiers = loadSoldiers();
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
         this.gateDamage = 0; this.gateWobble = 0; this.gateStutterTimer = 0; this.lastCloseTime = -99;
@@ -6048,7 +6039,6 @@
               audio.bgmWanted = true;
               this.level = TOTAL_LEVELS;
               this.savedResidents = this._targetResidents(TOTAL_LEVELS);
-              this.missedCount = 0;
               this._enterLevelClear();
             });
           }
@@ -6170,7 +6160,7 @@
       returnToTitle() {
         this.setPaused(false);
         this.phase = 'TITLE';
-        this.level = 1; this.savedResidents = 0; this.missedCount = 0;
+        this.level = 1; this.savedResidents = 0;
         this.spidersIn = 0; this.spidersKilled = 0;
         this.scannerCharges = 1; this.scannerTimer = 0;
         this.gateDamage = 0; this.gateWobble = 0; this.gateStutterTimer = 0;
@@ -6380,7 +6370,7 @@
       startLevel(num, isRetry = false) {
         this.paused = false; this.ui.btnPause.textContent = '暂停';
         audio.setVictoryMode(false);
-        this.level = num; this.savedResidents = 0; this.missedCount = 0;
+        this.level = num; this.savedResidents = 0;
         this.spiders = []; this.spiderSplats = []; this.tapMarks = [];
         this.spidersIn = 0; this.spidersKilled = 0;
         this.scannerCharges = 1; this.scannerTimer = 0;
@@ -6678,10 +6668,7 @@
         }
         this.ui.hudLevel.textContent = `第 ${this.level}/${TOTAL_LEVELS} 关`;
         this.ui.hudSaved.textContent = `${this.savedResidents} / ${this._targetResidents()}`;
-        this.ui.hudMissed.textContent = `${this.missedCount} / ${MAX_MISSED_FAIL}`;
         this.ui.hudSoldiers.textContent = `${this.soldiers} / ${MAX_SOLDIERS} 次`;
-        this.ui.hudMissedBox.classList.toggle('warn', this.missedCount >= 5);
-        this.ui.hudMissed.className = this.missedCount >= 5 ? 'hud-value val-red' : 'hud-value';
         this.ui.hudSoldierBox.classList.toggle('shield-ready', this.soldiers > 0);
         if (this.ui.soldierHudBadge) {
           const showBadge = this.phase === 'PLAYING' && this.soldiers > 0;
@@ -6720,16 +6707,16 @@
         else { this.ui.hudGateState.textContent = this.gateTargetOpen ? '开启中' : '关闭中'; this.ui.hudGateState.className = 'hud-value gate-moving'; }
       }
 
-      _registerMissed(isSol, caughtByMonster, cx) {
-        this.missedCount += 1; audio.playMissed(caughtByMonster); this._triggerShake(caughtByMonster ? 0.28 : 0.14, caughtByMonster ? 3.5 : 2);
+      _onHumanLostOutside(isSol, caughtByMonster, cx) {
+        audio.playMissed(caughtByMonster);
+        this._triggerShake(caughtByMonster ? 0.28 : 0.14, caughtByMonster ? 3.5 : 2);
         if (caughtByMonster) { this._spawnBloodBurst(cx || 160, 168, 24, 85); this.vhsGlitch = 0.7; }
         this._showBanner(
-          isSol ? `误关特种兵！漏救 +1（${this.missedCount}/8）`
-            : (caughtByMonster ? `业主在门外惨遭吞噬！未救到 ${this.missedCount}/8` : `业主被挡在门外！未救到 ${this.missedCount}/8`),
-          'danger', 1.5
+          isSol ? '误把特种兵挡在门外了！'
+            : (caughtByMonster ? '惨剧：门外被挡业主遭到伪人袭击！' : '门外业主被挡住跑远了，继续放真业主进门！'),
+          'danger', 1.4
         );
         this._syncHUD();
-        if (this.missedCount >= MAX_MISSED_FAIL) this._enterGameOver('漏救业主（含特种兵）已达 8 人');
       }
 
       _handleMonsterBreach(m) {
@@ -6816,7 +6803,6 @@
         }
         this.ui.btnNextLevel.textContent = isAllClear ? '返回首页再玩一轮' : `进入第 ${this.level + 1} 关`;
         this.ui.clearSaved.textContent = `${this.savedResidents} / ${this._targetResidents()}`;
-        this.ui.clearMissed.textContent = `${this.missedCount} / 8`;
         this.ui.clearSoldiers.textContent = `${this.soldiers} / ${MAX_SOLDIERS} 次`;
         this.ui.clearDesc.textContent = isAllClear
           ? '你成功熬过了整整 5 关午夜值班，拦下了所有伪人与蜘蛛，守护了所有业主的安全！'
@@ -6929,10 +6915,9 @@
           }
         });
 
-        const missedStress = this.missedCount >= 5 ? 0.38 : 0;
         const mimicUnease = hasMimic ? 0.32 : 0;
         const tension = this.phase === 'PLAYING'
-          ? Math.min(1, Math.max(missedStress, mimicUnease, hasMutating ? 1.0 : maxMonsterZ * 1.08))
+          ? Math.min(1, Math.max(mimicUnease, hasMutating ? 1.0 : maxMonsterZ * 1.08))
           : (this.phase === 'JUMPSCARE_SLIDE' ? 1.0 : (this.phase === 'TITLE' ? 0.32 : 0.18));
         audio.setTension(tension);
         audio.setChainsawProximity(this.phase === 'PLAYING' ? chainsawProx : 0, chainsawRevving);
@@ -7078,7 +7063,7 @@
           const goalRes = this._targetResidents();
           if (this.savedResidents >= goalRes) { this._enterLevelClear(); return; }
           if (this.waveIndex >= this.waves.length) {
-            // If player missed some residents earlier (missed < 8), keep sending reinforcement waves until goalRes residents are rescued!
+            // Keep sending reinforcement waves until goalRes residents are safely rescued!
             const need = Math.min(3, Math.max(1, goalRes - this.savedResidents));
             const monsterPool = ['two_head', 'chainsaw', 'tall_mutate', 'headless', 'legless'];
             const variants = [];
@@ -7259,7 +7244,7 @@
                 if (ent.waitTimer <= 0) {
                   const cx = 160 + (ent.laneX || 0);
                   this.entities.splice(i, 1);
-                  this._registerMissed(ent.type === 'soldier', false, cx);
+                  this._onHumanLostOutside(ent.type === 'soldier', false, cx);
                   if (this.phase !== 'PLAYING') return;
                 }
               }
@@ -7432,7 +7417,6 @@
                 if (v) {
                   const vi = this.entities.indexOf(v);
                   if (vi >= 0) this.entities.splice(vi, 1);
-                  this.missedCount += 1;
                 }
                 ent.attackTarget = null;
                 this._handleMonsterBreach(ent);
@@ -7455,7 +7439,7 @@
                 if (v) {
                   const vi = this.entities.indexOf(v);
                   if (vi >= 0) this.entities.splice(vi, 1);
-                  this._registerMissed(v.type === 'soldier', true, 160 + (v.laneX || 0));
+                  this._onHumanLostOutside(v.type === 'soldier', true, 160 + (v.laneX || 0));
                   if (this.phase !== 'PLAYING') return;
                 }
                 // After finishing outside gate mauling, also catch breath briefly ("缓一缓") before turning onto the gate!
