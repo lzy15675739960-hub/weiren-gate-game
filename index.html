@@ -359,6 +359,42 @@
     .event-banner.tone-danger { border-color: #ff2020; color: #ffd4d4; background: rgba(62, 5, 8, 0.96); }
     .event-banner.tone-cyan { border-color: #57c7d4; color: #d6fbff; }
 
+    /* High-resolution crisp top-left Special Forces status badge (replaces blurry low-res canvas text!) */
+    .soldier-hud-badge {
+      pointer-events: none;
+      position: absolute;
+      top: 15.2%;
+      left: 7.8%;
+      z-index: 13;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px 3px 7px;
+      background: rgba(6, 26, 30, 0.92);
+      border: 1.5px solid #59f0d8;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.88), 0 0 10px rgba(89, 240, 216, 0.30);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.4px;
+      color: #d0fff8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+      white-space: nowrap;
+    }
+    .soldier-hud-badge.hidden { display: none; }
+    .soldier-hud-icon {
+      width: 16px;
+      height: 12px;
+      display: block;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+    .soldier-hud-count {
+      color: #6effe0;
+      font-weight: 900;
+    }
+
     .overlay {
       position: fixed;
       inset: 0;
@@ -1174,7 +1210,8 @@
       .play-shell { justify-content: space-between; gap: 6px; }
       #stage-wrap { width: 100%; flex: 1 1 auto; min-height: 0; }
       .crt-frame { width: 100%; height: 100%; max-width: 100%; max-height: 100%; aspect-ratio: auto; }
-      .event-banner { top: 44px; font-size: 11.5px; padding: 4px 8px; max-width: 92%; line-height: 1.3; }
+      .soldier-hud-badge { top: 10.6%; left: 3.2%; padding: 3px 8px 3px 6px; font-size: 11.5px; gap: 5px; }
+      .event-banner { top: 76px; font-size: 11.5px; padding: 4px 8px; max-width: 92%; line-height: 1.3; }
       .speech-bubble { font-size: 12.5px; padding: 3px 8px; letter-spacing: 0.3px; }
       #control-panel { padding: 7px 8px 8px; gap: 7px; }
       .hud-strip, .hud-strip.has-spiders { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -1229,7 +1266,7 @@
         <button id="btn-pause" class="mini-btn mini-btn-accent" type="button">暂停</button>
         <button id="btn-restart-top" class="mini-btn" type="button">重来</button>
         <button id="btn-mute" class="mini-btn" type="button">音效:开</button>
-        <button id="btn-reset-save" class="mini-btn mini-btn-subtle" type="button" title="清零特种兵">清零</button>
+        <button id="btn-reset-save" class="mini-btn mini-btn-subtle" type="button" title="重置特种兵为初始 1 名">重置</button>
       </div>
     </header>
 
@@ -1257,6 +1294,17 @@
           <div class="scanlines" aria-hidden="true"></div>
           <div class="vignette" aria-hidden="true"></div>
           <div id="speech-layer" class="speech-layer" aria-hidden="true"></div>
+          <div id="soldier-hud-badge" class="soldier-hud-badge hidden" aria-live="polite">
+            <svg class="soldier-hud-icon" viewBox="0 0 16 12" aria-hidden="true">
+              <rect x="2" y="1" width="12" height="5" fill="#4b7048"/>
+              <rect x="4" y="1" width="8" height="2" fill="#7cb376"/>
+              <rect x="1" y="5" width="14" height="2" fill="#3a5738"/>
+              <rect x="3" y="7" width="10" height="4" fill="#182024"/>
+              <rect x="4" y="7" width="3" height="2" fill="#6effe0"/>
+              <rect x="9" y="7" width="3" height="2" fill="#6effe0"/>
+            </svg>
+            <span>特种兵护卫 <span id="soldier-hud-count" class="soldier-hud-count">1/3</span></span>
+          </div>
           <button id="btn-scanner" class="scanner-btn hidden" type="button" title="热成像仪（每关限用 1 次，快捷键 E）">
             <svg class="scanner-icon" viewBox="0 0 26 18" aria-hidden="true">
               <rect x="1" y="4" width="24" height="11" fill="#092114" stroke="#4eff9c" stroke-width="1.6"/>
@@ -1290,7 +1338,7 @@
           </div>
           <div class="hud-cell" id="hud-soldier-box">
             <span class="hud-label">特种兵保护</span>
-            <strong id="hud-soldiers" class="hud-value val-cyan">0 次</strong>
+            <strong id="hud-soldiers" class="hud-value val-cyan">1 / 3 次</strong>
           </div>
           <div class="hud-cell hud-cell-gate">
             <span class="hud-label">铁门状态</span>
@@ -1521,7 +1569,7 @@
           </div>
           <div class="stat-box">
             <span class="stat-label">特种兵保护</span>
-            <strong id="clear-soldiers" class="stat-val val-cyan">0 次</strong>
+            <strong id="clear-soldiers" class="stat-val val-cyan">1 / 3 次</strong>
           </div>
         </div>
         <p id="clear-desc" class="clear-desc">雨下得更大了，雾里的脚步声越来越密。</p>
@@ -2163,61 +2211,86 @@
         }
       }
 
-      // Crisp, restrained, non-boomy live chainsaw motor buzz (scales gently by monster distance!)
+      // Crisp, clearly audible, NON-boomy live two-stroke chainsaw motor buzz (scales naturally by monster distance!)
       _ensureChainsawMotor() {
         if (this.chainsawStarted || !this.ctx || !this.dryBus) return;
         this.chainsawStarted = true;
         const now = this.ctx.currentTime;
 
-        const osc = this.ctx.createOscillator();
+        // Dual sawtooth engine oscillators (fundamental bark + octave bite — rich mid-range without low-end boom!)
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const osc2G = this.ctx.createGain();
+        osc1.type = 'sawtooth';
+        osc1.frequency.value = 96;
+        osc2.type = 'sawtooth';
+        osc2.frequency.value = 192;
+        osc2G.gain.value = 0.52;
+
+        // Authentic two-stroke cylinder chug LFO ("哒哒哒哒" FM + subtle AM sputter!)
         const mod = this.ctx.createOscillator();
-        const modG = this.ctx.createGain();
+        const modFmG = this.ctx.createGain();
+        const modAmG = this.ctx.createGain();
+        const chopGain = this.ctx.createGain();
+        mod.type = 'square';
+        mod.frequency.value = 27;
+        modFmG.gain.value = 16;
+        modAmG.gain.value = 0.28;
+        chopGain.gain.value = 0.72;
+        mod.connect(modFmG);
+        modFmG.connect(osc1.frequency);
+        mod.connect(modAmG);
+        modAmG.connect(chopGain.gain);
+
         const dist = this.ctx.createWaveShaper();
         const curve = new Float32Array(256);
         for (let i = 0; i < 256; i++) {
           const x = (i * 2) / 256 - 1;
-          curve[i] = Math.tanh(x * 2.4); // tight crisp grit without harsh roar
+          curve[i] = Math.tanh(x * 3.4); // tight petrol rasp without harsh clipping roar
         }
         dist.curve = curve;
 
-        osc.type = 'sawtooth';
-        osc.frequency.value = 68;
-        mod.type = 'square';
-        mod.frequency.value = 23; // authentic two-stroke "突突突" chug cadence
-        modG.gain.value = 11;
-        mod.connect(modG);
-        modG.connect(osc.frequency);
-
-        // High-pass strips heavy low-end boominess so it never rumbles/roars loudly!
+        // High-pass at 175Hz cleanly removes boomy sub-bass rumble while keeping the unmistakable chainsaw engine bark!
         const hp = this.ctx.createBiquadFilter();
         hp.type = 'highpass';
-        hp.frequency.value = 290;
+        hp.frequency.value = 175;
         hp.Q.value = 0.7;
 
-        const bp = this.ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 820;
-        bp.Q.value = 1.65;
+        // Gentle mid-range chainsaw exhaust presence peak + smooth low-pass ceiling (never shrill or fatiguing!)
+        const bodyPeak = this.ctx.createBiquadFilter();
+        bodyPeak.type = 'peaking';
+        bodyPeak.frequency.value = 680;
+        bodyPeak.Q.value = 1.1;
+        bodyPeak.gain.value = 4.5;
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 2250;
+        lp.Q.value = 0.85;
 
         const gain = this.ctx.createGain();
         gain.gain.value = 0.0001;
 
-        osc.connect(dist);
+        osc1.connect(chopGain);
+        osc2.connect(osc2G);
+        osc2G.connect(chopGain);
+        chopGain.connect(dist);
         dist.connect(hp);
-        hp.connect(bp);
-        bp.connect(gain);
+        hp.connect(bodyPeak);
+        bodyPeak.connect(lp);
+        lp.connect(gain);
 
-        // Subtle metallic chain-teeth whir blended lightly into the motor
+        // Crisp metallic spinning chain-teeth whir blended neatly with the engine
         if (this.pinkBuffer) {
           const chainNoise = this.ctx.createBufferSource();
           chainNoise.buffer = this.pinkBuffer;
           chainNoise.loop = true;
           const chainBp = this.ctx.createBiquadFilter();
           chainBp.type = 'bandpass';
-          chainBp.frequency.value = 2500;
-          chainBp.Q.value = 2.4;
+          chainBp.frequency.value = 2300;
+          chainBp.Q.value = 1.8;
           const chainSubG = this.ctx.createGain();
-          chainSubG.gain.value = 0.22;
+          chainSubG.gain.value = 0.30;
           chainNoise.connect(chainBp);
           chainBp.connect(chainSubG);
           chainSubG.connect(gain);
@@ -2226,12 +2299,14 @@
 
         gain.connect(this.dryBus);
         gain.connect(this.reverbNode);
-        osc.start(now);
+        osc1.start(now);
+        osc2.start(now);
         mod.start(now);
 
-        this.chainsawOsc = osc;
+        this.chainsawOsc = osc1;
+        this.chainsawOsc2 = osc2;
         this.chainsawMod = mod;
-        this.chainsawBp = bp;
+        this.chainsawLp = lp;
         this.chainsawGain = gain;
       }
 
@@ -2239,7 +2314,7 @@
         const p = Math.max(0, Math.min(1, prox || 0));
         if (!this._ready() || p <= 0.01) {
           if (this.chainsawGain && this.ctx) {
-            this.chainsawGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+            this.chainsawGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.07);
           }
           return;
         }
@@ -2247,13 +2322,15 @@
         if (!this.chainsawGain || !this.ctx) return;
         const now = this.ctx.currentTime;
         const rev = Boolean(revving);
-        const flutter = Math.sin(now * 19) * 3.5;
-        this.chainsawOsc.frequency.setTargetAtTime(64 + p * 30 + (rev ? 18 : 0) + flutter, now, 0.08);
-        this.chainsawMod.frequency.setTargetAtTime(21 + p * 8 + (rev ? 7 : 0), now, 0.09);
-        this.chainsawBp.frequency.setTargetAtTime(740 + p * 440 + (rev ? 220 : 0), now, 0.09);
-        // Carefully restrained volume ceiling (never boomy or fatiguing!)
-        const vol = Math.min(0.155, 0.018 + Math.pow(p, 1.35) * (rev ? 0.135 : 0.10));
-        this.chainsawGain.gain.setTargetAtTime(vol, now, 0.09);
+        const flutter = Math.sin(now * 21) * 4.5;
+        const f1 = 90 + p * 38 + (rev ? 28 : 0) + flutter;
+        this.chainsawOsc.frequency.setTargetAtTime(f1, now, 0.07);
+        if (this.chainsawOsc2) this.chainsawOsc2.frequency.setTargetAtTime(f1 * 2.01, now, 0.07);
+        this.chainsawMod.frequency.setTargetAtTime(24 + p * 10 + (rev ? 10 : 0), now, 0.08);
+        if (this.chainsawLp) this.chainsawLp.frequency.setTargetAtTime(1750 + p * 750 + (rev ? 550 : 0), now, 0.08);
+        // Clearly audible above rain & wind, yet comfortably capped so it NEVER booms or roars!
+        const vol = Math.min(0.28, 0.085 + Math.pow(p, 1.1) * (rev ? 0.195 : 0.135));
+        this.chainsawGain.gain.setTargetAtTime(vol, now, 0.08);
       }
 
       // Realistic dampened upright horror piano note with hammer attack + warm resonant harmonics + reverb tail
@@ -2690,41 +2767,50 @@
       playChainsawDrop() {
         if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        // Restrained concrete landing thump (tighter, less boomy)
-        this._subThump(135, 32, 0.28, 0.50, now);
-        this._filteredNoise(0.22, 360, 'lowpass', 1.1, 0.42, now, true);
+        // Restrained concrete landing thump (tight, non-boomy)
+        this._subThump(130, 34, 0.24, 0.42, now);
+        this._filteredNoise(0.20, 380, 'lowpass', 1.1, 0.36, now, true);
 
-        // Tight two-stroke petrol chainsaw pull-start rev (crisp mid-range, not overly roaring!)
-        const osc = this.ctx.createOscillator();
+        // Crisp clearly-audible two-stroke petrol chainsaw pull-start rev (no sub-bass boom!)
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const osc2G = this.ctx.createGain();
         const mod = this.ctx.createOscillator();
         const modG = this.ctx.createGain();
         const dist = this.ctx.createWaveShaper();
         const curve = new Float32Array(256);
         for (let i = 0; i < 256; i++) {
           const x = (i * 2) / 256 - 1;
-          curve[i] = Math.tanh(x * 3.0);
+          curve[i] = Math.tanh(x * 3.5);
         }
         dist.curve = curve;
 
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(64, now + 0.06);
-        osc.frequency.exponentialRampToValueAtTime(124, now + 0.26);
-        osc.frequency.linearRampToValueAtTime(92, now + 0.58);
+        osc1.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(86, now + 0.05);
+        osc1.frequency.exponentialRampToValueAtTime(162, now + 0.25);
+        osc1.frequency.linearRampToValueAtTime(112, now + 0.62);
 
-        mod.type = 'square'; mod.frequency.value = 26; modG.gain.value = 14;
-        mod.connect(modG); modG.connect(osc.frequency);
+        osc2.type = 'sawtooth';
+        osc2.frequency.setValueAtTime(172, now + 0.05);
+        osc2.frequency.exponentialRampToValueAtTime(324, now + 0.25);
+        osc2.frequency.linearRampToValueAtTime(224, now + 0.62);
+        osc2G.gain.value = 0.52;
 
-        const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260;
-        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1020; bp.Q.value = 1.6;
+        mod.type = 'square'; mod.frequency.value = 29; modG.gain.value = 18;
+        mod.connect(modG); modG.connect(osc1.frequency);
+
+        const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 175;
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2500;
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.001, now + 0.06);
-        g.gain.linearRampToValueAtTime(0.22, now + 0.14);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+        g.gain.setValueAtTime(0.001, now + 0.05);
+        g.gain.linearRampToValueAtTime(0.28, now + 0.13);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.66);
 
-        osc.connect(dist); dist.connect(hp); hp.connect(bp); bp.connect(g);
+        osc1.connect(dist); osc2.connect(osc2G); osc2G.connect(dist);
+        dist.connect(hp); hp.connect(lp); lp.connect(g);
         g.connect(this.dryBus); g.connect(this.reverbNode);
-        osc.start(now + 0.06); mod.start(now + 0.06);
-        osc.stop(now + 0.64); mod.stop(now + 0.64);
+        osc1.start(now + 0.05); osc2.start(now + 0.05); mod.start(now + 0.05);
+        osc1.stop(now + 0.68); osc2.stop(now + 0.68); mod.stop(now + 0.68);
       }
 
       playMutateStretch() {
@@ -4377,29 +4463,11 @@
       if (count <= 0) return;
       const cx0 = cam ? cam.x : 0, cy0 = cam ? cam.y : 0, cw = cam ? cam.w : W, ch = cam ? cam.h : H;
       const port = Boolean(cam && cam.isPortrait);
-      const badgeX = port ? cx0 + 8 : 25;
-      const badgeY = cy0 + 29;
       const pulse = 0.76 + Math.sin(time * 4.2) * 0.22;
       const thanking = (thankTimer || 0) > 0;
       ctx.save();
-      // 1) Compact glowing cyan tactical protection badge directly under CAM-01
-      ctx.fillStyle = 'rgba(7, 28, 30, 0.88)';
-      ctx.fillRect(badgeX, badgeY, 88, 12);
-      ctx.strokeStyle = `rgba(92, 232, 236, ${(0.62 + pulse * 0.34).toFixed(2)})`;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(badgeX + 0.5, badgeY + 0.5, 87, 11);
-      // Tiny pixel soldier helmet icon inside badge
-      px(ctx, badgeX + 3, badgeY + 3, 7, 4, '#446342');
-      px(ctx, badgeX + 4, badgeY + 3, 5, 1, '#6f9c6b');
-      px(ctx, badgeX + 4, badgeY + 7, 5, 2, '#1d2224');
-      px(ctx, badgeX + 5, badgeY + 7, 1, 1, '#6effd6');
-      px(ctx, badgeX + 7, badgeY + 7, 1, 1, '#6effd6');
-      ctx.fillStyle = '#b4fff7';
-      ctx.font = 'bold 7px monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(`特种兵护卫 ×${count}`, badgeX + 13, badgeY + 8.5);
-
-      // 2) Clear, well-lit foreground Special Forces buddy standing guard inside the bottom-right doorway
+      // (Top-left 特种兵护卫 badge is rendered razor-sharp in high-res DOM #soldier-hud-badge!)
+      // Clear, well-lit foreground Special Forces buddy standing guard inside the bottom-right doorway
       // Positioned cleanly inward from the dark CRT corner vignette (still clear of lanes & right-wall thermal icon!)
       const nod = thanking ? Math.round(Math.abs(Math.sin(time * 9.5)) * -2) : 0;
       const breathe = Math.round(Math.sin(time * 2.5) * 0.9);
@@ -5338,8 +5406,8 @@
       const hudTxt = `NVG-THERMAL ${remainSec.toFixed(1)}s`;
       ctx.font = 'bold 7px monospace';
       ctx.textAlign = 'left';
-      const nvgBadgeX = port ? cx0 + 8 : 30;
-      const nvgBadgeY = cy0 + 44;
+      const nvgBadgeX = port ? cx0 + 8 : 25;
+      const nvgBadgeY = cy0 + 50;
       px(ctx, nvgBadgeX, nvgBadgeY, 86, 10, 'rgba(4, 28, 14, 0.88)');
       px(ctx, nvgBadgeX, nvgBadgeY, 86, 1, low ? '#ff5442' : '#4eff9c');
       ctx.fillStyle = low ? '#ffd0c4' : '#8cffbc';
@@ -5353,7 +5421,8 @@
     }
 
     // ==================== 3. HIGH-TENSION GAME ENGINE (UPGRADED DIFFICULTY + DISGUISED MIMICS) ====================
-    const STORAGE_KEY = 'weiren_gate_soldiers_v1';
+    const STORAGE_KEY = 'weiren_gate_soldiers_v2';
+    const INITIAL_SOLDIERS = 1, MAX_SOLDIERS = 3;
     const TOTAL_LEVELS = 5, BASE_RESIDENTS_GOAL = 8, RESIDENTS_GOAL_STEP = 3, MAX_MISSED_FAIL = 8, SCANNER_DURATION = 6.5;
     // ==================== GLOBALLY DEDUPLICATED DIALOGUE POOLS (>320 UNIQUE LINES) ====================
     // Every human, mimic, and monster draws from a session-wide non-repeating shuffle-bag (DialogueDeck)
@@ -5525,8 +5594,15 @@
       { level: 5, targetResidents: 20, residentSpeed: 0.31, monsterSpeed: 0.36, skySpeed: 0.42, chaserGap: 1.28, wavePause: 0.66, soldierChance: 0.65, mimicCount: 4, spidersEnabled: true, maxSpidersFail: 3, spiderInterval: [5.6, 8.2], spiderMax: 2, desc: '天亮了！太厉害了，你成功守住了整整 5 关夜班，保护了整个小区！' },
     ];
 
-    function loadSoldiers() { try { const v = parseInt(localStorage.getItem(STORAGE_KEY), 10); return Number.isFinite(v) && v >= 0 ? v : 0; } catch (_) { return 0; } }
-    function saveSoldiers(n) { try { localStorage.setItem(STORAGE_KEY, String(Math.max(0, n))); } catch (_) {} }
+    function loadSoldiers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === null) return INITIAL_SOLDIERS;
+        const v = parseInt(raw, 10);
+        return Number.isFinite(v) ? Math.max(0, Math.min(MAX_SOLDIERS, v)) : INITIAL_SOLDIERS;
+      } catch (_) { return INITIAL_SOLDIERS; }
+    }
+    function saveSoldiers(n) { try { localStorage.setItem(STORAGE_KEY, String(Math.max(0, Math.min(MAX_SOLDIERS, Math.floor(n || 0))))); } catch (_) {} }
     function haptic(p) { try { if (navigator && navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
     function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -5800,6 +5876,8 @@
           hudMissedBox: document.getElementById('hud-missed-box'),
           hudSoldiers: document.getElementById('hud-soldiers'),
           hudSoldierBox: document.getElementById('hud-soldier-box'),
+          soldierHudBadge: document.getElementById('soldier-hud-badge'),
+          soldierHudCount: document.getElementById('soldier-hud-count'),
           hudGateState: document.getElementById('hud-gate-state'),
           hudStrip: document.querySelector('.hud-strip'),
           hudSpiderBox: document.getElementById('hud-spider-box'),
@@ -5928,12 +6006,13 @@
           if (!m) { audio.unlock(); audio.playGateOpen(); if (this.phase === 'PLAYING' && !this.paused) audio.startBGM(); }
         });
         this.ui.btnResetSave.addEventListener('click', () => {
-          this.soldiers = 0; saveSoldiers(0); if (this.ui.startSoldiers) this.ui.startSoldiers.textContent = '0';
+          this.soldiers = INITIAL_SOLDIERS; saveSoldiers(INITIAL_SOLDIERS);
+          if (this.ui.startSoldiers) this.ui.startSoldiers.textContent = String(this.soldiers);
           if (this.phase === 'GAMEOVER') {
-            this.ui.gameoverSoldierNote.textContent = `当前第 ${this.level}/${TOTAL_LEVELS} 关 · 特种兵保护：${this.soldiers} 次（继续/重来不变）`;
+            this.ui.gameoverSoldierNote.textContent = `当前第 ${this.level}/${TOTAL_LEVELS} 关 · 特种兵保护：${this.soldiers} / ${MAX_SOLDIERS} 次（继续/重来不变）`;
           }
           this._syncHUD();
-          this._showBanner('已清零特种兵保护记录', 'amber', 1.6);
+          this._showBanner(`已重置特种兵保护为初始 ${INITIAL_SOLDIERS} / ${MAX_SOLDIERS} 次`, 'amber', 1.6);
         });
 
         // Show desktop level-jump inspection bar ONLY on local preview URL (127.0.0.1 / localhost)
@@ -5950,13 +6029,17 @@
           if (this.ui.qaAddSoldier) {
             this.ui.qaAddSoldier.addEventListener('click', () => {
               audio.unlock();
-              this.soldiers += 1;
+              if (this.soldiers >= MAX_SOLDIERS) {
+                this._showBanner(`特种兵保护已达上限（${MAX_SOLDIERS} / ${MAX_SOLDIERS} 次）`, 'amber', 1.6);
+                return;
+              }
+              this.soldiers = Math.min(MAX_SOLDIERS, this.soldiers + 1);
               saveSoldiers(this.soldiers);
               this.soldierSpeechText = '谢谢你，我会保护你的！';
               this.soldierThankTimer = 3.2;
               audio.playSoldierJoin();
               this._syncHUD();
-              this._showBanner(`已补充 1 名特种兵（当前保护：${this.soldiers} 次）`, 'cyan', 1.8);
+              this._showBanner(`已补充 1 名特种兵（当前保护：${this.soldiers} / ${MAX_SOLDIERS} 次）`, 'cyan', 1.8);
             });
           }
           if (this.ui.qaShowVictory) {
@@ -6324,9 +6407,13 @@
           this.levelStartGateSnap = this._snapshotGateState();
         }
         this.entities = []; this.spawnQueue = []; this.bloodParticles = [];
-        if (this.soldiers > 0 && num >= 2) {
+        if (this.soldiers > 0) {
           this.soldierThankTimer = 2.6;
-          this.soldierSpeechText = isRetry ? '我还在！再守一次！' : `第 ${num} 关继续掩护你！`;
+          if (num === 1 && !isRetry) {
+            this.soldierSpeechText = '初始护卫就位！我会保护你！';
+          } else {
+            this.soldierSpeechText = isRetry ? '我还在！再守一次！' : `第 ${num} 关继续掩护你！`;
+          }
         } else {
           this.soldierThankTimer = 0;
           this.soldierSpeechText = '';
@@ -6406,7 +6493,7 @@
         shuffle(waves);
         const fi = waves.findIndex((w) => w.kind === 'chase');
         if (fi > 0) waves.unshift(waves.splice(fi, 1)[0]);
-        if (Math.random() < cfg.soldierChance) {
+        if (this.soldiers < MAX_SOLDIERS && Math.random() < cfg.soldierChance) {
           const el = waves.filter((w) => w.kind === 'residents_only' || w.kind === 'chase');
           if (el.length > 0) pick(el).includeSoldier = true;
         }
@@ -6592,10 +6679,15 @@
         this.ui.hudLevel.textContent = `第 ${this.level}/${TOTAL_LEVELS} 关`;
         this.ui.hudSaved.textContent = `${this.savedResidents} / ${this._targetResidents()}`;
         this.ui.hudMissed.textContent = `${this.missedCount} / ${MAX_MISSED_FAIL}`;
-        this.ui.hudSoldiers.textContent = `${this.soldiers} 次`;
+        this.ui.hudSoldiers.textContent = `${this.soldiers} / ${MAX_SOLDIERS} 次`;
         this.ui.hudMissedBox.classList.toggle('warn', this.missedCount >= 5);
         this.ui.hudMissed.className = this.missedCount >= 5 ? 'hud-value val-red' : 'hud-value';
         this.ui.hudSoldierBox.classList.toggle('shield-ready', this.soldiers > 0);
+        if (this.ui.soldierHudBadge) {
+          const showBadge = this.phase === 'PLAYING' && this.soldiers > 0;
+          this.ui.soldierHudBadge.classList.toggle('hidden', !showBadge);
+          if (this.ui.soldierHudCount) this.ui.soldierHudCount.textContent = `${this.soldiers}/${MAX_SOLDIERS}`;
+        }
         const cfgHud = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
         const showSpiderHud = Boolean(cfgHud.spidersEnabled) && this.phase !== 'TITLE';
         const maxSpFail = cfgHud.maxSpidersFail || 5;
@@ -6665,7 +6757,7 @@
             remaining: this.soldiers,
           };
           this.entities = this.entities.filter((e) => e !== m);
-          const remainText = this.soldiers > 0 ? `剩余保护：${this.soldiers} 次` : '保护已用完，注意关门！';
+          const remainText = this.soldiers > 0 ? `剩余保护：${this.soldiers} / ${MAX_SOLDIERS} 次` : '保护已用完，注意关门！';
           this._showBanner(
             m.kind === 'mimic'
               ? `特种兵识破并射杀了伪人！${remainText}`
@@ -6699,7 +6791,7 @@
         audio.setVictoryMode(false);
         audio.setTension(0.2); this.ui.crtFrame.classList.remove('danger-pulse'); this.ui.crtFrame.classList.remove('nvg-active');
         this.ui.gameoverReason.textContent = reason;
-        this.ui.gameoverSoldierNote.textContent = `当前第 ${this.level}/${TOTAL_LEVELS} 关 · 特种兵保护：${this.soldiers} 次（继续/重来不变）`;
+        this.ui.gameoverSoldierNote.textContent = `当前第 ${this.level}/${TOTAL_LEVELS} 关 · 特种兵保护：${this.soldiers} / ${MAX_SOLDIERS} 次（继续/重来不变）`;
         this.ui.btnContinueLevel.textContent = `继续第 ${this.level} 关`;
         this.ui.overlayGameover.classList.remove('hidden'); this._syncHUD();
       }
@@ -6725,7 +6817,7 @@
         this.ui.btnNextLevel.textContent = isAllClear ? '返回首页再玩一轮' : `进入第 ${this.level + 1} 关`;
         this.ui.clearSaved.textContent = `${this.savedResidents} / ${this._targetResidents()}`;
         this.ui.clearMissed.textContent = `${this.missedCount} / 8`;
-        this.ui.clearSoldiers.textContent = `${this.soldiers} 次`;
+        this.ui.clearSoldiers.textContent = `${this.soldiers} / ${MAX_SOLDIERS} 次`;
         this.ui.clearDesc.textContent = isAllClear
           ? '你成功熬过了整整 5 关午夜值班，拦下了所有伪人与蜘蛛，守护了所有业主的安全！'
           : cfg.desc;
@@ -7107,11 +7199,18 @@
                 if (!blk) {
                   this.entities.splice(i, 1);
                   if (ent.type === 'soldier') {
-                    this.soldiers += 1; saveSoldiers(this.soldiers);
-                    this.soldierSpeechText = '谢谢你，我会保护你的！';
+                    const reachedCap = this.soldiers >= MAX_SOLDIERS;
+                    this.soldiers = Math.min(MAX_SOLDIERS, this.soldiers + 1);
+                    saveSoldiers(this.soldiers);
+                    this.soldierSpeechText = reachedCap ? '护卫已满编（3/3）！放心守门！' : '谢谢你，我会保护你的！';
                     this.soldierThankTimer = 3.6;
                     audio.playSoldierJoin();
-                    this._showBanner(`特种兵：「谢谢你，我会保护你的！」（保护：${this.soldiers} 次）`, 'cyan', 2.8);
+                    this._showBanner(
+                      reachedCap
+                        ? `特种兵护卫已达上限（${MAX_SOLDIERS} / ${MAX_SOLDIERS} 次）！`
+                        : `特种兵：「谢谢你，我会保护你的！」（保护：${this.soldiers} / ${MAX_SOLDIERS} 次）`,
+                      'cyan', 2.8
+                    );
                     this._syncHUD();
                   } else {
                     this.savedResidents += 1; audio.playResidentSaved(); this._syncHUD();
