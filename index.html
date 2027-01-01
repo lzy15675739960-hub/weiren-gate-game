@@ -3683,71 +3683,101 @@
       ctx.restore();
     }
 
-    function drawSoldierGuardStandby(ctx, count, time, thankTimer) {
+    function drawSoldierGuardStandby(ctx, count, time, thankTimer, speechText) {
       if (count <= 0) return;
-      const pulse = 0.72 + Math.sin(time * 4.2) * 0.24;
+      const pulse = 0.76 + Math.sin(time * 4.2) * 0.22;
       const thanking = (thankTimer || 0) > 0;
-      // 1) Compact glowing cyan tactical protection badge directly under CAM-01
       ctx.save();
-      ctx.fillStyle = 'rgba(7, 26, 28, 0.84)';
-      ctx.fillRect(25, 29, 86, 12);
-      ctx.strokeStyle = `rgba(87, 215, 224, ${(0.55 + pulse * 0.35).toFixed(2)})`;
+      // 1) Compact glowing cyan tactical protection badge directly under CAM-01
+      ctx.fillStyle = 'rgba(7, 28, 30, 0.88)';
+      ctx.fillRect(25, 29, 88, 12);
+      ctx.strokeStyle = `rgba(92, 232, 236, ${(0.62 + pulse * 0.34).toFixed(2)})`;
       ctx.lineWidth = 1;
-      ctx.strokeRect(25.5, 29.5, 85, 11);
+      ctx.strokeRect(25.5, 29.5, 87, 11);
       // Tiny pixel soldier helmet icon inside badge
-      px(ctx, 28, 32, 7, 4, '#364d36');
-      px(ctx, 29, 32, 5, 1, '#587855');
+      px(ctx, 28, 32, 7, 4, '#446342');
+      px(ctx, 29, 32, 5, 1, '#6f9c6b');
       px(ctx, 29, 36, 5, 2, '#1d2224');
-      px(ctx, 30, 36, 1, 1, '#59f2c2');
-      px(ctx, 32, 36, 1, 1, '#59f2c2');
-      ctx.fillStyle = '#9ef7ee';
+      px(ctx, 30, 36, 1, 1, '#6effd6');
+      px(ctx, 32, 36, 1, 1, '#6effd6');
+      ctx.fillStyle = '#b4fff7';
       ctx.font = 'bold 7px monospace';
       ctx.textAlign = 'left';
       ctx.fillText(`特种兵护卫 ×${count}`, 38, 37.5);
 
-      // 2) Subtle foreground Special Forces buddy peeking at the bottom-right corner inside the doorway (clear of lanes & thermal icon)
+      // 2) Clear, well-lit foreground Special Forces buddy standing guard inside the bottom-right doorway
+      // Positioned cleanly inward from the dark CRT corner vignette (still clear of lanes & right-wall thermal icon!)
       const nod = thanking ? Math.round(Math.abs(Math.sin(time * 9.5)) * -2) : 0;
-      const breathe = Math.round(Math.sin(time * 2.4) * 0.8);
-      const bx = 282, by = 171 + breathe + nod;
-      // Upright rifle barrel & scope silhouette
-      px(ctx, bx - 7, by - 9, 3, 28, '#0b0e12');
-      px(ctx, bx - 6, by - 8, 1, 24, '#2f3842');
-      px(ctx, bx - 8, by + 1, 5, 4, '#1a2026');
-      // Armored shoulder & olive helmet
-      px(ctx, bx - 2, by + 15, 26, 16, '#090d0b');
-      px(ctx, bx, by + 16, 22, 14, '#2c402c');
-      px(ctx, bx + 3, by + 18, 14, 10, '#1e2621');
-      px(ctx, bx + 1, by + 17, 3, 4, '#57c7d4');
-      // Helmet & glowing cyan NVG goggles watching the alley
-      px(ctx, bx + 2, by + 1, 16, 14, '#090d0b');
-      px(ctx, bx + 3, by + 2, 14, 7, '#2d402c');
-      px(ctx, bx + 4, by + 2, 12, 2, '#476145');
-      px(ctx, bx + 4, by + 8, 12, 6, '#1a2022');
-      px(ctx, bx + 4, by + 8, 4, 3, '#102421');
-      px(ctx, bx + 9, by + 8, 4, 3, '#102421');
-      px(ctx, bx + 5, by + 9, 2, 1, `rgba(89, 242, 194, ${pulse.toFixed(2)})`);
-      px(ctx, bx + 10, by + 9, 2, 1, `rgba(89, 242, 194, ${pulse.toFixed(2)})`);
+      const breathe = Math.round(Math.sin(time * 2.5) * 0.9);
+      const bx = 266, by = 156 + breathe + nod;
 
-      // 3) Warm pixel speech bubble right above the rescued Special Forces soldier!
+      // Subtle cyan tactical rim-glow behind the guard so he NEVER disappears into the dark corner on Levels 2-5!
+      px(ctx, bx - 10, by - 4, 48, 48, `rgba(54, 214, 204, ${(0.10 + pulse * 0.06).toFixed(3)})`);
+      px(ctx, bx - 6, by + 2, 40, 42, `rgba(42, 168, 162, ${(0.12 + pulse * 0.06).toFixed(3)})`);
+
+      // Ready tactical rifle held upright-angled with glowing cyan optic sight
+      px(ctx, bx - 10, by - 8, 5, 36, '#090c10');
+      px(ctx, bx - 9, by - 7, 3, 32, '#3a4654');
+      px(ctx, bx - 8, by - 7, 1, 24, '#6d7f94'); // metallic barrel highlight
+      px(ctx, bx - 12, by + 3, 7, 6, '#1e262e'); // tactical optic scope
+      px(ctx, bx - 11, by + 5, 2, 2, '#6effd6'); // glowing optic dot
+
+      // Armored olive-camo torso & shoulders with bright cyan Special Forces insignia
+      px(ctx, bx - 3, by + 20, 34, 26, '#090d0b');
+      px(ctx, bx - 1, by + 21, 30, 24, '#3a5738');
+      px(ctx, bx + 1, by + 21, 26, 3, '#5c8458'); // top shoulder rim highlight
+      px(ctx, bx + 4, by + 24, 18, 18, '#232e27'); // tactical armor vest
+      px(ctx, bx + 6, by + 26, 6, 6, '#334239');
+      px(ctx, bx + 14, by + 26, 6, 6, '#334239');
+      px(ctx, bx, by + 23, 4, 6, '#62e8f2'); // bright cyan shoulder patch
+      px(ctx, bx + 1, by + 24, 2, 2, '#d6ffff');
+
+      // Sculpted tactical helmet + glowing twin mint-cyan NVG goggles watching the alley!
+      px(ctx, bx + 2, by + 1, 22, 20, '#090d0b');
+      px(ctx, bx + 3, by + 2, 20, 10, '#3e5c3c');
+      px(ctx, bx + 5, by + 2, 16, 3, '#6b9967'); // bright top helmet sheen
+      px(ctx, bx + 1, by + 10, 22, 3, '#4e704b'); // helmet brim
+      px(ctx, bx + 4, by + 12, 18, 8, '#1d2428'); // tactical balaclava
+      // Twin vivid NVG goggles
+      px(ctx, bx + 4, by + 12, 6, 5, '#102924');
+      px(ctx, bx + 12, by + 12, 6, 5, '#102924');
+      px(ctx, bx + 5, by + 13, 4, 3, `rgba(104, 255, 214, ${pulse.toFixed(2)})`);
+      px(ctx, bx + 13, by + 13, 4, 3, `rgba(104, 255, 214, ${pulse.toFixed(2)})`);
+      px(ctx, bx + 6, by + 13, 2, 1, '#ffffff');
+      px(ctx, bx + 14, by + 13, 2, 1, '#ffffff');
+
+      // Compact glowing cyan count tag on bottom-right corner ("×1")
+      if (count > 1) {
+        ctx.fillStyle = 'rgba(7, 30, 34, 0.92)';
+        ctx.fillRect(bx + 16, by + 31, 16, 10);
+        ctx.strokeStyle = '#62f2d8';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx + 16.5, by + 31.5, 15, 9);
+        ctx.fillStyle = '#c8fff5';
+        ctx.font = 'bold 7px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`×${count}`, bx + 24, by + 38.5);
+      }
+
+      // 3) Warm pixel speech bubble right above the Special Forces guard!
       if (thanking) {
         const fade = Math.min(1, thankTimer / 0.45);
-        const msg = '谢谢你，我会保护你的！';
+        const msg = speechText || '谢谢你，我会保护你的！';
         ctx.font = 'bold 8px monospace';
         const tw = Math.ceil(ctx.measureText(msg).width);
         const bw = tw + 12;
         const bh = 16;
-        const sx = Math.min(W - bw - 8, Math.max(120, bx - bw + 26));
+        const sx = Math.min(W - bw - 8, Math.max(110, bx - bw + 32));
         const sy = by - bh - 7;
         ctx.globalAlpha = fade;
-        // Speech box + glowing cyan tactical outline
         ctx.fillStyle = 'rgba(7, 28, 32, 0.96)';
         ctx.fillRect(sx, sy, bw, bh);
         ctx.strokeStyle = '#62f2d8';
         ctx.lineWidth = 1;
         ctx.strokeRect(sx + 0.5, sy + 0.5, bw - 1, bh - 1);
         // Little pixel pointer tail aimed down at the soldier's helmet
-        px(ctx, bx + 6, sy + bh, 5, 2, 'rgba(7, 28, 32, 0.96)');
-        px(ctx, bx + 7, sy + bh + 2, 3, 2, '#62f2d8');
+        px(ctx, bx + 10, sy + bh, 5, 2, 'rgba(7, 28, 32, 0.96)');
+        px(ctx, bx + 11, sy + bh + 2, 3, 2, '#62f2d8');
         ctx.fillStyle = '#dcfff9';
         ctx.textAlign = 'center';
         ctx.fillText(msg, sx + bw / 2, sy + 11);
@@ -4668,23 +4698,160 @@
     // ==================== 3. HIGH-TENSION GAME ENGINE (UPGRADED DIFFICULTY + DISGUISED MIMICS) ====================
     const STORAGE_KEY = 'weiren_gate_soldiers_v1';
     const TOTAL_LEVELS = 5, RESIDENTS_PER_LEVEL = 15, MAX_MISSED_FAIL = 8, SCANNER_DURATION = 6.5;
-    const SHOUTS = ['快开门!', '救命!', '别关门!'];
-    const KNOCK_PLEAS = ['咚咚!快开门!', '求你了!开门!', '别把我关外面!', '救救我!开门!'];
-    const KNOCK_CHASED_PLEAS = ['它在后面!快开!', '救命!!快开门!!', '我要被追上了!'];
-    const ATTACKED_SCREAMS = ['啊——救命!!', '不要啊!!救我!!', '好痛!!快开门!!'];
-    const SOLDIER_PLEAS = ['我是特种兵!开门!', '快放我进门支援!'];
-    const MIMIC_SHOUTS = ['我是业主', '放我进去', '快开门...', '3栋的!'];
-    const MIMIC_BASH_SHOUTS = ['开门!!我是业主!!', '为什么不开门!!', '还我命来!!', '放我进去!!'];
-    const MONSTER_BASH_SHOUTS = ['还我命来!!', '哐!!快开门!!', '撞开它!!', '出来!!还我命来!!', '别躲在里面!!'];
-    const MONSTER_PRESS_SHOUTS = ['还我命来...', '我看到你了...', '快开门吧...'];
-    const MONSTER_MUTATE_SHOUTS = ['还我命来!!', '这门拦不住我!!', '我看见你了!!'];
+    // ==================== GLOBALLY DEDUPLICATED DIALOGUE POOLS (>320 UNIQUE LINES) ====================
+    // Every human, mimic, and monster draws from a session-wide non-repeating shuffle-bag (DialogueDeck)
+    // so lines NEVER repeat across an entire 5-level playthrough!
+    const SHOUTS = [
+      '快开门!', '救命啊!', '别关门!', '它在追我!', '保安大哥开门!', '我刚加完班!',
+      '快放我进去!', '后面有东西!', '腿都跑软了!', '帮帮忙开个门!', '门卫快开锁!', '我住2栋的!',
+      '雨好大快让我进!', '钥匙落家里了!', '就在后面快开!', '吓死我了快开!', '我是真业主!', '手机没电了快开!',
+      '外卖刚拿到手!', '我每天走这门!', '快!喘不上气了!', '有怪物追来了!', '救救我我要回家!', '天太黑看不清路!',
+      '保安快按开门键!', '我鞋跑掉一只!', '求求你别关门!', '邻居救一下!', '就在门口了快开!', '超市刚买完菜!',
+      '晚自习才放学!', '门禁卡忘带了!', '快放我进小区!', '雨夜太吓人了!',
+    ];
+    const HUMAN_WOUNDED_SHOUTS = [
+      '我受伤了快开门!', '流血了快帮帮我!', '刚摔一跤好痛!', '伤口还在流血!', '被划伤了快放我进!',
+      '撑不住了快开锁!', '需要纱布快开门!', '手臂划破了救命!', '帮我挡住后面的怪!', '再晚我就倒下了!',
+      '腿磕破跑不动了!', '痛死了快让我进!', '我只是受伤不是怪!', '刚躲过袭击快开!',
+    ];
+    const HUMAN_BANDAGED_SHOUTS = [
+      '刚包扎完快开门!', '诊所回来别关门!', '头上还缠着绷带!', '医生让我早点回家!', '别怕我是刚出院的!',
+      '绷带被雨淋湿了!', '刚换完药快放行!', '走路慢请等等我!', '我是活人别锁门!', '刚从急诊室回来!',
+      '贴着纱布也能认出吧!', '伤刚包好快开门!',
+    ];
+    const HUMAN_WHEELCHAIR_SHOUTS = [
+      '推不动了快开门!', '轮椅卡石子了等等!', '别关门我推着家人!', '轮子打滑了快开!', '后面追上来了快开!',
+      '推轮椅跑不快救命!', '坡太滑了帮帮忙!', '马上到门口了别关!', '稳住!马上就进门了!', '请留门给我们推车!',
+    ];
+    const HUMAN_ELDER_SHOUTS = [
+      '慢点!等等老人家!', '拐杖打滑走不快!', '年轻人留个门呀!', '老伴还在家等我!', '喘不过气了等一下!',
+      '腿脚不便别关门!', '大晚上的吓坏我了!', '老住户了认得我吧!', '走得慢别把我落外面!', '拐杖都快敲断了!',
+    ];
+    const HUMAN_CHILD_SHOUTS = [
+      '妈妈!!快开门!!', '叔叔救救我!!', '我怕黑放我进去!', '雨衣都湿透了!', '后面那个好可怕!',
+      '我要找爸爸妈妈!', '书包好重跑不动了!', '门卫叔叔别关门!', '呜呜快让我回家!', '它在瞪我快开门!',
+      '我想回家写作业了!', '别把我一个人留外面!',
+    ];
+    const KNOCK_PLEAS = [
+      '咚咚!怎么锁门了!', '我还站在门外呢!', '看清楚是我呀!', '拍门拍到手疼了!', '为什么不开门呀!',
+      '别误判我是活人!', '快按绿色开门键!', '我没拿刀也没变身!', '看我脸呀我是邻居!', '雨淋透了开开门吧!',
+      '真的住这小区里!', '保安你看看监控!', '我在这儿敲门呢!', '求你再开一秒钟!', '站外面冷死了快开!',
+      '我把脸凑近给你看!', '别关死呀放我进去!', '刚才差一步就进去了!', '手都拍红了快开!', '听见敲门声了吗!',
+      '我真是小区住户!', '快松开锁门键呀!',
+    ];
+    const KNOCK_CHASED_PLEAS = [
+      '它在身后!快开!!', '要被追上了开门!!', '来不及了快放行!!', '它伸手抓我了救命!!', '别见死不救开门!!',
+      '身后脚步声太近了!!', '快开锁我要被扑倒了!', '怪物离我只有两步!!', '求你救我一命开门!!', '它就在我脖子后面!!',
+      '快拉门啊要出事了!!', '再不开我真没命了!!', '听见它嘶吼了吗快开!', '铁门快打开救命呀!!', '它扑过来了快开!!',
+      '救救我不想死在门外!',
+    ];
+    const ATTACKED_SCREAMS = [
+      '啊——救命呀!!', '不要过来!!救我!!', '好痛!!松开我!!', '保安救命啊——!!', '被它抓住了!!',
+      '快拉开它!!好痛!!', '唔啊——救救我!!', '别咬我!!走开!!', '我撑不住了——!!', '谁来救救我呀!!',
+      '它把我按地上了!!', '不要啊——门外好痛!!', '啊!!快把门打开!!', '救命!!我动不了了!!',
+    ];
+    const SOLDIER_PLEAS = [
+      '我是特种兵!快开!', '支援到了请放行!', '带枪来掩护你了!', '快开门我能帮你打怪!',
+      '特种小队请求进门!', '别关门我是友军!', '放我进去保护小区!', '火力支援就位开门!',
+    ];
+    const MIMIC_SHOUTS = [
+      '我是业主...', '让我进去吧...', '3栋402的...', '我回来拿东西...', '今夜真冷啊...', '你怎么一直盯着我?',
+      '我笑得不好看吗?', '刚散步回来...', '开门呀好保安...', '家里有人等我呢...', '别照我脸快开...', '我当然是人类呀...',
+      '这门怎么关着...', '咱们昨天还见过...', '借过一下吧...', '我手有点冰凉...', '把门开大一点...', '别怕我住你楼上...',
+      '今晚值班是你呀...', '我想回家睡觉了...', '快放我过去嘛...', '我绝对不是伪人...', '只是借个道而已...', '你脸色不太好呀...',
+    ];
+    const MIMIC_BASH_SHOUTS = [
+      '为什么不放我进!!', '明明装得这么像!!', '你发现破绽了?!', '快把铁门打开!!', '别以为关门就安全!',
+      '我就是业主开门!!', '骗不过你了是吧?!', '放我进去吃东西!!', '你躲不掉的!!', '铁门快撑不住了!!',
+      '不装了!!开门!!', '让我进小区!!', '保安你逃不掉!!', '我要撬开这扇门!!', '别拿检测仪照我!!',
+      '快开不然撕碎你!!', '你怎么看穿我的?!', '装人太累了开门!!', '把门砸开也能进!!', '再关门我就砸烂它!!',
+    ];
+    const MIMIC_PRESS_SHOUTS = [
+      '就差一点骗过你...', '下次我会装得更像...', '贴近点看我像人吗...', '你眼神真讨厌...',
+      '门缝里飘出人味了...', '开一条小缝也行呀...', '我知道你在看我...', '别关门...我只是邻居...',
+    ];
+    const MONSTER_BASH_SHOUTS = [
+      '哐哐!!快给我开!!', '撞塌这扇铁门!!', '出来面对我!!', '别缩在保安室里!!', '铁栏已经被撞弯了!',
+      '再撞两下就断了!!', '躲在门后没用的!!', '马上就能挤进去了!', '门锁快崩开了!!', '听见铁门哀嚎了吗?',
+      '滚出来别躲着!!', '一二三撞开它!!', '今晚别想熬到天亮!', '这破门拦不住我!!', '把门拆成废铁!!',
+      '我看你还能关几次!', '爪子已经伸进来了!', '铁条都在发抖呢!!', '砰砰!!震死你!!', '快松手别按关门了!',
+      '门框都要裂开了!!', '再撑能撑几分钟?!', '铁门马上向里塌了!', '砸碎这扇破铁门!!',
+    ];
+    const MONSTER_PRESS_SHOUTS = [
+      '我记住你的脸了...', '贴这么近怕不怕...', '门缝里吹进冷风了...', '你在发抖吗保安...', '别眨眼我在看你...',
+      '下一个就轮到你...', '铁门后面好暖和...', '你的呼吸好大声...', '等门一开我就进来...', '嘘...别出声...',
+      '隔着铁条也能闻到你...', '这门挡不了多久...', '你眼睛别躲开呀...', '猜猜我什么时候走...',
+    ];
+    const MONSTER_MUTATE_SHOUTS = [
+      '我变高了!!看到你了!!', '这铁门比我矮多了!!', '俯视着你呢保安!!', '头都顶到路灯了!!', '变身完成!!快逃吧!!',
+      '两秒后就轮到你了!!', '铁栏挡不住我的身高!', '睁大眼睛看着我!!', '脖子拉长才看得清你!', '现在还关得住我吗?!',
+      '站这么高真舒服啊!!', '门顶都快被我撞碎了!', '低头看你瑟瑟发抖!!', '两秒倒计时开始!!',
+    ];
     const MONSTER_APPROACH_SHOUTS = {
-      headless: ['还我命来!!', '我的头呢?!', '把头还给我!!', '还我命来...'],
-      two_head: ['还我命来!!', '让我们进去!!', '看到你了!!', '别想关门!!'],
-      chainsaw: ['还我命来!!', '锯开这扇门!!', '谁也跑不掉!!', '快开门!!'],
-      legless: ['还我命来!!', '拉我进去...', '还我命来...', '别躲了!!'],
-      tall_mutate: ['还我命来...', '让我看看你...', '开门吧...'],
+      headless: [
+        '还我命来!!', '我的头去哪了?!', '把脑袋还给我!!', '谁砍了我的头?!', '这把菜刀很锋利...',
+        '让我摸摸你的头...', '借你的头用一下!!', '脖子好冷啊...', '听见你的心跳了!!', '菜刀已经举起来了!!',
+        '没头我也能找到你!', '把你脑袋借我戴戴!', '切菜咯——快开门!', '闻着味摸过来了!!',
+      ],
+      two_head: [
+        '让我们进去!!', '两个头都看到你了!!', '斧头要劈开铁门了!', '左边看门右边看你!', '别想关住我们!!',
+        '一起撕碎这扇门!!', '你藏门后面干嘛?', '我们俩都饿了!!', '消防斧砸下来咯!!', '跑什么过来玩呀!',
+        '四只眼睛盯死你了!', '两张嘴一起咬你!!', '谁先冲进去归谁!!', '斧刃磨得锃亮呢!!',
+      ],
+      chainsaw: [
+        '锯开这扇破门!!', '从天而降抓到你了!', '电锯已经发动啦!!', '铁栏也挡不住锯子!', '听见马达轰鸣了吗?',
+        '今天必须锯断门锁!', '从楼顶跳下来找你!', '谁也别想平安下班!', '火花马上溅你脸上!', '这扇门撑不了几下!',
+        '嗡嗡嗡——来锯门啦!', '空降突袭吓到了吧!', '链条转得正欢呢!!', '铁门一锯就两半!!',
+      ],
+      legless: [
+        '拉我进去呀...', '我的腿落在门里了!', '爬也要爬到你面前!', '低头看看地上是谁!', '抓到你的脚踝了!!',
+        '地板好凉快开门...', '拖着身子来找你啦!', '别只看上面看下面!', '借我两条腿好不好?', '已经爬到门缝边了!',
+        '用手爬也能追上你!', '冰冷水泥磨得手疼...', '拖出一条血道来找你!', '快蹲下来看看我呀...',
+      ],
+      tall_mutate: [
+        '让我凑近看看你...', '我马上就长高了...', '别急着关门呀...', '到门前给你看魔术!', '猜猜我能长多高?',
+        '门框好像有点矮...', '马上到你脸前了...', '站近点才看得清你...', '我其实不止这么高...', '等我变完身再说...',
+        '靠近铁门就有惊喜!', '先别关门看好戏!!', '骨头咔咔响要长高了!', '站稳了我要变形咯!',
+      ],
     };
+
+    class DialogueDeck {
+      constructor() {
+        this.decks = {};
+        this.usedGlobal = new Set();
+      }
+      reset() {
+        this.decks = {};
+        this.usedGlobal.clear();
+      }
+      next(key, list, activeOnScreen) {
+        if (!list || list.length === 0) return '';
+        if (!this.decks[key] || this.decks[key].length === 0) {
+          this.decks[key] = shuffle(list.slice());
+        }
+        const deck = this.decks[key];
+        const busy = activeOnScreen || new Set();
+        // 1st pass: strictly unused across the entire run AND not currently shown on screen
+        for (let i = deck.length - 1; i >= 0; i--) {
+          const line = deck[i];
+          if (!this.usedGlobal.has(line) && !busy.has(line)) {
+            deck.splice(i, 1);
+            this.usedGlobal.add(line);
+            return line;
+          }
+        }
+        // 2nd pass: if pool exhausted after extended replays, refill and avoid active on-screen lines
+        this.decks[key] = shuffle(list.slice());
+        for (let i = this.decks[key].length - 1; i >= 0; i--) {
+          const line = this.decks[key][i];
+          if (!busy.has(line)) {
+            this.decks[key].splice(i, 1);
+            return line;
+          }
+        }
+        return this.decks[key].pop() || list[0];
+      }
+    }
     const MIMIC_FLAWS = ['hidden_cleaver', 'hidden_cleaver', 'red_smile', 'neck_crack', 'extra_arm', 'hollow_eyes', 'three_eyes'];
     // Kid-friendly 5-level escalating curve (for 8-10 year olds): gentle pace stepping slightly faster each level!
     // Spiders start from Level 3 (fail limits: Lv3=5, Lv4=4, Lv5=3), always starting far away!
@@ -4965,6 +5132,8 @@
         this.bloodParticles = []; this.gateBloodStains = []; this.barBloodCount = 0; this.gateFluids = [];
         this.levelStartGateSnap = null;
         this.soldierThankTimer = 0;
+        this.soldierSpeechText = '';
+        this.dialogue = new DialogueDeck();
         this.victoryFx = new VictoryFX(document.getElementById('victory-fx-canvas'));
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this._bindEvents(); this._syncHUD();
@@ -5113,6 +5282,8 @@
         this.barBloodCount = 0; this.gateBloodStains = []; this.gateFluids = [];
         this.levelStartGateSnap = null;
         this.soldierThankTimer = 0;
+        this.soldierSpeechText = '';
+        if (this.dialogue) this.dialogue.reset();
         this.entities = []; this.spawnQueue = []; this.spiders = []; this.spiderSplats = []; this.tapMarks = []; this.bloodParticles = [];
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
@@ -5338,7 +5509,13 @@
           this.levelStartGateSnap = this._snapshotGateState();
         }
         this.entities = []; this.spawnQueue = []; this.bloodParticles = [];
-        this.soldierThankTimer = 0;
+        if (this.soldiers > 0 && num >= 2) {
+          this.soldierThankTimer = 2.6;
+          this.soldierSpeechText = isRetry ? '我还在！再守一次！' : `第 ${num} 关继续掩护你！`;
+        } else {
+          this.soldierThankTimer = 0;
+          this.soldierSpeechText = '';
+        }
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
@@ -5393,17 +5570,33 @@
         return waves;
       }
 
+      _activeLinesSet() {
+        const set = new Set();
+        this.entities.forEach((e) => {
+          if (e.shoutText) set.add(e.shoutText);
+          if (e.knockShout) set.add(e.knockShout);
+          if (e.bashShout) set.add(e.bashShout);
+          if (e.attackShout) set.add(e.attackShout);
+          if (e.mutateShout) set.add(e.mutateShout);
+        });
+        return set;
+      }
+
+      _nextLine(key, list) {
+        return this.dialogue.next(key, list, this._activeLinesSet());
+      }
+
       _enqueueWave(wave) {
         const cfg = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
         const q = []; let t = 0;
         const roleShout = (variant, panic) => {
           const prop = RESIDENT_STYLES[variant % RESIDENT_STYLES.length].prop;
-          if (prop === 'wounded') return panic ? '救命!我受伤了!' : '我受伤了!快开门!';
-          if (prop === 'bandaged') return panic ? '刚包扎完!快开!' : '求你开下门!';
-          if (prop === 'wheelchair') return '快开门!推不动了!';
-          if (prop === 'cane') return '慢点!等等老人家!';
-          if (prop === 'child') return '妈妈!!快开门!!';
-          return panic ? pick(SHOUTS) : '';
+          if (prop === 'wounded') return this._nextLine('h_wounded', HUMAN_WOUNDED_SHOUTS);
+          if (prop === 'bandaged') return this._nextLine('h_bandaged', HUMAN_BANDAGED_SHOUTS);
+          if (prop === 'wheelchair') return this._nextLine('h_wheelchair', HUMAN_WHEELCHAIR_SHOUTS);
+          if (prop === 'cane') return this._nextLine('h_elder', HUMAN_ELDER_SHOUTS);
+          if (prop === 'child') return this._nextLine('h_child', HUMAN_CHILD_SHOUTS);
+          return panic ? this._nextLine('h_run', SHOUTS) : '';
         };
         const mkRes = (p, lx, idx, fixedVariant) => {
           const v = fixedVariant != null ? fixedVariant : randInt(0, RESIDENT_STYLES.length - 1);
@@ -5420,17 +5613,17 @@
           type: 'monster', isMonster: true, kind: 'mimic',
           variant: randInt(0, 7), // mimics disguise as standard residents 0..7 so wounded/bandaged/wheelchair real humans never cause unfair confusion!
           flaw: pick(MIMIC_FLAWS),
-          shoutText: Math.random() < 0.65 ? pick(MIMIC_SHOUTS) : '',
+          shoutText: Math.random() < 0.72 ? this._nextLine('mimic_run', MIMIC_SHOUTS) : '',
           z: 0, laneX: lx, speed: cfg.residentSpeed * 0.96,
           animTime: Math.random() * 2, state: 'running',
           skyDropping: false, dropY: 0, landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0,
         });
         const mkMon = (kind, o = {}) => {
-          const pool = MONSTER_APPROACH_SHOUTS[kind] || ['还我命来!!'];
+          const pool = MONSTER_APPROACH_SHOUTS[kind] || MONSTER_BASH_SHOUTS;
           return {
             type: 'monster', isMonster: true, kind,
-            shoutText: Math.random() < 0.82 ? pick(pool) : '',
-            mutateShout: pick(MONSTER_MUTATE_SHOUTS),
+            shoutText: Math.random() < 0.85 ? this._nextLine('mon_' + kind, pool) : '',
+            mutateShout: kind === 'tall_mutate' ? this._nextLine('mon_mutate', MONSTER_MUTATE_SHOUTS) : '',
             z: o.startZ != null ? o.startZ : 0, laneX: o.laneX || 0,
             speed: o.speed || (kind === 'legless' ? cfg.monsterSpeed * 0.92 : cfg.monsterSpeed),
             animTime: Math.random() * 2, state: o.skyDrop ? 'sky_drop' : 'running',
@@ -5910,7 +6103,22 @@
             if (nxt.skyDropping) this._showBanner('警告：电锯伪人从天而降！', 'danger', 1.15);
           }
         } else if (this.entities.length === 0) {
-          if (this.waveIndex >= this.waves.length) { this._enterLevelClear(); return; }
+          if (this.savedResidents >= RESIDENTS_PER_LEVEL) { this._enterLevelClear(); return; }
+          if (this.waveIndex >= this.waves.length) {
+            // If player missed some residents earlier (missed < 8), keep sending reinforcement waves until 15 residents are rescued!
+            const need = Math.min(3, Math.max(1, RESIDENTS_PER_LEVEL - this.savedResidents));
+            const monsterPool = ['two_head', 'chainsaw', 'tall_mutate', 'headless', 'legless'];
+            const variants = [];
+            for (let k = 0; k < need; k++) variants.push(randInt(0, RESIDENT_STYLES.length - 1));
+            const extraWave = {
+              kind: Math.random() < 0.72 ? 'chase' : 'residents_only',
+              residentCount: need,
+              residentVariants: variants,
+              monsterKind: pick(monsterPool),
+              mimicCount: need >= 2 && Math.random() < 0.45 ? 1 : 0,
+            };
+            this.waves.push(extraWave);
+          }
           this.wavePauseTimer -= dt;
           if (this.wavePauseTimer <= 0) { this._enqueueWave(this.waves[this.waveIndex++]); this.wavePauseTimer = (LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0]).wavePause; }
         }
@@ -6015,9 +6223,17 @@
               if (ent.z >= 0.95) {
                 if (!blk) {
                   this.entities.splice(i, 1);
-                  if (ent.type === 'soldier') { this.soldiers += 1; saveSoldiers(this.soldiers); this.soldierThankTimer = 3.6; audio.playSoldierJoin(); this._showBanner(`特种兵：「谢谢你，我会保护你的！」（保护：${this.soldiers} 次）`, 'cyan', 2.8); }
-                  else { this.savedResidents += 1; audio.playResidentSaved(); }
-                  this._syncHUD();
+                  if (ent.type === 'soldier') {
+                    this.soldiers += 1; saveSoldiers(this.soldiers);
+                    this.soldierSpeechText = '谢谢你，我会保护你的！';
+                    this.soldierThankTimer = 3.6;
+                    audio.playSoldierJoin();
+                    this._showBanner(`特种兵：「谢谢你，我会保护你的！」（保护：${this.soldiers} 次）`, 'cyan', 2.8);
+                    this._syncHUD();
+                  } else {
+                    this.savedResidents += 1; audio.playResidentSaved(); this._syncHUD();
+                    if (this.savedResidents >= RESIDENTS_PER_LEVEL) { this._enterLevelClear(); return; }
+                  }
                 } else {
                   // Trapped human immediately bangs on the closed iron bars begging for help!
                   ent.z = 0.95; ent.state = 'blocked_wait';
@@ -6027,8 +6243,8 @@
                   ent.knockPulse = 1.0;
                   const urgent = ent.panic || chaserZ > 0.2;
                   ent.knockShout = ent.type === 'soldier'
-                    ? pick(SOLDIER_PLEAS)
-                    : (urgent ? pick(KNOCK_CHASED_PLEAS) : pick(KNOCK_PLEAS));
+                    ? this._nextLine('sol_knock', SOLDIER_PLEAS)
+                    : (urgent ? this._nextLine('h_knock_chased', KNOCK_CHASED_PLEAS) : this._nextLine('h_knock', KNOCK_PLEAS));
                   audio.playHumanKnock(urgent);
                   this._triggerShake(0.08, 1.4);
                 }
@@ -6036,9 +6252,17 @@
             } else if (ent.state === 'blocked_wait') {
               if (!blk) {
                 this.entities.splice(i, 1);
-                if (ent.type === 'soldier') { this.soldiers += 1; saveSoldiers(this.soldiers); this.soldierThankTimer = 3.6; audio.playSoldierJoin(); this._showBanner(`特种兵：「谢谢你，我会保护你的！」（保护：${this.soldiers} 次）`, 'cyan', 2.8); }
-                else { this.savedResidents += 1; audio.playResidentSaved(); }
-                this._syncHUD();
+                if (ent.type === 'soldier') {
+                  this.soldiers += 1; saveSoldiers(this.soldiers);
+                  this.soldierSpeechText = '谢谢你，我会保护你的！';
+                  this.soldierThankTimer = 3.6;
+                  audio.playSoldierJoin();
+                  this._showBanner(`特种兵：「谢谢你，我会保护你的！」（保护：${this.soldiers} 次）`, 'cyan', 2.8);
+                  this._syncHUD();
+                } else {
+                  this.savedResidents += 1; audio.playResidentSaved(); this._syncHUD();
+                  if (this.savedResidents >= RESIDENTS_PER_LEVEL) { this._enterLevelClear(); return; }
+                }
               } else {
                 ent.waitTimer -= dt;
                 ent.knockTimer -= dt;
@@ -6088,7 +6312,7 @@
                 const victim = this.entities.find((h) => !h.isMonster && h.state === 'blocked_wait');
                 if (victim) {
                   victim.state = 'under_attack';
-                  victim.attackShout = pick(ATTACKED_SCREAMS);
+                  victim.attackShout = this._nextLine('h_attacked', ATTACKED_SCREAMS);
                   ent.state = 'attacking_human';
                   ent.attackTarget = victim;
                   ent.attackTimer = 0.82;
@@ -6126,16 +6350,16 @@
                   ent.bashLeft = randInt(2, 3);
                   ent.bashTimer = 0.04;
                   ent.bashPulse = 0;
-                  ent.bashShout = ent.kind === 'mimic' ? pick(MIMIC_BASH_SHOUTS) : pick(MONSTER_BASH_SHOUTS);
+                  ent.bashShout = ent.kind === 'mimic' ? this._nextLine('mimic_bash', MIMIC_BASH_SHOUTS) : this._nextLine('mon_bash', MONSTER_BASH_SHOUTS);
                 } else if (roll < 0.82) {
                   ent.state = 'bar_rattle';
                   ent.rattleTimer = 1.25;
                   ent.rattleSfxTimer = 0.02;
-                  ent.bashShout = ent.kind === 'mimic' ? pick(MIMIC_BASH_SHOUTS) : pick(MONSTER_BASH_SHOUTS);
+                  ent.bashShout = ent.kind === 'mimic' ? this._nextLine('mimic_bash', MIMIC_BASH_SHOUTS) : this._nextLine('mon_bash', MONSTER_BASH_SHOUTS);
                 } else {
                   ent.state = 'bar_press';
                   ent.pressTimer = 0.62;
-                  ent.bashShout = ent.kind === 'mimic' ? '让我进去...' : pick(MONSTER_PRESS_SHOUTS);
+                  ent.bashShout = ent.kind === 'mimic' ? this._nextLine('mimic_press', MIMIC_PRESS_SHOUTS) : this._nextLine('mon_press', MONSTER_PRESS_SHOUTS);
                   this._damageGate(1, 160 + (ent.laneX || 0), 118);
                   audio.playGateClose(true, this.gateDamage); this._triggerShake(0.26, 3.6); this.hitFlash = 0.22;
                 }
@@ -6269,8 +6493,8 @@
         drawTapMarks(ctx, this.tapMarks);
         if (this.phase === 'PLAYING' && this.scannerTimer <= 0) drawEntityShouts(ctx, this.entities);
         drawSecurityCamHud(ctx, this.time, this.vhsGlitch);
-        if (this.phase === 'PLAYING' && this.soldiers > 0 && this.scannerTimer <= 0) {
-          drawSoldierGuardStandby(ctx, this.soldiers, this.time, this.soldierThankTimer);
+        if (this.phase === 'PLAYING' && this.soldiers > 0) {
+          drawSoldierGuardStandby(ctx, this.soldiers, this.time, this.soldierThankTimer, this.soldierSpeechText);
         }
         const cfgRen = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
         if (cfgRen.spidersEnabled && this.phase === 'PLAYING') drawSpiderAlertHud(ctx, this.spiders.length, this.spidersIn, cfgRen.maxSpidersFail, this.time);
