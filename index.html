@@ -42,7 +42,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background: radial-gradient(circle at 50% 25%, #160a0e 0%, #040507 75%);
+      background: radial-gradient(circle at 50% 20%, #26060b 0%, #0b0305 48%, #040203 82%);
     }
 
     .play-shell {
@@ -3136,23 +3136,36 @@
         this._metalMode(1800, 0.03, 0.15, now + 0.24, false);
       }
 
-      playThunder() {
-        if (!this._ready()) return;
+      playThunder(intensity) {
+        if (!this._ready() || this.victoryMode) return;
         const now = this.ctx.currentTime;
-        // Crisp distant sky crack followed by rolling deep bass thunder!
-        this._filteredNoise(0.24, 900, 'bandpass', 1.2, 0.36, now, true);
+        const str = Math.max(0.65, Math.min(1.15, intensity || 1.0));
+
+        // 1. Sharp sky-splitting thunderclap whip-crack (audible on BOTH phone speakers & headphones!)
+        this._filteredNoise(0.18, 1380, 'bandpass', 1.1, 0.56 * str, now, true);
+        this._filteredNoise(0.32, 520, 'bandpass', 0.9, 0.62 * str, now + 0.03, true);
+        this._subThump(108, 34, 0.44, 0.68 * str, now + 0.02);
+
+        // 2. Dual-band rolling storm thunder echo (lowpass sub-rumble + mid-low 180Hz body so phone speakers hear every roll!)
         const src = this.ctx.createBufferSource(); src.buffer = this.pinkBuffer;
         const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(260, now + 0.12);
-        lp.frequency.exponentialRampToValueAtTime(65, now + 1.9);
+        lp.frequency.setValueAtTime(420, now + 0.08);
+        lp.frequency.exponentialRampToValueAtTime(110, now + 2.25);
+
+        const body = this.ctx.createBiquadFilter(); body.type = 'peaking';
+        body.frequency.value = 185; body.Q.value = 0.9; body.gain.value = 5.5;
+
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.001, now + 0.1);
-        g.gain.linearRampToValueAtTime(0.75, now + 0.28);
-        g.gain.linearRampToValueAtTime(0.45, now + 0.72);
-        g.gain.linearRampToValueAtTime(0.62, now + 0.96); // secondary rumble roll
-        g.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
-        src.connect(lp); lp.connect(g); g.connect(this.reverbNode); g.connect(this.dryBus);
-        src.start(now + 0.1); src.stop(now + 2.15);
+        g.gain.setValueAtTime(0.001, now + 0.06);
+        g.gain.linearRampToValueAtTime(0.86 * str, now + 0.22);
+        g.gain.linearRampToValueAtTime(0.46 * str, now + 0.66);
+        g.gain.linearRampToValueAtTime(0.72 * str, now + 0.98); // secondary distant thunder roll
+        g.gain.linearRampToValueAtTime(0.34 * str, now + 1.55);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 2.38);
+
+        src.connect(lp); lp.connect(body); body.connect(g);
+        g.connect(this.reverbNode); g.connect(this.dryBus);
+        src.start(now + 0.06); src.stop(now + 2.45);
       }
 
       playDeathSplatter() {
@@ -3508,14 +3521,16 @@
       px(ctx, 16, 22 + bob, 12, 11, '#8c0d14'); px(ctx, 18, 24 + bob, 8, 1, '#b8bfa8'); px(ctx, 18, 26 + bob, 8, 1, '#b8bfa8'); px(ctx, 18, 28 + bob, 8, 1, '#b8bfa8'); px(ctx, 19, 31 + bob, 4, 8, '#b81119');
       const lArmY = 21 + bob + (frame % 2 === 0 ? -3 : 2), rArmY = 21 + bob + (frame % 2 === 0 ? 2 : -3);
       px(ctx, 4, lArmY, 8, 14, '#09080a'); px(ctx, 5, lArmY + 1, 6, 11, '#687866'); px(ctx, 4, lArmY + 9, 6, 6, '#9e0f16');
-      // Heavy rusted FIRE AXE (消防斧) gripped in left bloody hand!
+      // Heavy rusted blood-drenched FIRE AXE (消防斧) gripped in left bloody hand!
       px(ctx, 1, lArmY + 4, 4, 22, '#0a0809'); px(ctx, 2, lArmY + 5, 2, 20, '#6e4024');
-      px(ctx, -4, lArmY + 17, 10, 8, '#0a0b0e'); px(ctx, -3, lArmY + 18, 8, 6, '#8c1d20');
-      px(ctx, -4, lArmY + 18, 2, 6, '#e8eff5'); px(ctx, -3, lArmY + 21, 3, 3, '#b50e17');
-      px(ctx, 32, rArmY, 8, 14, '#09080a'); px(ctx, 33, rArmY + 1, 6, 11, '#687866'); px(ctx, 34, rArmY + 9, 6, 6, '#9e0f16');
+      px(ctx, -4, lArmY + 17, 10, 8, '#0a0b0e'); px(ctx, -3, lArmY + 18, 8, 6, '#96171d');
+      px(ctx, -4, lArmY + 18, 2, 6, '#e8eff5'); px(ctx, -4, lArmY + 20, 4, 5, '#c40d18');
+      px(ctx, -3, lArmY + 25 + (frame % 2), 2, 3, '#e01420'); // dripping axe blood bead
+      px(ctx, 32, rArmY, 8, 14, '#09080a'); px(ctx, 33, rArmY + 1, 6, 11, '#687866'); px(ctx, 34, rArmY + 9, 6, 6, '#b80f18');
       px(ctx, 7, 5 + bob, 14, 15, '#09080a'); px(ctx, 8, 6 + bob, 12, 13, '#7e8f7a'); px(ctx, 10, 9 + bob, 3, 3, '#0b0405'); px(ctx, 15, 9 + bob, 3, 3, '#0b0405');
-      px(ctx, 11, 10 + bob, 1, 1, '#ff1a1a'); px(ctx, 16, 10 + bob, 1, 1, '#ff1a1a'); px(ctx, 10, 12 + bob, 2, 4, '#a60d14');
+      px(ctx, 11, 10 + bob, 1, 1, '#ff1a1a'); px(ctx, 16, 10 + bob, 1, 1, '#ff1a1a'); px(ctx, 10, 12 + bob, 2, 5, '#b80d16');
       px(ctx, 9, 14 + bob, 10, 5, '#1b0305'); px(ctx, 10, 14 + bob, 1, 2, '#e3dfc8'); px(ctx, 13, 15 + bob, 1, 2, '#e3dfc8'); px(ctx, 16, 14 + bob, 1, 2, '#e3dfc8');
+      px(ctx, 12, 18 + bob, 4, 4, '#c4101a');
       const rHeadBob = bob + (frame % 2 === 0 ? -1 : 1);
       px(ctx, 22, 3 + rHeadBob, 14, 16, '#09080a'); px(ctx, 23, 4 + rHeadBob, 12, 14, '#738570'); px(ctx, 24, 7 + rHeadBob, 4, 3, '#e8ebdf'); px(ctx, 30, 7 + rHeadBob, 4, 3, '#e8ebdf');
       px(ctx, 25, 8 + rHeadBob, 2, 1, '#c40000'); px(ctx, 31, 8 + rHeadBob, 2, 1, '#c40000'); px(ctx, 25, 11 + rHeadBob, 8, 6, '#240306'); px(ctx, 26, 15 + rHeadBob, 6, 5, '#b31018');
@@ -3527,16 +3542,16 @@
       px(ctx, 15 + Math.min(0, stride), 37 + bob, 6, 15, '#09080a'); px(ctx, 16 + Math.min(0, stride), 38 + bob, 4, 13, '#2d2b2e');
       px(ctx, 25 + Math.max(0, stride), 37 + bob, 6, 15, '#09080a'); px(ctx, 26 + Math.max(0, stride), 38 + bob, 4, 13, '#2d2b2e');
       px(ctx, 11, 19 + bob, 24, 20, '#09080a'); px(ctx, 12, 20 + bob, 22, 18, '#536150'); px(ctx, 14, 21 + bob, 18, 17, '#756f68');
-      px(ctx, 15, 22 + bob, 8, 9, '#960e15'); px(ctx, 22, 26 + bob, 9, 10, '#ad1018'); px(ctx, 17, 32 + bob, 7, 6, '#70080d');
-      px(ctx, 15, 5 + bob, 16, 15, '#09080a'); px(ctx, 16, 6 + bob, 14, 13, '#7c8a76'); px(ctx, 24, 6 + bob, 5, 7, '#990f16');
+      px(ctx, 15, 22 + bob, 10, 11, '#a80e16'); px(ctx, 21, 25 + bob, 10, 11, '#c4101a'); px(ctx, 16, 31 + bob, 9, 7, '#80080e');
+      px(ctx, 15, 5 + bob, 16, 15, '#09080a'); px(ctx, 16, 6 + bob, 14, 13, '#7c8a76'); px(ctx, 23, 6 + bob, 6, 8, '#ad0f17');
       px(ctx, 18, 9 + bob, 4, 3, '#100305'); px(ctx, 24, 9 + bob, 4, 3, '#100305'); px(ctx, 19, 10 + bob, 2, 1, '#ffea80'); px(ctx, 25, 10 + bob, 2, 1, '#ffea80');
-      px(ctx, 18, 14 + bob, 10, 4, '#240305'); px(ctx, 19, 17 + bob, 8, 3, '#b51018');
+      px(ctx, 18, 14 + bob, 10, 4, '#240305'); px(ctx, 19, 17 + bob, 8, 4, '#c7101a');
       px(ctx, 8, 22 + bob, 5, 10, '#5a6957'); px(ctx, 33, 22 + bob, 5, 10, '#5a6957');
       const cy = 27 + bob + vib;
       px(ctx, 7, cy - 2, 14, 9, '#09080a'); px(ctx, 8, cy - 1, 12, 7, '#a6381c'); px(ctx, 21, cy, 25, 5, '#09080a'); px(ctx, 21, cy + 1, 23, 3, '#8e98a1');
-      px(ctx, 28, cy + 1, 15, 3, '#b31018'); px(ctx, 36, cy + 4, 3, 4, '#cc121b');
+      px(ctx, 26, cy + 1, 18, 3, '#c7101a'); px(ctx, 34, cy + 4, 3, 5, '#db1420'); px(ctx, 40, cy + 4, 2, 4, '#a80c14');
       for (let i = 0; i < 6; i++) { const tx = 22 + i * 4 + (frame % 2) * 2; if (tx < 45) { px(ctx, tx, cy - 1, 2, 1, '#f0f5fa'); px(ctx, tx, cy + 5, 2, 1, '#f0f5fa'); } }
-      px(ctx, 45 + (frame % 2), cy - 2, 2, 2, '#ffeb73'); px(ctx, 47, cy + 2, 2, 2, '#ff4d29'); px(ctx, 44, cy + 6, 2, 2, '#cc121b');
+      px(ctx, 45 + (frame % 2), cy - 2, 2, 2, '#ffeb73'); px(ctx, 47, cy + 2, 2, 2, '#ff4d29'); px(ctx, 44, cy + 6, 3, 2, '#db121e'); px(ctx, 41, cy - 4 + (frame % 2), 2, 2, '#c40f1a');
     }
 
     function paintTallHunchedLocal(ctx, frame) {
@@ -3597,9 +3612,10 @@
       const pull = frame === 0 ? -2 : (frame === 2 ? 2 : 0);
       const lHandY = frame % 2 === 0 ? 19 : 24;
       const rHandY = frame % 2 === 0 ? 24 : 19;
-      // Wide smeared blood trail behind severed waist!
-      px(ctx, 10, 26, 24, 5, 'rgba(130, 8, 16, 0.75)');
-      px(ctx, 14, 28, 16, 3, 'rgba(175, 14, 22, 0.85)');
+      // Wide drenched crimson blood drag-trail behind severed waist!
+      px(ctx, 8, 25, 28, 6, 'rgba(148, 8, 16, 0.84)');
+      px(ctx, 12, 27, 20, 4, 'rgba(196, 16, 24, 0.90)');
+      px(ctx, 16, 29, 12, 3, 'rgba(235, 32, 40, 0.72)');
       // Severed bloody waist stump + dangling torn entrails/ribs (NO LEGS AT ALL!)
       px(ctx, 13, 18, 18, 9, '#090507');
       px(ctx, 14, 19, 16, 7, '#750911');
@@ -3704,58 +3720,108 @@
       }
     }
 
-    function drawBackground(ctx, time, lampPower, dangerRed, lightning, gateBloodStains, ghostWindow, alleyEyesAlpha, cam) {
+    function drawBackground(ctx, time, lampPower, dangerRed, lightning, gateBloodStains, ghostWindow, alleyEyesAlpha, cam, lightningX) {
       const cx0 = cam ? cam.x : 0, cy0 = cam ? cam.y : 0, cw = cam ? cam.w : W, ch = cam ? cam.h : H;
       const port = Boolean(cam && cam.isPortrait);
       const botY = Math.max(H, cy0 + ch);
 
-      // Sky + cold lightning crack (extends seamlessly upward on tall portrait screens!)
-      if (lightning > 0.15) {
-        px(ctx, cx0, cy0, cw, 88 - cy0, lightning > 0.55 ? '#9ab4cc' : '#304259');
-        let lx = port ? 104 : 88;
-        for (let ly = cy0; ly < 66; ly += 6) {
-          lx += (Math.abs(ly) % 12 === 0 ? 6 : -4);
-          px(ctx, lx, ly, 3, 7, '#f2fbff');
+      // ===== OMINOUS BLOOD-RED NIGHT SKY + FORKED CRIMSON-WHITE LIGHTNING =====
+      if (lightning > 0.12) {
+        const bright = lightning > 0.52;
+        px(ctx, cx0, cy0, cw, 88 - cy0, bright ? '#e88b94' : '#6e1620');
+        px(ctx, cx0, 48, cw, 40, bright ? '#ffbdc4' : '#8f1b28');
+        // Jagged branching pixel lightning bolt splitting cleanly down the open blood-red sky!
+        let lx = lightningX != null ? lightningX : (port ? 156 : 148);
+        const startY = cy0 + 12;
+        let segIdx = 0;
+        for (let ly = startY; ly < 76; ly += 5) {
+          const zig = (segIdx % 2 === 0 ? 5 : -4) + ((segIdx + lx) % 3 === 0 ? 2 : -1);
+          const nextX = Math.max(cx0 + 28, Math.min(cx0 + cw - 28, lx + zig));
+          const xMin = Math.min(lx, nextX), spanW = Math.abs(nextX - lx) + 3;
+          // Scarlet electric halo + blinding white jagged pixel core
+          px(ctx, xMin - 1, ly, spanW + 2, 6, 'rgba(255, 62, 82, 0.78)');
+          px(ctx, xMin, ly, spanW, 2, '#fff8f9');
+          px(ctx, nextX, ly + 1, 3, 5, '#ffffff');
+          // Forked side branches
+          if (segIdx === 3 || segIdx === 7) {
+            const dir = segIdx === 3 ? 1 : -1;
+            let bx = nextX, by = ly + 2;
+            for (let b = 0; b < 4; b++) {
+              bx += dir * (4 + (b % 2) * 2);
+              by += 4;
+              px(ctx, bx - 1, by, 4, 4, 'rgba(255, 76, 96, 0.68)');
+              px(ctx, bx, by, 2, 3, '#fff2f4');
+            }
+          }
+          lx = nextX;
+          segIdx++;
         }
       } else {
-        if (cy0 < 0) px(ctx, cx0, cy0, cw, -cy0 + 2, '#030509');
-        px(ctx, cx0, 0, cw, 32, '#04060a'); px(ctx, cx0, 32, cw, 28, '#080c15'); px(ctx, cx0, 60, cw, 28, '#0e1522');
+        // 4-band pixel-dithered blood-red night sky (deep blood zenith -> glowing scarlet-crimson horizon!)
+        const skyBands = [
+          { y0: cy0, y1: 12, c: '#260309', next: '#440611' },
+          { y0: 12, y1: 38, c: '#440611', next: '#6b0a19' },
+          { y0: 38, y1: 64, c: '#6b0a19', next: '#8f1023' },
+          { y0: 64, y1: 88, c: '#8f1023', next: null },
+        ];
+        skyBands.forEach((sb) => {
+          if (sb.y1 <= sb.y0) return;
+          px(ctx, cx0, sb.y0, cw, sb.y1 - sb.y0, sb.c);
+          if (sb.next) {
+            // Subtle 2x2 retro pixel dithering band transition
+            for (let dy = 0; dy < 4; dy += 2) {
+              for (let dx = cx0 + (dy === 2 ? 2 : 0); dx < cx0 + cw; dx += 4) {
+                px(ctx, dx, sb.y1 - 4 + dy, 2, 2, sb.next);
+              }
+            }
+          }
+        });
       }
 
-      // Eerie blood-haloed pale moon (lifts subtly into the taller midnight sky on portrait!)
+      // Vivid ominous BLOOD MOON pulsing softly in the crimson sky!
       const moonX = port ? 222 : 245;
       const moonY = port && cy0 < -14 ? Math.max(cy0 + 20, -2) : 16;
-      px(ctx, moonX, moonY, 24, 22, 'rgba(130, 30, 35, 0.2)');
-      px(ctx, moonX + 5, moonY + 4, 14, 14, '#d1b9aa'); px(ctx, moonX + 7, moonY + 2, 10, 18, '#d1b9aa'); px(ctx, moonX + 3, moonY + 6, 18, 10, '#d1b9aa');
-      px(ctx, moonX + 9, moonY + 6, 4, 4, '#997d72');
+      px(ctx, moonX - 4, moonY - 4, 32, 30, 'rgba(185, 16, 26, 0.24)');
+      px(ctx, moonX, moonY, 24, 22, 'rgba(235, 34, 44, 0.26)');
+      px(ctx, moonX + 5, moonY + 4, 14, 14, '#e36868');
+      px(ctx, moonX + 7, moonY + 2, 10, 18, '#e36868');
+      px(ctx, moonX + 3, moonY + 6, 18, 10, '#e36868');
+      px(ctx, moonX + 6, moonY + 4, 6, 4, '#ffa8a8'); // bright blood-moon rim
+      px(ctx, moonX + 9, moonY + 7, 5, 5, '#9e1c24'); // crimson crater blotch
+      px(ctx, moonX + 14, moonY + 11, 3, 3, '#7d121a');
 
+      // Brooding dark blood-storm clouds drifting across the crimson sky
       const cloudShift = Math.floor(time * 5) % 360;
-      px(ctx, (220 + cloudShift) % 360 - 40, moonY + 10, 52, 5, 'rgba(16, 18, 28, 0.82)');
+      px(ctx, (220 + cloudShift) % 360 - 40, moonY + 9, 58, 6, 'rgba(26, 3, 8, 0.86)');
+      px(ctx, (234 + cloudShift) % 360 - 40, moonY + 6, 34, 4, 'rgba(42, 5, 12, 0.78)');
+      px(ctx, ((60 + cloudShift * 0.7) % 340) - 30, 34, 72, 6, 'rgba(28, 4, 9, 0.78)');
       if (port && cy0 < -14) {
-        px(ctx, ((90 + cloudShift) % 320) - 20, cy0 + 28, 66, 5, 'rgba(12, 15, 24, 0.72)');
+        px(ctx, ((90 + cloudShift) % 320) - 20, cy0 + 26, 68, 6, 'rgba(24, 3, 7, 0.82)');
       }
 
-      // Old residential apartment blocks + CREEPY PHANTOM WINDOW SHADOW!
+      // Old residential apartment blocks silhouetted sharply against the blood-red sky!
       const bLift = port && cy0 < -12 ? Math.min(18, Math.round(-cy0 * 0.45)) : 0;
       const buildings = [
-        { x: 18, y: 26 - bLift, w: 48, h: 62 + bLift, c: '#080b10' }, { x: 64, y: 38 - Math.round(bLift * 0.7), w: 42, h: 50 + Math.round(bLift * 0.7), c: '#0b0f17' },
-        { x: 104, y: 50 - Math.round(bLift * 0.4), w: 32, h: 38 + Math.round(bLift * 0.4), c: '#0f151f' }, { x: 184, y: 48 - Math.round(bLift * 0.4), w: 36, h: 40 + Math.round(bLift * 0.4), c: '#0f151f' },
-        { x: 218, y: 34 - Math.round(bLift * 0.7), w: 44, h: 54 + Math.round(bLift * 0.7), c: '#0b0f17' }, { x: 260, y: 24 - bLift, w: 44, h: 64 + bLift, c: '#080b10' },
+        { x: 18, y: 26 - bLift, w: 48, h: 62 + bLift, c: '#0d0609' }, { x: 64, y: 38 - Math.round(bLift * 0.7), w: 42, h: 50 + Math.round(bLift * 0.7), c: '#13080c' },
+        { x: 104, y: 50 - Math.round(bLift * 0.4), w: 32, h: 38 + Math.round(bLift * 0.4), c: '#180a0f' }, { x: 184, y: 48 - Math.round(bLift * 0.4), w: 36, h: 40 + Math.round(bLift * 0.4), c: '#180a0f' },
+        { x: 218, y: 34 - Math.round(bLift * 0.7), w: 44, h: 54 + Math.round(bLift * 0.7), c: '#13080c' }, { x: 260, y: 24 - bLift, w: 44, h: 64 + bLift, c: '#0d0609' },
       ];
       buildings.forEach((b, bi) => {
         px(ctx, b.x, b.y, b.w, b.h, b.c);
+        // Eerie blood-red rooftop rim light reflecting the crimson sky
+        px(ctx, b.x, b.y, b.w, 1, lightning > 0.25 ? '#ffccd2' : '#6e101c');
         for (let wy = b.y + 6; wy < 82; wy += 9) {
           for (let wx = b.x + 5; wx < b.x + b.w - 6; wx += 9) {
             const r = hash2(wx + bi * 13, Math.abs(wy));
             // Haunted watching figure in apartment window!
             if (ghostWindow && bi === 4 && wx === b.x + 14 && Math.abs(wy - 49) <= 5) {
-              px(ctx, wx - 1, wy - 1, 7, 7, '#a81c22');
+              px(ctx, wx - 1, wy - 1, 7, 7, '#bd141e');
               px(ctx, wx + 1, wy + 1, 3, 5, '#0b0305'); // dark head/shoulders watching from window!
               px(ctx, wx + 1, wy + 2, 1, 1, '#fff'); px(ctx, wx + 3, wy + 2, 1, 1, '#fff');
-            } else if (r > 0.87) {
-              px(ctx, wx, wy, 4, 5, r > 0.95 ? '#961a20' : (Math.sin(time * 22 + wx) > 0.72 ? '#362a14' : '#ae7e2e'));
+            } else if (r > 0.85) {
+              px(ctx, wx, wy, 4, 5, r > 0.92 ? '#b01620' : (Math.sin(time * 22 + wx) > 0.72 ? '#3b2416' : '#b87b30'));
             } else if (r > 0.45) {
-              px(ctx, wx, wy, 4, 5, '#131a24');
+              px(ctx, wx, wy, 4, 5, '#1d1016');
             }
           }
         }
@@ -3794,9 +3860,21 @@
         if (t > 0.1 && Math.floor(t * 14) % 2 === 0) px(ctx, 159, y, 2, 2, '#303640');
       }
 
-      // Wet rain puddles reflecting dim red/amber light + dried blood puddles
-      px(ctx, 102, 152, 28, 6, '#131620'); px(ctx, 108, 154, 16, 3, '#4f090e');
-      px(ctx, 194, 166, 34, 6, '#131620'); px(ctx, 200, 168, 18, 3, '#48080c');
+      // Wet blood-lit rain puddles, dried crimson drag-smears & bloody footprints leading from the alley!
+      px(ctx, 146, 98, 5, 3, '#54070d'); px(ctx, 155, 106, 6, 3, '#63080f');
+      px(ctx, 148, 118, 7, 4, '#6e0911'); px(ctx, 166, 128, 9, 4, '#5e070e');
+      px(ctx, 94, 148, 36, 8, '#26060b'); px(ctx, 98, 150, 28, 5, '#6e0810'); px(ctx, 104, 151, 16, 2, '#a8101a');
+      px(ctx, 188, 162, 42, 9, '#24050a'); px(ctx, 192, 164, 34, 6, '#66070f'); px(ctx, 198, 165, 18, 2, '#9e0e18');
+      px(ctx, 128, 173, 24, 5, '#4f060c'); px(ctx, 134, 174, 12, 2, '#8c0c15');
+
+      // Subtle fresh blood streaks & hand smears staining the left and right dark brick corridor walls!
+      px(ctx, 52, 110, 6, 14, '#59060d'); px(ctx, 54, 124, 2, 12, '#780912'); px(ctx, 57, 120, 2, 9, '#69070f');
+      px(ctx, 256, 102, 7, 12, '#59060d'); px(ctx, 258, 114, 2, 16, '#800a14'); px(ctx, 261, 112, 2, 10, '#63070e');
+      if (lightning > 0.25) {
+        // Brief crimson-white lightning reflection flash across the wet corridor floor & brick walls!
+        ctx.fillStyle = `rgba(255, 190, 198, ${(lightning * 0.14).toFixed(3)})`;
+        ctx.fillRect(cx0, 86, cw, botY - 86);
+      }
       gateBloodStains.forEach((st) => {
         if (st.isPool) {
           // Wide crimson blood flood staining the corridor floor red where a monster exploded!
@@ -3833,47 +3911,66 @@
         }
       });
 
-      // Drifting low graveyard/alley fog bands
+      // Drifting low crimson-tinted alley mist bands
       const fogShift = (time * 10) % 160;
-      px(ctx, 24 + Math.round(Math.sin(time * 0.7) * 18), 94, 130, 14, 'rgba(130, 148, 165, 0.08)');
-      px(ctx, 140 - Math.round(Math.cos(time * 0.55) * 20), 104, 145, 16, 'rgba(145, 160, 175, 0.07)');
-      px(ctx, 50 + Math.round(Math.sin(time * 0.4 + 1) * 24), 124, 180, 12, 'rgba(120, 135, 150, 0.06)');
-      if (fogShift >= 0) px(ctx, 24, 84, 272, 10, 'rgba(110, 128, 145, 0.09)');
+      px(ctx, 24 + Math.round(Math.sin(time * 0.7) * 18), 94, 130, 14, 'rgba(148, 38, 48, 0.09)');
+      px(ctx, 140 - Math.round(Math.cos(time * 0.55) * 20), 104, 145, 16, 'rgba(135, 32, 42, 0.08)');
+      px(ctx, 50 + Math.round(Math.sin(time * 0.4 + 1) * 24), 124, 180, 12, 'rgba(120, 42, 52, 0.07)');
+      if (fogShift >= 0) px(ctx, 24, 84, 272, 10, 'rgba(156, 26, 36, 0.10)');
 
-      // Threshold hazard stripe
+      // Threshold hazard stripe (stained with dried blood splatters)
       px(ctx, 34, 183, 252, 3, '#6e5822');
       for (let sx = 40; sx < 280; sx += 18) px(ctx, sx, 183, 8, 3, '#1e222a');
+      px(ctx, 94, 182, 16, 4, '#6e070e'); px(ctx, 204, 182, 20, 4, '#63060d');
 
-      // Overhead flickering lamp cone (shifts eerie blood-crimson on danger!)
+      // Overhead flickering lamp cone (blood-crimson undertone, intensifying strongly on danger!)
       if (lampPower > 0.08) {
         ctx.fillStyle = dangerRed > 0.1
-          ? `rgba(225, 30, 28, ${(0.16 * lampPower + dangerRed * 0.22).toFixed(3)})`
-          : `rgba(226, 174, 86, ${(0.13 * lampPower).toFixed(3)})`;
+          ? `rgba(232, 26, 28, ${(0.18 * lampPower + dangerRed * 0.24).toFixed(3)})`
+          : `rgba(218, 132, 82, ${(0.12 * lampPower).toFixed(3)})`;
         ctx.beginPath(); ctx.moveTo(148, cy0 + 16); ctx.lineTo(172, cy0 + 16); ctx.lineTo(254, botY - 4); ctx.lineTo(66, botY - 4); ctx.closePath(); ctx.fill();
       }
 
-      // Top arch beam + concrete gate pillars
-      px(ctx, cx0, cy0, cw, 14, '#101116'); px(ctx, cx0, cy0 + 12, cw, 2, '#282931');
-      px(ctx, 146, cy0 + 10, 28, 5, '#22242c'); px(ctx, 150, cy0 + 14, 20, 3, dangerRed > 0.35 ? '#ff463c' : (lampPower > 0.25 ? '#f5cf7a' : '#2e2920'));
+      // Top arch beam + seeping crimson blood drips hanging from the concrete lintel!
+      px(ctx, cx0, cy0, cw, 14, '#13090b'); px(ctx, cx0, cy0 + 12, cw, 2, '#331a1f');
+      px(ctx, 146, cy0 + 10, 28, 5, '#22181c'); px(ctx, 150, cy0 + 14, 20, 3, dangerRed > 0.35 ? '#ff3838' : (lampPower > 0.25 ? '#f5b870' : '#2e1d1a'));
+      // Coagulated blood smears + slow animated crimson droplets dripping off the top beam
+      [78, 124, 198, 242].forEach((bx, bi) => {
+        if (bx < cx0 + 8 || bx > cx0 + cw - 8) return;
+        const dripLen = 5 + (bi % 3) * 3;
+        px(ctx, bx, cy0 + 11, 5, 3, '#6e070e');
+        px(ctx, bx + 1, cy0 + 14, 3, dripLen, '#9c0c16');
+        const dropPhase = (time * (0.45 + bi * 0.11) + bi * 0.7) % 1;
+        if (dropPhase < 0.72) {
+          const dy = Math.round(dropPhase * dropPhase * 24);
+          px(ctx, bx + 2, cy0 + 14 + dripLen + dy, 2, 3, '#cc121e');
+        }
+      });
 
       if (!port) {
-        // Left pillar: weathered quarantine notice + blood handprint + torn yellow caution tape fluttering!
-        px(ctx, 0, 14, 22, H - 14, '#1a1c22'); px(ctx, 18, 14, 4, H - 14, '#2f323b');
+        // Left pillar: weathered quarantine notice + richer bloody handprint & splatters!
+        px(ctx, 0, 14, 22, H - 14, '#1a161a'); px(ctx, 18, 14, 4, H - 14, '#33282e');
         px(ctx, 3, 48, 14, 20, '#1f3f6b'); px(ctx, 5, 52, 10, 2, '#dbe6f2'); px(ctx, 5, 57, 10, 2, '#dbe6f2'); px(ctx, 5, 62, 7, 2, '#dbe6f2');
-        // Torn yellowed quarantine notice ("封控告示") stained with blood
-        px(ctx, 3, 76, 13, 18, '#b8ab8e'); px(ctx, 5, 79, 9, 2, '#7d1115'); px(ctx, 5, 83, 8, 1, '#2e2a24'); px(ctx, 5, 86, 9, 1, '#2e2a24'); px(ctx, 10, 88, 5, 5, '#8c0d13');
-        // Bloody hand smear
-        px(ctx, 7, 114, 9, 12, '#63080e'); px(ctx, 8, 126, 2, 15, '#7a0a11'); px(ctx, 12, 126, 2, 12, '#7a0a11'); px(ctx, 15, 125, 2, 9, '#63080e');
+        px(ctx, 12, 58, 5, 7, '#8c0c14');
+        // Torn yellowed quarantine notice ("封控告示") heavily stained with blood
+        px(ctx, 3, 76, 13, 18, '#b8ab8e'); px(ctx, 5, 79, 9, 2, '#7d1115'); px(ctx, 5, 83, 8, 1, '#2e2a24'); px(ctx, 5, 86, 9, 1, '#2e2a24');
+        px(ctx, 9, 86, 7, 7, '#9e0d16'); px(ctx, 11, 93, 2, 7, '#800911');
+        // Fresh bloody palm print + long running crimson trails
+        px(ctx, 6, 112, 11, 13, '#7a0911'); px(ctx, 7, 114, 9, 8, '#a60d17');
+        px(ctx, 7, 125, 2, 22, '#8c0b13'); px(ctx, 11, 125, 3, 28, '#a60d17'); px(ctx, 15, 124, 2, 17, '#780810');
 
-        // Right pillar + fluttering torn caution tape strip
-        px(ctx, W - 22, 14, 22, H - 14, '#1a1c22'); px(ctx, W - 22, 14, 4, H - 14, '#2f323b');
+        // Right pillar + blood smears + fluttering torn caution tape strip
+        px(ctx, W - 22, 14, 22, H - 14, '#1a161a'); px(ctx, W - 22, 14, 4, H - 14, '#33282e');
+        px(ctx, W - 16, 56, 8, 10, '#6e070e'); px(ctx, W - 14, 66, 2, 16, '#8c0c14'); px(ctx, W - 10, 64, 2, 11, '#750910');
         const tapeSway = Math.round(Math.sin(time * 5.2) * 2);
         px(ctx, W - 24, 96, 22, 4, '#c79b22'); px(ctx, W - 20, 96, 4, 4, '#141312'); px(ctx, W - 12, 96, 4, 4, '#141312');
         px(ctx, W - 31, 98 + tapeSway, 8, 3, '#c79b22'); px(ctx, W - 29, 98 + tapeSway, 3, 3, '#141312');
       } else {
-        // Sleek 5px steel doorpost edges on zoomed portrait so retracted open iron gate wings remain visible!
-        px(ctx, cx0, cy0 + 14, 5, ch - 14, '#171920'); px(ctx, cx0 + 4, cy0 + 14, 1, ch - 14, '#323642');
-        px(ctx, cx0 + cw - 5, cy0 + 14, 5, ch - 14, '#171920'); px(ctx, cx0 + cw - 5, cy0 + 14, 1, ch - 14, '#323642');
+        // Sleek 5px blood-stained steel doorpost edges on zoomed portrait!
+        px(ctx, cx0, cy0 + 14, 5, ch - 14, '#191418'); px(ctx, cx0 + 4, cy0 + 14, 1, ch - 14, '#382a30');
+        px(ctx, cx0 + 1, 108, 3, 24, '#7d0a12'); px(ctx, cx0 + 2, 132, 2, 14, '#a60e18');
+        px(ctx, cx0 + cw - 5, cy0 + 14, 5, ch - 14, '#191418'); px(ctx, cx0 + cw - 5, cy0 + 14, 1, ch - 14, '#382a30');
+        px(ctx, cx0 + cw - 4, 64, 3, 18, '#780910');
         const tapeSway = Math.round(Math.sin(time * 5.2) * 2);
         px(ctx, cx0 + cw - 11, 96 + tapeSway, 7, 3, '#c79b22'); px(ctx, cx0 + cw - 9, 96 + tapeSway, 3, 3, '#141312');
       }
@@ -3881,9 +3978,9 @@
 
     function drawNightRain(ctx, time, lightning, cam) {
       const cx0 = cam ? cam.x : 0, cy0 = cam ? cam.y : 0, cw = cam ? cam.w : W, ch = cam ? cam.h : H;
-      const col = lightning > 0.2 ? 'rgba(225, 240, 255, 0.55)' : 'rgba(155, 178, 200, 0.28)';
+      const col = lightning > 0.2 ? 'rgba(255, 224, 228, 0.68)' : 'rgba(222, 132, 142, 0.34)';
       ctx.fillStyle = col;
-      for (let i = 0; i < 46; i++) {
+      for (let i = 0; i < 48; i++) {
         const rx = cx0 + Math.round((hash2(i, 3) * cw + time * (45 + (i % 4) * 10)) % cw);
         const ry = cy0 + Math.round((hash2(i, 9) * ch + time * (210 + (i % 5) * 32)) % ch);
         ctx.fillRect(rx, ry, 1, 6 + (i % 3));
@@ -5914,7 +6011,8 @@
         this.scannerCharges = 1; this.scannerTimer = 0;
         this.time = 0; this.lastTimestamp = 0; this.shakeTime = 0; this.shakeAmp = 0; this.hitFlash = 0;
         this.lampPower = 1.0; this.dangerRed = 0; this.bannerTimer = 0; this.stepSoundTimer = 0;
-        this.lightning = 0; this.nextLightningTimer = 4.2;
+        this.lightning = 0; this.lightningX = 112; this.lightningRestrikeTimer = 0; this.thunderDelayTimer = 0; this.nextLightningTimer = 3.8;
+        this.lensBloodTimer = 0;
         this.ghostWindowTimer = 0; this.nextGhostTimer = 5.5;
         this.alleyEyesAlpha = 0;
         this.vhsGlitch = 0;
@@ -6172,6 +6270,7 @@
         this.entities = []; this.spawnQueue = []; this.spiders = []; this.spiderSplats = []; this.tapMarks = []; this.bloodParticles = [];
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
+        this.lightningRestrikeTimer = 0; this.thunderDelayTimer = 0; this.lensBloodTimer = 0;
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
         this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
         this.ui.crtFrame.classList.remove('danger-pulse');
@@ -6410,6 +6509,7 @@
         }
         this.jumpscare = null; this.soldierDefend = null; this.death = null;
         this.dangerRed = 0; this.shakeTime = 0; this.vhsGlitch = 0; this.alleyEyesAlpha = 0;
+        this.lightningRestrikeTimer = 0; this.thunderDelayTimer = 0; this.lensBloodTimer = 0;
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.gateLeftRatio = 1.0; this.gateRightRatio = 1.0;
         this.waves = this._generateWaves(num); this.waveIndex = 0; this.wavePauseTimer = 0.7; this.phase = 'PLAYING';
         this._hideAllOverlays(); this._syncHUD();
@@ -6767,7 +6867,8 @@
         audio.playJumpscare(m.kind); haptic([55, 25, 95]); this._triggerShake(0.46, 7); this.hitFlash = 0.3;
         this.barBloodCount += 1; this.vhsGlitch = 0.9;
         this._damageGate(1.5, 160, 112);
-        this._spawnBloodBurst(160, 145, 26, 92);
+        this._spawnBloodBurst(160, 145, 34, 102);
+        this.lensBloodTimer = 2.6;
         this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
         this.entities = this.entities.filter((e) => e !== m);
         this.phase = 'JUMPSCARE_SLIDE'; this._syncHUD(); this.jumpscare = { kind: m.kind, wasMimic: m.kind === 'mimic', timer: 0, freezeDur: 0.42, slideDur: 1.2, scrapePlayed: false };
@@ -6851,19 +6952,41 @@
           if (fl.curLen < fl.targetLen) fl.curLen = Math.min(fl.targetLen, fl.curLen + fl.oozeSpeed * dt);
         }
 
-        // Lightning + distant thunder + haunted window shadow appearances
-        if (this.lightning > 0) this.lightning = Math.max(0, this.lightning - dt * 4.5);
+        // Forked lightning + realistic double-flash + delayed rolling thunderclap + haunted window appearances
+        if (this.lightning > 0) this.lightning = Math.max(0, this.lightning - dt * 3.1);
+        if (this.lensBloodTimer > 0) this.lensBloodTimer = Math.max(0, this.lensBloodTimer - dt);
+        if (this.lightningRestrikeTimer > 0) {
+          this.lightningRestrikeTimer -= dt;
+          if (this.lightningRestrikeTimer <= 0) {
+            this.lightning = 0.86;
+          }
+        }
+        if (this.thunderDelayTimer > 0) {
+          this.thunderDelayTimer -= dt;
+          if (this.thunderDelayTimer <= 0) {
+            if (this.phase === 'PLAYING' || this.phase === 'TITLE') {
+              audio.playThunder(0.95 + Math.random() * 0.2);
+              if (this.phase === 'PLAYING') this._triggerShake(0.28, 1.9);
+            }
+          }
+        }
         if (this.ghostWindowTimer > 0) this.ghostWindowTimer = Math.max(0, this.ghostWindowTimer - dt);
-        if (this.phase === 'PLAYING') {
+        if (this.phase === 'PLAYING' || this.phase === 'TITLE') {
           this.nextLightningTimer -= dt;
           if (this.nextLightningTimer <= 0) {
-            this.lightning = 1.0; this.nextLightningTimer = 7.0 + Math.random() * 6.5;
-            audio.playThunder();
+            this.lightning = 1.0;
+            this.lightningX = randInt(122, 206);
+            this.lightningRestrikeTimer = 0.14 + Math.random() * 0.08;
+            // Realistic storm delay: lightning flashes first -> thunder rolls in 0.24-0.46s later!
+            this.thunderDelayTimer = 0.24 + Math.random() * 0.22;
+            this.nextLightningTimer = 7.5 + Math.random() * 6.5;
           }
-          this.nextGhostTimer -= dt;
-          if (this.nextGhostTimer <= 0) {
-            this.ghostWindowTimer = 2.6 + Math.random() * 2.0;
-            this.nextGhostTimer = 8.0 + Math.random() * 7.0;
+          if (this.phase === 'PLAYING') {
+            this.nextGhostTimer -= dt;
+            if (this.nextGhostTimer <= 0) {
+              this.ghostWindowTimer = 2.6 + Math.random() * 2.0;
+              this.nextGhostTimer = 8.0 + Math.random() * 7.0;
+            }
           }
         }
 
@@ -6904,12 +7027,15 @@
                 if (p > chainsawProx) chainsawProx = p;
                 if (e.state === 'bar_bash' || e.state === 'bar_rattle' || e.state === 'attacking_human' || e.state === 'road_attack') chainsawRevving = true;
               }
-              if (e.z > 0.35 && Math.random() < dt * (e.kind === 'legless' || e.kind === 'headless' ? 14.0 : 7.5)) {
+              if (e.z > 0.30 && Math.random() < dt * (e.kind === 'legless' || e.kind === 'headless' ? 18.0 : 10.5)) {
                 const curve = Math.pow(e.z, 1.38);
                 const cx = 160 + (e.laneX || 0) * (0.28 + curve * 0.92);
                 const fy = 92 + curve * 96 + (e.dropY || 0);
                 const py = e.kind === 'legless' ? fy - randInt(2, 10) : (e.kind === 'headless' ? fy - randInt(26, 44) : fy - randInt(12, 36));
-                this.bloodParticles.push({ x: cx + randInt(-10, 10), y: py, vx: randInt(-14, 14), vy: e.kind === 'headless' ? -24 : -8, size: 2, life: 0.42, color: '#ad0c14' });
+                this.bloodParticles.push({ x: cx + randInt(-10, 10), y: py, vx: randInt(-16, 16), vy: e.kind === 'headless' ? -26 : -9, size: Math.random() > 0.45 ? 3 : 2, life: 0.48, color: Math.random() > 0.35 ? '#c40f1a' : '#80070e' });
+                if ((e.kind === 'legless' || e.kind === 'headless') && e.z > 0.45 && Math.random() < 0.09 && this.gateBloodStains.length < 46) {
+                  this.gateBloodStains.push({ x: Math.max(66, Math.min(246, Math.round(cx - 5))), y: Math.max(122, Math.min(184, Math.round(fy - 2))), w: randInt(7, 13), h: randInt(3, 5) });
+                }
               }
             }
           }
@@ -7606,7 +7732,7 @@
         ctx.translate(-cam.x, -cam.y);
         if (this.shakeTime > 0) ctx.translate(Math.round(sx * 0.55), Math.round(sy * 0.55));
 
-        drawBackground(ctx, this.time, this.lampPower, this.dangerRed, this.lightning, this.gateBloodStains, this.ghostWindowTimer > 0, this.alleyEyesAlpha, cam);
+        drawBackground(ctx, this.time, this.lampPower, this.dangerRed, this.lightning, this.gateBloodStains, this.ghostWindowTimer > 0, this.alleyEyesAlpha, cam, this.lightningX);
         drawSpiderSplats(ctx, this.spiderSplats);
         this.entities.slice().sort((a, b) => a.z - b.z).forEach((ent) => drawEntity(ctx, ent, this.time));
         // Spiders outside the iron gate bars (z < 0.90)
@@ -7636,6 +7762,21 @@
         }
         const cfgRen = LEVEL_CONFIGS[this.level - 1] || LEVEL_CONFIGS[0];
         if (cfgRen.spidersEnabled && this.phase === 'PLAYING') drawSpiderAlertHud(ctx, this.spiders.length, this.spidersIn, cfgRen.maxSpidersFail, this.time, cam);
+
+        if (this.lensBloodTimer > 0 && this.phase === 'PLAYING') {
+          // Fading wet crimson blood streaks trickling down the camera glass right after a close-call jumpscare!
+          const la = Math.min(0.78, this.lensBloodTimer / 1.4);
+          const slide = Math.round((2.6 - this.lensBloodTimer) * 14);
+          [
+            [cam.x + 18, cam.y + 20, 4, 24],
+            [cam.x + 26, cam.y + 16, 3, 18],
+            [cam.x + cam.w - 26, cam.y + 22, 4, 28],
+            [cam.x + cam.w - 18, cam.y + 18, 3, 19],
+          ].forEach(([bx, by, bw, bh]) => {
+            px(ctx, bx, by + slide, bw, bh, `rgba(148, 8, 16, ${la.toFixed(2)})`);
+            px(ctx, bx + 1, by + slide + 2, Math.max(1, bw - 2), Math.max(4, bh - 6), `rgba(218, 22, 32, ${(la * 0.78).toFixed(2)})`);
+          });
+        }
 
         if (this.dangerRed > 0.25 && this.phase === 'PLAYING') {
           const pulse = (0.16 + Math.sin(this.time * 15) * 0.09) * this.dangerRed;
