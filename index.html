@@ -96,7 +96,7 @@
       background: #1a1519;
       color: #e6dce0;
       border: 2px solid #3a292f;
-      padding: 4px 9px;
+      padding: 4px 8px;
       font-size: 12px;
       font-family: inherit;
       cursor: pointer;
@@ -104,6 +104,33 @@
     }
     .mini-btn:hover { background: #2b1c22; border-color: #663842; }
     .mini-btn-subtle { color: #93868b; }
+    .mini-btn-accent { border-color: #6e3b3f; color: #ffd9dc; background: #261418; }
+    .brand-short { display: none; }
+
+    .pause-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .secondary-btn {
+      display: inline-block;
+      min-width: 204px;
+      padding: 11px 24px;
+      background: #19161b;
+      color: #ddd4d8;
+      border: 2px solid #4c3b42;
+      box-shadow: 0 4px 0 #0a080b;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+    }
+    .secondary-btn:hover { background: #28212a; color: #ffffff; }
+    .secondary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0a080b; }
 
     #stage-wrap {
       flex: 1 1 auto;
@@ -410,6 +437,11 @@
     @media (max-width: 720px) and (orientation: portrait) {
       #app { padding: calc(6px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
       .key-hint { display: none; }
+      .brand-full { display: none; }
+      .brand-short { display: inline; }
+      .top-bar { padding: 5px 6px; gap: 4px; }
+      .top-actions { gap: 4px; }
+      .mini-btn { padding: 4px 6px; font-size: 11px; }
       .play-shell { justify-content: space-between; gap: 10px; }
       .crt-frame { width: 100%; height: auto; max-width: 100%; aspect-ratio: 16 / 10; }
       #control-panel { padding: 10px 8px 12px; gap: 10px; }
@@ -447,12 +479,15 @@
     <header class="top-bar">
       <div class="brand">
         <span class="rec-dot" aria-hidden="true"></span>
-        <span>小区西门 · 午夜封控</span>
+        <span class="brand-full">小区西门 · 午夜封控</span>
+        <span class="brand-short">铁门夜班</span>
       </div>
       <div class="top-actions">
-        <span class="key-hint">快捷键：A 开 / D 闭 / 空格切换</span>
-        <button id="btn-mute" class="mini-btn" type="button">音效：开</button>
-        <button id="btn-reset-save" class="mini-btn mini-btn-subtle" type="button">清零特种兵</button>
+        <span class="key-hint">A 开 / D 闭 / P 暂停</span>
+        <button id="btn-pause" class="mini-btn mini-btn-accent" type="button">暂停</button>
+        <button id="btn-restart-top" class="mini-btn" type="button">重来</button>
+        <button id="btn-mute" class="mini-btn" type="button">音效:开</button>
+        <button id="btn-reset-save" class="mini-btn mini-btn-subtle" type="button" title="清零特种兵">清零</button>
       </div>
     </header>
 
@@ -511,7 +546,8 @@
         <h1 class="pixel-title">铁门夜班</h1>
         <p class="subtitle">冷雨浇湿了小区封控铁门。雾气深处亮起暗眼——放进逃命的业主，锁死门外的一切异物。</p>
         <ul class="rule-list">
-          <li><span class="tag tag-green">放行</span>雨夜狂奔的业主（8 种长相）与特种兵，每关迎接 15 位业主</li>
+          <li><span class="tag tag-green">放行</span>雨夜狂奔的真业主（8 种长相）与特种兵，每关迎接 15 位真业主</li>
+          <li><span class="tag tag-red">识破</span>小心混在人群里<strong>极像人类的伪装伪人</strong>（歪头断颈 / 多长手臂 / 裂口诡笑 / 血眼 / 三眼）</li>
           <li><span class="tag tag-red">关门</span>血腥丧尸伪人（双头 / 空降电锯 / 门前暴涨停 2 秒）</li>
           <li><span class="tag tag-amber">底线</span>漏救满 8 人（含误关特种兵）或无特种兵被伪人破门即失败</li>
         </ul>
@@ -545,6 +581,18 @@
         </div>
         <p id="clear-desc" class="clear-desc">雨下得更大了，雾里的脚步声越来越密。</p>
         <button id="btn-next-level" class="primary-btn" type="button">进入第 2 关</button>
+      </div>
+    </section>
+
+    <section id="overlay-pause" class="overlay overlay-clear hidden">
+      <div class="overlay-card">
+        <p class="eyebrow">值守暂时挂起</p>
+        <h2 class="pixel-title" style="font-size: clamp(28px, 5vw, 38px); margin-bottom: 10px;">游戏暂停</h2>
+        <p class="subtitle">铁门外暂时静止，你可以随时回来继续值班或重新开始。</p>
+        <div class="pause-actions">
+          <button id="btn-resume" class="primary-btn" type="button">继续值班</button>
+          <button id="btn-pause-restart" class="secondary-btn" type="button">重新开始</button>
+        </div>
       </div>
     </section>
 
@@ -680,10 +728,14 @@
             const rattle = (t > 0.12 && t < 0.22) ? noise() * 0.2 * Math.sin(((t - 0.12) / 0.1) * Math.PI) : 0;
             return (m + thud + noise() * 0.35 * Math.exp(-t * 28) + rattle) * (1 - p * 0.2);
           }),
-          jumpscare: synthWavClip(0.6, (t, p) => {
-            const screech = Math.sin(t * 2 * Math.PI * (920 + Math.sin(t * 50) * 60)) * 0.35 + Math.sin(t * 2 * Math.PI * 1340) * 0.25;
-            const sub = Math.sin(t * 2 * Math.PI * (78 * Math.exp(-t * 3))) * 0.65;
-            return (screech + sub + noise() * 0.5) * Math.pow(1 - p, 0.9);
+          jumpscare: synthWavClip(0.75, (t, p) => {
+            // Formant-like shrieking demonic/human scream WAV fallback
+            const pitch = 680 + Math.sin(t * 48) * 95 + (p < 0.2 ? p * 1200 : -p * 260);
+            const raw = Math.tanh(Math.sin(t * 2 * Math.PI * pitch) * 3.2 + Math.sin(t * 2 * Math.PI * (pitch * 2.04)) * 1.8);
+            const f1 = Math.sin(t * 2 * Math.PI * 1050) * 0.35;
+            const f2 = Math.sin(t * 2 * Math.PI * 2280) * 0.28;
+            const sub = Math.sin(t * 2 * Math.PI * (95 * Math.exp(-t * 3.2))) * 0.65;
+            return (raw * 0.38 + (f1 + f2) * (0.4 + Math.abs(raw) * 0.6) + sub + noise() * 0.45) * Math.pow(1 - p, 0.75);
           }),
         };
         for (let i = 0; i < 3; i++) this.audioPool.push(new Audio());
@@ -1288,27 +1340,105 @@
         osc.start(now); osc.stop(now + 0.85);
       }
 
-      playJumpscare() {
+      // Vocal-tract formant horror scream generator ("AAAAAGGHHH!!")
+      _playVocalHorrorScream(now, intensity, pitchMult) {
+        const dur = 0.78;
+        const pm = pitchMult || 1.0;
+
+        // Hard distortion waveshaper for raw tearing vocal cords
+        const shaper = this.ctx.createWaveShaper();
+        const curve = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          const x = (i * 2) / 256 - 1;
+          curve[i] = Math.tanh(x * 7.5);
+        }
+        shaper.curve = curve;
+
+        // Glottal vocal cord source: harsh sawtooth + sub-harmonic rasp + chaotic scream tremor
+        const voiceBus = this.ctx.createGain();
+        voiceBus.gain.setValueAtTime(0.001, now);
+        voiceBus.gain.linearRampToValueAtTime(0.72 * intensity, now + 0.025);
+        voiceBus.gain.setValueAtTime(0.65 * intensity, now + 0.36);
+        voiceBus.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        const cord1 = this.ctx.createOscillator();
+        const cord2 = this.ctx.createOscillator();
+        const tremor = this.ctx.createOscillator();
+        const tremorG = this.ctx.createGain();
+        const rasp = this.ctx.createBufferSource(); rasp.buffer = this.noiseBuffer;
+        const raspG = this.ctx.createGain(); raspG.gain.value = 0.42;
+
+        // Piercing upward shriek pitch contour then unstable frantic quiver
+        cord1.type = 'sawtooth';
+        cord1.frequency.setValueAtTime(420 * pm, now);
+        cord1.frequency.exponentialRampToValueAtTime(860 * pm, now + 0.14);
+        cord1.frequency.linearRampToValueAtTime(790 * pm, now + 0.44);
+        cord1.frequency.exponentialRampToValueAtTime(510 * pm, now + dur);
+
+        // Second inhuman dissonant vocal fold (demonic double-scream!)
+        cord2.type = 'sawtooth';
+        cord2.frequency.setValueAtTime(295 * pm, now);
+        cord2.frequency.exponentialRampToValueAtTime(610 * pm, now + 0.18);
+        cord2.frequency.exponentialRampToValueAtTime(340 * pm, now + dur);
+
+        tremor.type = 'sine'; tremor.frequency.value = 46; tremorG.gain.value = 62 * pm;
+        tremor.connect(tremorG); tremorG.connect(cord1.frequency); tremorG.connect(cord2.frequency);
+
+        cord1.connect(shaper); cord2.connect(shaper); rasp.connect(raspG); raspG.connect(shaper);
+        shaper.connect(voiceBus);
+
+        // 3 parallel open-mouth human screaming vocal-tract formants (F1=880Hz, F2=2150Hz, F3=3200Hz)
+        [
+          { f: 880, q: 4.5, g: 0.72 },
+          { f: 2150, q: 5.5, g: 0.85 },
+          { f: 3200, q: 6.0, g: 0.52 },
+        ].forEach((fm) => {
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(fm.f * 0.92, now);
+          bp.frequency.linearRampToValueAtTime(fm.f * 1.12, now + 0.16);
+          bp.frequency.linearRampToValueAtTime(fm.f * 0.96, now + dur);
+          bp.Q.value = fm.q;
+          const fg = this.ctx.createGain();
+          fg.gain.value = fm.g;
+          voiceBus.connect(bp); bp.connect(fg);
+          fg.connect(this.dryBus); fg.connect(this.reverbNode);
+        });
+
+        cord1.start(now); cord2.start(now); tremor.start(now); rasp.start(now);
+        cord1.stop(now + dur + 0.04); cord2.stop(now + dur + 0.04); tremor.stop(now + dur + 0.04); rasp.stop(now + dur + 0.04);
+      }
+
+      playJumpscare(kind) {
         if (this.muted) return;
         if (!this._ready()) { this._playFallback('jumpscare', 1.0); return; }
         const now = this.ctx.currentTime;
-        // 1. Massive cinema sub-bass impact + iron gate violent shudder
-        this._subThump(110, 22, 0.52, 0.9, now);
-        [152, 318, 690, 1290].forEach((f) => this._metalMode(f, 0.45, 0.22, now, true));
-        // 2. Terrifying horror-movie bowed metal screech (Waterphone / Psycho shriek)
-        [740, 1046, 1108, 1568].forEach((f, idx) => {
+        // 1. Massive cinema sub-bass punch + iron gate violent metallic slam
+        this._subThump(120, 22, 0.56, 0.95, now);
+        [152, 318, 690, 1290].forEach((f) => this._metalMode(f, 0.48, 0.22, now, true));
+
+        // 2. TERRIFYING VOCAL HORROR SCREAM (pitched per monster type — mimic has piercing shrill shriek!)
+        const pm = kind === 'mimic' ? 1.22 : (kind === 'tall_mutate' ? 0.78 : (kind === 'two_head' ? 1.06 : 0.92));
+        this._playVocalHorrorScream(now, 1.0, pm);
+        if (kind === 'two_head' || kind === 'mimic') {
+          // Layered second scream slightly offset for hair-raising horror!
+          this._playVocalHorrorScream(now + 0.06, 0.7, pm * 1.28);
+        }
+
+        // 3. Horror movie bowed-metal/violin dissonant screech stab
+        [830, 1108, 1568, 2217].forEach((f, idx) => {
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
           osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
           osc.frequency.setValueAtTime(f, now);
-          osc.frequency.exponentialRampToValueAtTime(f * (idx % 2 === 0 ? 0.86 : 1.08), now + 0.48);
+          osc.frequency.exponentialRampToValueAtTime(f * (idx % 2 === 0 ? 0.88 : 1.09), now + 0.52);
           g.gain.setValueAtTime(0.001, now);
-          g.gain.linearRampToValueAtTime(0.18, now + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+          g.gain.linearRampToValueAtTime(0.15, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
           osc.connect(g); g.connect(this.dryBus); g.connect(this.reverbNode);
-          osc.start(now); osc.stop(now + 0.54);
+          osc.start(now); osc.stop(now + 0.58);
         });
-        this._filteredNoise(0.36, 1900, 'bandpass', 1.4, 0.65, now, true);
+        this._filteredNoise(0.4, 2100, 'bandpass', 1.3, 0.62, now, true);
       }
 
       playSlideScrape() {
@@ -1349,8 +1479,9 @@
       playDeathSplatter() {
         if (!this._ready()) return;
         const now = this.ctx.currentTime;
-        // Visceral bone crunch + wet arterial splatter + high-pitched shock tinnitus cut straight to silence!
+        // Visceral bone crunch + piercing death scream + wet arterial splatter + tinnitus into blackout!
         this._subThump(125, 22, 0.65, 0.95, now);
+        this._playVocalHorrorScream(now, 0.95, 1.15);
         this._filteredNoise(0.35, 1100, 'lowpass', 1.2, 0.8, now, true);
         this._filteredNoise(0.22, 2400, 'bandpass', 2.5, 0.55, now + 0.04, true);
         // Horror shock tinnitus high-pitch ringing fading abruptly into blackout
@@ -1360,7 +1491,7 @@
         tg.gain.setValueAtTime(0.001, now + 0.18);
         tg.gain.linearRampToValueAtTime(0.14, now + 0.3);
         tg.gain.setValueAtTime(0.12, now + 0.95);
-        tg.gain.linearRampToValueAtTime(0.0001, now + 1.08); // sudden blackout silence!
+        tg.gain.linearRampToValueAtTime(0.0001, now + 1.08);
         tin.connect(tg); tg.connect(this.dryBus);
         tin.start(now + 0.18); tin.stop(now + 1.1);
       }
@@ -1434,7 +1565,7 @@
       { skin: '#ecc5aa', skinShade: '#c69a7c', hair: '#523426', hairStyle: 'bob', glasses: false, shirt: '#b89f78', shirtShade: '#8c7654', accent: '#8f2431', pants: '#242228', shoes: '#17151a', prop: 'scarf' },
     ];
 
-    function paintResidentLocal(ctx, variant, frame, panic) {
+    function paintResidentLocal(ctx, variant, frame, panic, skipHead) {
       const s = RESIDENT_STYLES[variant % RESIDENT_STYLES.length];
       const bob = frame % 2 === 0 ? 0 : -1, stride = frame === 0 ? -3 : frame === 2 ? 3 : 0, armSwing = -stride;
       px(ctx, 10, 45, 12, 2, 'rgba(0,0,0,0.45)');
@@ -1456,6 +1587,7 @@
       px(ctx, 22, ray, 4, 10, '#0b0d11'); px(ctx, 22, ray + 1, 3, 7, s.shirt); px(ctx, 23, ray + 8, 2, 2, s.skin);
       if (s.prop === 'briefcase') { px(ctx, 23, ray + 9, 6, 5, '#2b2019'); px(ctx, 24, ray + 10, 4, 3, '#473429'); }
       else if (s.prop === 'basket') { px(ctx, 3, lay + 8, 6, 6, '#3e6e3c'); px(ctx, 4, lay + 9, 4, 4, '#5fa35b'); px(ctx, 4, lay + 7, 4, 2, '#99d468'); }
+      if (skipHead) return;
       px(ctx, 14, 17 + bob, 4, 3, s.skinShade); px(ctx, 10, 6 + bob, 12, 12, '#0b0d11'); px(ctx, 11, 7 + bob, 10, 10, s.skin); px(ctx, 11, 7 + bob, 2, 10, s.skinShade);
       if (s.hairStyle === 'short') { px(ctx, 10, 5 + bob, 12, 4, s.hair); px(ctx, 10, 8 + bob, 2, 3, s.hair); px(ctx, 20, 8 + bob, 2, 2, s.hair); }
       else if (s.hairStyle === 'ponytail') { px(ctx, 10, 5 + bob, 12, 4, s.hair); px(ctx, 21, 7 + bob, 4, 6 + (frame % 2), s.hair); px(ctx, 20, 7 + bob, 2, 2, '#e04f5f'); }
@@ -1472,6 +1604,56 @@
       } else { px(ctx, 13, 11 + bob, 2, 1, '#14171d'); px(ctx, 17, 11 + bob, 2, 1, '#14171d'); }
       if (panic) { px(ctx, 14, 14 + bob, 4, 2, '#5e1418'); }
       else { px(ctx, 15, 14 + bob, 2, 1, '#7a453f'); }
+    }
+
+    // Disguised human-like doppelganger: looks almost like one of the 8 residents,
+    // EXCEPT for 1 chilling uncanny flaw (subtle at first glance, horrifying on inspection!)
+    function paintMimicLocal(ctx, variant, frame, flaw) {
+      const bob = frame % 2 === 0 ? 0 : -1;
+      const s = RESIDENT_STYLES[variant % RESIDENT_STYLES.length];
+      // Base human resident look (skip normal head when drawing snapped/crooked neck!)
+      paintResidentLocal(ctx, variant, frame, false, flaw === 'neck_crack');
+
+      if (flaw === 'red_smile') {
+        // Ear-to-ear crimson/black torn grin + staring bloodshot eyes!
+        px(ctx, 12, 10 + bob, 3, 2, '#fff5f5'); px(ctx, 17, 10 + bob, 3, 2, '#fff5f5');
+        px(ctx, 13, 10 + bob, 1, 2, '#e60000'); px(ctx, 18, 10 + bob, 1, 2, '#e60000');
+        px(ctx, 10, 13 + bob, 12, 4, '#240205');
+        px(ctx, 9, 13 + bob, 2, 2, '#b80c14'); px(ctx, 21, 13 + bob, 2, 2, '#b80c14');
+        px(ctx, 11, 14 + bob, 2, 1, '#f0ecd8'); px(ctx, 15, 14 + bob, 2, 1, '#f0ecd8'); px(ctx, 19, 14 + bob, 2, 1, '#f0ecd8');
+      } else if (flaw === 'neck_crack') {
+        // Unnaturally snapped/broken neck hanging off to the side with bloody gash (zero clearRect artifacts!)
+        px(ctx, 14, 15 + bob, 5, 5, '#7a0a10');
+        px(ctx, 15, 16 + bob, 3, 3, '#c7121b');
+        px(ctx, 16, 9 + bob, 12, 11, '#0b0d11');
+        px(ctx, 17, 10 + bob, 10, 9, s.skin);
+        px(ctx, 16, 8 + bob, 12, 3, s.hair);
+        px(ctx, 19, 13 + bob, 2, 2, '#0b0203'); px(ctx, 23, 13 + bob, 2, 2, '#0b0203');
+        px(ctx, 20, 14 + bob, 1, 1, '#ff2626'); px(ctx, 24, 14 + bob, 1, 1, '#ff2626');
+        px(ctx, 20, 16 + bob, 5, 2, '#3d0407');
+      } else if (flaw === 'extra_arm') {
+        // A grotesque 3rd pale blood-tipped arm sprouting stiffly out from behind shoulder/ribs!
+        const sway = frame % 2 === 0 ? 0 : 2;
+        px(ctx, 1, 14 + bob + sway, 8, 3, '#0a0709');
+        px(ctx, 2, 15 + bob + sway, 7, 2, '#c8beb6');
+        px(ctx, 0, 12 + bob + sway, 3, 6, '#9e0d15'); // bloody extra clawed hand sticking out!
+        px(ctx, 24, 15 + bob - sway, 7, 3, '#0a0709');
+        px(ctx, 24, 16 + bob - sway, 6, 2, '#c8beb6');
+        px(ctx, 29, 14 + bob - sway, 3, 5, '#9e0d15');
+      } else if (flaw === 'hollow_eyes') {
+        // Pitch-black hollow eye sockets weeping thick dark blood streaks down cheeks onto shirt!
+        px(ctx, 11, 9 + bob, 4, 4, '#080102'); px(ctx, 17, 9 + bob, 4, 4, '#080102');
+        px(ctx, 12, 10 + bob, 1, 1, '#ffffff'); px(ctx, 18, 10 + bob, 1, 1, '#ffffff');
+        px(ctx, 12, 13 + bob, 2, 9, '#9e0b13'); px(ctx, 18, 13 + bob, 2, 10, '#9e0b13');
+        px(ctx, 14, 15 + bob, 4, 2, '#170204');
+      } else {
+        // 'three_eyes': Uncanny pale face with a staring 3rd vertical eye on forehead + dark grin!
+        px(ctx, 11, 7 + bob, 10, 10, '#cfc9bf');
+        px(ctx, 14, 7 + bob, 4, 3, '#0a0203'); px(ctx, 15, 8 + bob, 2, 1, '#ff2626'); // 3rd forehead eye!
+        px(ctx, 12, 11 + bob, 3, 2, '#0a0203'); px(ctx, 17, 11 + bob, 3, 2, '#0a0203');
+        px(ctx, 13, 11 + bob, 1, 1, '#ffffff'); px(ctx, 18, 11 + bob, 1, 1, '#ffffff');
+        px(ctx, 13, 14 + bob, 6, 2, '#240306');
+      }
     }
 
     function paintSoldierLocal(ctx, frame) {
@@ -1856,6 +2038,26 @@
         px(ctx, 82 + ox, sy, 206, 18, '#0c0504'); px(ctx, 84 + ox, sy + 2, 200, 14, '#8d97a1'); px(ctx, 114 + ox, sy + 2, 160, 13, '#b01018');
         for (let bx = 88; bx < 280; bx += 12) { const sh = (Math.floor(time * 30) % 2) * 5; px(ctx, bx + sh + ox, sy - 3, 5, 4, '#eef3f7'); px(ctx, bx + sh + ox, sy + 17, 5, 4, '#eef3f7'); }
         px(ctx, 112 + ox, sy - 10, 4, 4, '#fff28c'); px(ctx, 198 + ox, sy - 12, 5, 4, '#ff4d29'); px(ctx, 248 + ox, sy - 8, 5, 5, '#cc121b');
+      } else if (kind === 'mimic') {
+        // UNCANNY DISGUISED HUMAN FACE SPLITTING HORRIFICALLY WIDE OPEN BEHIND IRON BARS!
+        const cx = 160 + ox, cy = 92 + oy;
+        drawOrganicSkull(ctx, cx, cy, 58, 68, '#d9bfb0', '#a68777', '#080203');
+        // Disheveled black hair hanging across pale human forehead
+        for (let hx = -48; hx <= 42; hx += 9) px(ctx, cx + hx, cy - 68 + Math.abs(hx) * 0.22, 7, 16 + (Math.abs(hx) % 11), '#121116');
+        // Giant pitch-black weeping eye sockets + pinpoint blazing crimson pupils + 3rd bleeding forehead slit
+        px(ctx, cx - 5, cy - 48, 10, 14, '#080102'); px(ctx, cx - 2, cy - 43, 4, 5, '#ff1e1e');
+        px(ctx, cx - 42, cy - 26, 28, 24, '#070102'); px(ctx, cx + 14, cy - 26, 28, 24, '#070102');
+        px(ctx, cx - 30, cy - 16, 5, 5, '#ffffff'); px(ctx, cx + 25, cy - 16, 5, 5, '#ffffff');
+        px(ctx, cx - 32, cy - 2, 6, 36, '#a60b13'); px(ctx, cx + 26, cy - 2, 6, 38, '#a60b13');
+        // Human jaw torn completely open ear-to-ear exposing blood & crooked teeth!
+        px(ctx, cx - 50, cy + 12, 100, 48, '#170103');
+        px(ctx, cx - 44, cy + 16, 88, 38, '#4a0409');
+        px(ctx, cx - 56, cy + 18, 12, 12, '#a80c14'); px(ctx, cx + 44, cy + 18, 12, 12, '#a80c14');
+        for (let tx = cx - 42; tx <= cx + 36; tx += 9) {
+          px(ctx, tx, cy + 12, 5, 13, '#efe9d4');
+          px(ctx, tx + 2, cy + 47, 5, 13, '#d9d1b8');
+        }
+        drawBloodSplatter(ctx, cx, cy + 56, 18, 15);
       } else {
         const cx = 160 + ox, cy = 96 + oy;
         drawOrganicSkull(ctx, cx, cy, 52, 82, '#879184', '#586157', '#070204');
@@ -1919,6 +2121,7 @@
       else if (entity.kind === 'two_head') { baseW = 44; baseH = 56; }
       else if (entity.kind === 'chainsaw') { baseW = 50; baseH = 56; }
       else if (entity.kind === 'tall_mutate') { baseW = 36; baseH = 48; }
+      else if (entity.kind === 'mimic') { baseW = 32; baseH = 48; }
       const drawW = Math.max(6, Math.round(baseW * scale)), drawH = Math.max(10, Math.round(baseH * scale));
       const dx = Math.round(cx - drawW / 2), dy = Math.round(footY - drawH);
       if (entity.skyDropping && (entity.dropY || 0) < -6) {
@@ -1935,15 +2138,16 @@
       ctx.save(); ctx.translate(dx + kj, dy); ctx.scale(drawW / baseW, drawH / baseH);
       if (entity.type === 'resident') paintResidentLocal(ctx, entity.variant, frame, entity.panic);
       else if (entity.type === 'soldier') paintSoldierLocal(ctx, frame);
+      else if (entity.kind === 'mimic') paintMimicLocal(ctx, entity.variant, frame, entity.flaw);
       else if (entity.kind === 'two_head') paintTwoHeadLocal(ctx, frame);
       else if (entity.kind === 'chainsaw') paintChainsawLocal(ctx, frame);
       else paintTallHunchedLocal(ctx, frame);
       ctx.restore();
 
-      if (entity.type === 'resident' && entity.panic && z > 0.35 && entity.shoutText) {
-        const bx = cx - 17, by = Math.max(26, dy - 13);
-        px(ctx, bx, by, 34, 10, 'rgba(15, 6, 8, 0.9)');
-        px(ctx, bx, by, 34, 1, '#e84848');
+      if ((entity.type === 'resident' || entity.kind === 'mimic') && entity.shoutText && z > 0.35) {
+        const bx = cx - 18, by = Math.max(26, dy - 13);
+        px(ctx, bx, by, 36, 10, 'rgba(15, 6, 8, 0.9)');
+        px(ctx, bx, by, 36, 1, entity.kind === 'mimic' ? '#b86a6a' : '#e84848');
         ctx.fillStyle = '#ffe3e3';
         ctx.font = 'bold 7px monospace';
         ctx.textAlign = 'center';
@@ -1954,14 +2158,17 @@
       if (entity.state === 'blocked_wait' && Math.floor(time * 14) % 2 === 0) { px(ctx, cx - 2, dy - 11, 4, 6, '#ffcf54'); px(ctx, cx - 2, dy - 4, 4, 2, '#ffcf54'); }
     }
 
-    // ==================== 3. HIGH-TENSION GAME ENGINE ====================
+    // ==================== 3. HIGH-TENSION GAME ENGINE (UPGRADED DIFFICULTY + DISGUISED MIMICS) ====================
     const STORAGE_KEY = 'weiren_gate_soldiers_v1';
     const TOTAL_LEVELS = 3, RESIDENTS_PER_LEVEL = 15, MAX_MISSED_FAIL = 8;
     const SHOUTS = ['快开门!', '救命!', '别关门!'];
+    const MIMIC_SHOUTS = ['我是业主', '放我进去', '快开门...', '3栋的!'];
+    const MIMIC_FLAWS = ['red_smile', 'neck_crack', 'extra_arm', 'hollow_eyes', 'three_eyes'];
+    // Upgraded harder difficulty curve across 3 levels + disguised human-like mimics!
     const LEVEL_CONFIGS = [
-      { level: 1, residentSpeed: 0.28, monsterSpeed: 0.31, skySpeed: 0.38, chaserGap: 1.28, wavePause: 0.85, soldierChance: 0.72, desc: '雨越下越大，雾里的血腥味更重了，下一班伪人追得更狠。' },
-      { level: 2, residentSpeed: 0.32, monsterSpeed: 0.36, skySpeed: 0.44, chaserGap: 1.12, wavePause: 0.72, soldierChance: 0.6, desc: '最后一班死守！空降电锯与门前暴涨伪人将接连扑向铁门。' },
-      { level: 3, residentSpeed: 0.36, monsterSpeed: 0.41, skySpeed: 0.49, chaserGap: 1.0, wavePause: 0.62, soldierChance: 0.6, desc: '天亮了！雨停了，你从血夜里守住了整个小区铁门。' },
+      { level: 1, residentSpeed: 0.30, monsterSpeed: 0.34, skySpeed: 0.41, chaserGap: 1.15, wavePause: 0.78, soldierChance: 0.70, mimicCount: 3, desc: '刚才混进人群的“业主”有些不对劲……下一班速度和伪装都会更狠。' },
+      { level: 2, residentSpeed: 0.34, monsterSpeed: 0.39, skySpeed: 0.47, chaserGap: 1.02, wavePause: 0.66, soldierChance: 0.58, mimicCount: 4, desc: '最后一班死守！大量伪装伪人与空降电锯将混杂突袭，看紧每一张脸。' },
+      { level: 3, residentSpeed: 0.38, monsterSpeed: 0.44, skySpeed: 0.53, chaserGap: 0.90, wavePause: 0.56, soldierChance: 0.55, mimicCount: 5, desc: '天亮了！你识破了所有伪装，从血夜里守住了整个小区铁门。' },
     ];
 
     function loadSoldiers() { try { const v = parseInt(localStorage.getItem(STORAGE_KEY), 10); return Number.isFinite(v) && v >= 0 ? v : 0; } catch (_) { return 0; } }
@@ -1980,6 +2187,7 @@
           crtFrame: document.getElementById('crt-frame'),
           overlayStart: document.getElementById('overlay-start'),
           overlayClear: document.getElementById('overlay-clear'),
+          overlayPause: document.getElementById('overlay-pause'),
           overlayGameover: document.getElementById('overlay-gameover'),
           eventBanner: document.getElementById('event-banner'),
           startSoldiers: document.getElementById('start-soldiers'),
@@ -1993,6 +2201,10 @@
           btnStart: document.getElementById('btn-start'),
           btnNextLevel: document.getElementById('btn-next-level'),
           btnRestart: document.getElementById('btn-restart'),
+          btnPause: document.getElementById('btn-pause'),
+          btnResume: document.getElementById('btn-resume'),
+          btnPauseRestart: document.getElementById('btn-pause-restart'),
+          btnRestartTop: document.getElementById('btn-restart-top'),
           btnOpen: document.getElementById('btn-open'),
           btnClose: document.getElementById('btn-close'),
           btnMute: document.getElementById('btn-mute'),
@@ -2006,7 +2218,7 @@
           gameoverReason: document.getElementById('gameover-reason'),
           gameoverSoldierNote: document.getElementById('gameover-soldier-note'),
         };
-        this.phase = 'TITLE'; this.level = 1; this.savedResidents = 0; this.missedCount = 0;
+        this.phase = 'TITLE'; this.paused = false; this.level = 1; this.savedResidents = 0; this.missedCount = 0;
         this.soldiers = loadSoldiers();
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0; this.lastCloseTime = -99;
         this.waves = []; this.waveIndex = 0; this.spawnQueue = []; this.entities = []; this.wavePauseTimer = 0;
@@ -2028,24 +2240,59 @@
         this.ui.btnStart.addEventListener('click', () => { audio.unlock(); audio.startBGM(); audio.playGateOpen(); this.startLevel(1); });
         this.ui.btnNextLevel.addEventListener('click', () => { audio.unlock(); audio.playGateOpen(); this.startLevel(this.level >= TOTAL_LEVELS ? 1 : this.level + 1); });
         this.ui.btnRestart.addEventListener('click', () => { audio.unlock(); audio.startBGM(); audio.playGateOpen(); this.startLevel(1); });
+        this.ui.btnPause.addEventListener('click', () => { this.togglePause(); });
+        this.ui.btnResume.addEventListener('click', () => { this.setPaused(false); });
+        this.ui.btnPauseRestart.addEventListener('click', () => { this.setPaused(false); audio.unlock(); audio.startBGM(); audio.playGateOpen(); this.startLevel(1); });
+        this.ui.btnRestartTop.addEventListener('click', () => {
+          this.setPaused(false);
+          audio.unlock(); audio.startBGM(); audio.playGateOpen();
+          this.startLevel(1);
+          this._showBanner(`已重新开始（特种兵保留：${this.soldiers} 名）`, 'amber', 1.7);
+        });
         const onOpen = (e) => { if (e) e.preventDefault(); audio.unlock(); this.setGateOpen(true); };
         const onClose = (e) => { if (e) e.preventDefault(); audio.unlock(); this.setGateOpen(false); };
         this.ui.btnOpen.addEventListener('pointerdown', onOpen); this.ui.btnOpen.addEventListener('click', onOpen);
         this.ui.btnClose.addEventListener('pointerdown', onClose); this.ui.btnClose.addEventListener('click', onClose);
         window.addEventListener('keydown', (e) => {
           if (e.repeat) return;
+          if (e.code === 'KeyP' || e.code === 'Escape') { this.togglePause(); return; }
+          if (this.paused) return;
           if (e.code === 'KeyA' || e.code === 'ArrowLeft' || e.code === 'KeyO') { audio.unlock(); this.setGateOpen(true); }
           else if (e.code === 'KeyD' || e.code === 'ArrowRight' || e.code === 'KeyC') { audio.unlock(); this.setGateOpen(false); }
           else if (e.code === 'Space' && this.phase === 'PLAYING') { e.preventDefault(); audio.unlock(); this.setGateOpen(!this.gateTargetOpen); }
         });
         this.ui.btnMute.addEventListener('click', () => {
-          const m = !audio.isMuted(); audio.setMuted(m); this.ui.btnMute.textContent = m ? '音效：关' : '音效：开';
-          if (!m) { audio.unlock(); audio.playGateOpen(); if (this.phase === 'PLAYING') audio.startBGM(); }
+          const m = !audio.isMuted(); audio.setMuted(m); this.ui.btnMute.textContent = m ? '音效:关' : '音效:开';
+          if (!m) { audio.unlock(); audio.playGateOpen(); if (this.phase === 'PLAYING' && !this.paused) audio.startBGM(); }
         });
         this.ui.btnResetSave.addEventListener('click', () => {
           this.soldiers = 0; saveSoldiers(0); this.ui.startSoldiers.textContent = '0'; this._syncHUD();
           this._showBanner('已清零特种兵记录', 'amber', 1.6);
         });
+      }
+
+      togglePause() {
+        if (this.phase === 'TITLE' || this.phase === 'LEVEL_CLEAR' || this.phase === 'GAMEOVER') return;
+        this.setPaused(!this.paused);
+      }
+
+      setPaused(wantPause) {
+        const next = Boolean(wantPause);
+        if (this.paused === next) return;
+        this.paused = next;
+        this.ui.btnPause.textContent = next ? '继续' : '暂停';
+        if (next) {
+          this.ui.overlayPause.classList.remove('hidden');
+          if (audio.keepAliveAudio) audio.keepAliveAudio.pause();
+          if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend().catch(() => {});
+        } else {
+          this.ui.overlayPause.classList.add('hidden');
+          this.lastTimestamp = 0;
+          if (!audio.isMuted() && audio.bgmWanted) {
+            if (audio.keepAliveAudio) audio.keepAliveAudio.play().catch(() => {});
+            if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
+          }
+        }
       }
 
       _spawnBloodBurst(x, y, count, speed) {
@@ -2068,6 +2315,7 @@
       }
 
       startLevel(num) {
+        this.paused = false; this.ui.btnPause.textContent = '暂停';
         this.level = num; this.savedResidents = 0; this.missedCount = 0;
         this.entities = []; this.spawnQueue = []; this.bloodParticles = [];
         this.gateBloodStains = []; this.barBloodCount = 0;
@@ -2076,22 +2324,32 @@
         this.gateTargetOpen = true; this.gateOpenRatio = 1.0;
         this.waves = this._generateWaves(num); this.waveIndex = 0; this.wavePauseTimer = 0.7; this.phase = 'PLAYING';
         this._hideAllOverlays(); this._syncHUD();
-        this._showBanner(`第 ${num} 关开始 · 死守小区铁门`, 'danger', 1.8);
+        this._showBanner(`第 ${num} 关开始 · 小心混入人群的伪装伪人！`, 'danger', 2.0);
       }
 
       _generateWaves(levelNum) {
         const cfg = LEVEL_CONFIGS[levelNum - 1] || LEVEL_CONFIGS[0];
-        const buckets = shuffle([2, 3, 2, 2, 3, 2, 1]);
+        const buckets = shuffle([2, 3, 2, 2, 3, 2, 1]); // Strictly 15 real residents!
         const waves = [];
         buckets.forEach((count, i) => {
-          if (i < 5) waves.push({ kind: 'chase', residentCount: count, monsterKind: pick(['two_head', 'chainsaw', 'two_head', 'tall_mutate']) });
-          else waves.push({ kind: 'residents_only', residentCount: count });
+          if (i < 5) waves.push({ kind: 'chase', residentCount: count, monsterKind: pick(['two_head', 'chainsaw', 'two_head', 'tall_mutate']), mimicCount: 0 });
+          else waves.push({ kind: 'residents_only', residentCount: count, mimicCount: 0 });
         });
         waves.push({ kind: 'monsters_only', pattern: 'sky_chainsaw' });
         waves.push({ kind: 'monsters_only', pattern: 'tall_gate' });
         waves.push({ kind: 'monsters_only', pattern: levelNum >= 2 ? 'double_rush' : 'single_two_head' });
         if (levelNum >= 2) waves.push({ kind: 'monsters_only', pattern: 'sky_chainsaw' });
         if (levelNum >= 3) waves.push({ kind: 'monsters_only', pattern: 'tall_gate' });
+        // Also add a dedicated uncanny solo/duo disguised-mimic wave so players stay paranoid!
+        waves.push({ kind: 'monsters_only', pattern: 'mimic_sneak' });
+
+        // Randomly inject disguised human-like mimics into human-bearing waves (total = cfg.mimicCount)
+        const humanWaves = waves.filter((w) => w.kind === 'residents_only' || w.kind === 'chase');
+        const extraMimics = Math.max(1, (cfg.mimicCount || 3) - 1);
+        for (let m = 0; m < extraMimics; m++) {
+          pick(humanWaves).mimicCount += 1;
+        }
+
         shuffle(waves);
         const fi = waves.findIndex((w) => w.kind === 'chase');
         if (fi > 0) waves.unshift(waves.splice(fi, 1)[0]);
@@ -2107,17 +2365,42 @@
         const q = []; let t = 0;
         const mkRes = (p, lx, idx) => ({ type: 'resident', isMonster: false, variant: randInt(0, RESIDENT_STYLES.length - 1), panic: p, shoutText: p && idx === 0 ? pick(SHOUTS) : '', z: 0, laneX: lx, speed: cfg.residentSpeed * (0.95 + Math.random() * 0.14), animTime: Math.random() * 2, state: 'running', waitTimer: 0 });
         const mkSol = (p, lx) => ({ type: 'soldier', isMonster: false, panic: p, z: 0, laneX: lx, speed: cfg.residentSpeed * 1.05, animTime: Math.random() * 2, state: 'running', waitTimer: 0 });
+        const mkMimic = (lx) => ({
+          type: 'monster', isMonster: true, kind: 'mimic',
+          variant: randInt(0, RESIDENT_STYLES.length - 1),
+          flaw: pick(MIMIC_FLAWS),
+          shoutText: Math.random() < 0.65 ? pick(MIMIC_SHOUTS) : '',
+          z: 0, laneX: lx, speed: cfg.residentSpeed * 0.86, // slightly slower so eagle-eyed players can inspect the uncanny flaw!
+          animTime: Math.random() * 2, state: 'running',
+          skyDropping: false, dropY: 0, landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0,
+        });
         const mkMon = (kind, o = {}) => ({ type: 'monster', isMonster: true, kind, z: o.startZ != null ? o.startZ : 0, laneX: o.laneX || 0, speed: o.speed || cfg.monsterSpeed, animTime: Math.random() * 2, state: o.skyDrop ? 'sky_drop' : 'running', skyDropping: Boolean(o.skyDrop), dropY: o.skyDrop ? -148 : 0, landDustTimer: 0, recoverTimer: 0, mutateProgress: 0, pauseTimer: 0, closeCallMarked: false, pressTimer: 0 });
         const lanes = [-36, 0, 36, -20, 20];
         if (wave.kind === 'residents_only' || wave.kind === 'chase') {
           const list = [];
           for (let i = 0; i < wave.residentCount; i++) list.push(mkRes(wave.kind === 'chase', lanes[i % lanes.length] + randInt(-6, 6), i));
           if (wave.includeSoldier) list.splice(randInt(0, list.length), 0, mkSol(wave.kind === 'chase', randInt(-18, 18)));
-          list.forEach((ent) => { q.push({ delay: t, entity: ent }); t += 0.48 + Math.random() * 0.2; });
+          const mc = wave.mimicCount || 0;
+          for (let m = 0; m < mc; m++) {
+            list.splice(randInt(0, list.length), 0, mkMimic(randInt(-18, 18)));
+          }
+          list.forEach((ent, idx) => {
+            // Give clean ~1.05s breathing room before & after any disguised mimic so rapid Open/Close is fair & thrilling!
+            const prevIsMimic = idx > 0 && list[idx - 1].kind === 'mimic';
+            const curIsMimic = ent.kind === 'mimic';
+            if (idx > 0) {
+              t += (prevIsMimic || curIsMimic) ? 1.05 : (0.48 + Math.random() * 0.2);
+            }
+            q.push({ delay: t, entity: ent });
+          });
           if (wave.kind === 'chase') { t += cfg.chaserGap; q.push({ delay: t, entity: mkMon(wave.monsterKind, { laneX: randInt(-14, 14), speed: cfg.monsterSpeed * 1.08 }) }); }
         } else {
           if (wave.pattern === 'sky_chainsaw') q.push({ delay: 0.25, entity: mkMon('chainsaw', { skyDrop: true, startZ: 0.46, laneX: randInt(-10, 10), speed: cfg.skySpeed }) });
           else if (wave.pattern === 'tall_gate') q.push({ delay: 0.2, entity: mkMon('tall_mutate', { laneX: 0, speed: cfg.monsterSpeed * 1.04 }) });
+          else if (wave.pattern === 'mimic_sneak') {
+            q.push({ delay: 0.2, entity: mkMimic(randInt(-14, 14)) });
+            if (this.level >= 2) q.push({ delay: 1.35, entity: mkMimic(randInt(-14, 14)) });
+          }
           else if (wave.pattern === 'double_rush') { q.push({ delay: 0.2, entity: mkMon('two_head', { laneX: -22, speed: cfg.monsterSpeed * 1.06 }) }); q.push({ delay: 1.0, entity: mkMon('chainsaw', { skyDrop: true, startZ: 0.48, laneX: 16, speed: cfg.skySpeed }) }); }
           else q.push({ delay: 0.2, entity: mkMon('two_head', { laneX: randInt(-12, 12), speed: cfg.monsterSpeed * 1.08 }) });
         }
@@ -2125,6 +2408,7 @@
       }
 
       setGateOpen(wantOpen) {
+        if (this.paused) return;
         if (this.phase !== 'PLAYING' && this.phase !== 'TITLE') return;
         const next = Boolean(wantOpen);
         if (this.gateTargetOpen === next) return;
@@ -2146,7 +2430,7 @@
         if (tone === 'good') el.classList.add('tone-good'); else if (tone === 'danger') el.classList.add('tone-danger'); else if (tone === 'cyan') el.classList.add('tone-cyan');
         this.bannerTimer = dur || 1.5;
       }
-      _hideAllOverlays() { this.ui.overlayStart.classList.add('hidden'); this.ui.overlayClear.classList.add('hidden'); this.ui.overlayGameover.classList.add('hidden'); }
+      _hideAllOverlays() { this.ui.overlayStart.classList.add('hidden'); this.ui.overlayClear.classList.add('hidden'); this.ui.overlayPause.classList.add('hidden'); this.ui.overlayGameover.classList.add('hidden'); }
       _syncHUD() {
         this.ui.hudLevel.textContent = `第 ${this.level}/${TOTAL_LEVELS} 关`;
         this.ui.hudSaved.textContent = `${this.savedResidents} / ${RESIDENTS_PER_LEVEL}`;
@@ -2183,17 +2467,21 @@
         } else {
           audio.playDeathSplatter(); haptic([100, 35, 180]); this._triggerShake(0.75, 8.5);
           this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
-          this.phase = 'DEATH'; this.death = { timer: 0, dur: 1.55, kind: m.kind, reason: '伪人破门撕碎了防线' };
+          this.phase = 'DEATH';
+          this.death = {
+            timer: 0, dur: 1.55, kind: m.kind,
+            reason: m.kind === 'mimic' ? '被伪装成业主的伪人混进了小区' : '伪人破门撕碎了防线',
+          };
         }
       }
 
       _triggerCloseCallJumpscare(m) {
-        audio.playJumpscare(); haptic([55, 25, 95]); this._triggerShake(0.46, 7); this.hitFlash = 0.3;
+        audio.playJumpscare(m.kind); haptic([55, 25, 95]); this._triggerShake(0.46, 7); this.hitFlash = 0.3;
         this.barBloodCount += 1; this.vhsGlitch = 0.9;
         this._spawnBloodBurst(160, 145, 26, 92);
         this.bannerTimer = 0; this.ui.eventBanner.classList.add('hidden');
         this.entities = this.entities.filter((e) => e !== m);
-        this.phase = 'JUMPSCARE_SLIDE'; this.jumpscare = { kind: m.kind, timer: 0, freezeDur: 0.38, slideDur: 1.2, scrapePlayed: false };
+        this.phase = 'JUMPSCARE_SLIDE'; this.jumpscare = { kind: m.kind, wasMimic: m.kind === 'mimic', timer: 0, freezeDur: 0.42, slideDur: 1.2, scrapePlayed: false };
       }
 
       _enterGameOver(reason) {
@@ -2253,23 +2541,29 @@
         this.gateOpenRatio = this.gateOpenRatio < tgt ? Math.min(tgt, this.gateOpenRatio + 5.8 * dt) : Math.max(tgt, this.gateOpenRatio - 5.8 * dt);
         if ((prev > 0.12 && this.gateOpenRatio <= 0.12) || (prev < 0.88 && this.gateOpenRatio >= 0.88)) this._syncHUD();
 
-        let maxMonsterZ = 0, hasMutating = false;
+        let maxMonsterZ = 0, hasMutating = false, hasMimic = false;
         this.entities.forEach((e) => {
           if (e.isMonster) {
-            if (e.z > maxMonsterZ) maxMonsterZ = e.z;
-            if (e.state === 'mutating' || e.state === 'gate_pause') hasMutating = true;
-            if (e.z > 0.35 && Math.random() < dt * 7.5) {
-              const curve = Math.pow(e.z, 1.38);
-              const cx = 160 + (e.laneX || 0) * (0.28 + curve * 0.92);
-              const fy = 92 + curve * 96 + (e.dropY || 0);
-              this.bloodParticles.push({ x: cx + randInt(-10, 10), y: fy - randInt(12, 36), vx: randInt(-12, 12), vy: -10, size: 2, life: 0.4, color: '#ad0c14' });
+            if (e.kind === 'mimic') {
+              // Keep mimic deceptive — don't give it away with loud red streetlamp or obvious blood trail!
+              hasMimic = true;
+            } else {
+              if (e.z > maxMonsterZ) maxMonsterZ = e.z;
+              if (e.state === 'mutating' || e.state === 'gate_pause') hasMutating = true;
+              if (e.z > 0.35 && Math.random() < dt * 7.5) {
+                const curve = Math.pow(e.z, 1.38);
+                const cx = 160 + (e.laneX || 0) * (0.28 + curve * 0.92);
+                const fy = 92 + curve * 96 + (e.dropY || 0);
+                this.bloodParticles.push({ x: cx + randInt(-10, 10), y: fy - randInt(12, 36), vx: randInt(-12, 12), vy: -10, size: 2, life: 0.4, color: '#ad0c14' });
+              }
             }
           }
         });
 
         const missedStress = this.missedCount >= 5 ? 0.38 : 0;
+        const mimicUnease = hasMimic ? 0.32 : 0;
         const tension = this.phase === 'PLAYING'
-          ? Math.min(1, Math.max(missedStress, hasMutating ? 1.0 : maxMonsterZ * 1.08))
+          ? Math.min(1, Math.max(missedStress, mimicUnease, hasMutating ? 1.0 : maxMonsterZ * 1.08))
           : (this.phase === 'JUMPSCARE_SLIDE' ? 1.0 : 0.18);
         audio.setTension(tension);
         audio.tickMusic(dt, this.phase === 'PLAYING' || this.phase === 'JUMPSCARE_SLIDE');
@@ -2287,7 +2581,11 @@
         if (this.phase === 'JUMPSCARE_SLIDE') {
           const j = this.jumpscare; j.timer += dt;
           if (j.timer >= j.freezeDur && !j.scrapePlayed) { j.scrapePlayed = true; audio.playSlideScrape(); }
-          if (j.timer >= j.freezeDur + j.slideDur) { this.jumpscare = null; this.phase = 'PLAYING'; this.wavePauseTimer = Math.max(this.wavePauseTimer, 0.45); }
+          if (j.timer >= j.freezeDur + j.slideDur) {
+            const wasMimic = j.wasMimic;
+            this.jumpscare = null; this.phase = 'PLAYING'; this.wavePauseTimer = Math.max(this.wavePauseTimer, 0.45);
+            if (wasMimic) this._showBanner('识破了伪装成业主的伪人！', 'good', 1.4);
+          }
           return;
         }
         if (this.phase === 'SOLDIER_DEFEND') { this.soldierDefend.timer += dt; if (this.soldierDefend.timer >= this.soldierDefend.dur) { this.soldierDefend = null; this.phase = 'PLAYING'; } return; }
@@ -2370,7 +2668,8 @@
               }
               if (ent.z >= 0.95) {
                 if (!blk) { this._handleMonsterBreach(ent); return; }
-                else if (ent.closeCallMarked || (this.time - this.lastCloseTime) <= 0.85) { this._triggerCloseCallJumpscare(ent); return; }
+                // Disguised mimic blocked at the iron bars ALWAYS reveals its horrific split face & screams!
+                else if (ent.kind === 'mimic' || ent.closeCallMarked || (this.time - this.lastCloseTime) <= 0.85) { this._triggerCloseCallJumpscare(ent); return; }
                 else { ent.z = 0.95; ent.state = 'bar_press'; ent.pressTimer = 0.5; audio.playGateClose(true); this._triggerShake(0.28, 3.8); this.hitFlash = 0.22; }
               }
             } else if (ent.state === 'mutating') {
@@ -2431,7 +2730,10 @@
         if (!this.lastTimestamp) this.lastTimestamp = ts;
         const dt = Math.min(0.05, (ts - this.lastTimestamp) / 1000);
         this.lastTimestamp = ts;
-        this._update(dt); this._render();
+        if (!this.paused) {
+          this._update(dt);
+        }
+        this._render();
         requestAnimationFrame((t) => this._loop(t));
       }
     }
